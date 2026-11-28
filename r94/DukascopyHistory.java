@@ -49,14 +49,14 @@ public final class DukascopyHistory {
             client.startStrategy(new IStrategy() {
                 public void onStart(IContext ctx) {
                     try {
-                        session.verify(ctx.getAccount());
+                        session.verify(ctx.getAccount(),ctx.getEngine().getType());
                         for(long a=start;a<end;) {
                             long b=Math.min(a+span,end); Path path=root.resolve(a+"-"+b+".csv");
                             if(Files.exists(path)) System.out.println("EXISTS_UNVERIFIED "+path.getFileName());
                             else {
-                                session.verify(ctx.getAccount());
+                                session.verify(ctx.getAccount(),ctx.getEngine().getType());
                                 List<ITick> ticks=ctx.getHistory().getTicks(inst,a,b-1);
-                                session.verify(ctx.getAccount());
+                                session.verify(ctx.getAccount(),ctx.getEngine().getType());
                                 export(path,symbol,dataset,a,b,ticks);
                                 System.out.println("SDK_RETURNED "+a+" "+b+" "+ticks.size());
                             }

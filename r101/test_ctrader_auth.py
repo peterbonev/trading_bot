@@ -9,7 +9,7 @@ REDIRECT='https://example.test/return'
 ACCOUNT={'permissionScope':0,'ctidTraderAccount':[{'ctidTraderAccountId':'123','isLive':False,'brokerTitleShort':'Pepperstone'}]}
 class HTTP:
     def __init__(self,data): self.data=data
-    def open(self,request,timeout): self.url=request.full_url; return io.BytesIO(json.dumps(self.data).encode())
+    def open(self,request,timeout): self.url=request.full_url; self.method=request.method; return io.BytesIO(json.dumps(self.data).encode())
 class WS:
     def __init__(self): self.sent=[]; self.responses=[]; self.closed=False
     def send(self,s):
@@ -33,22 +33,31 @@ class Tests(unittest.TestCase):
         with self.assertRaises(AuthError):grant_url('id','http://example.test/return')
     def test_exchange(self):
         h=HTTP(dict(accessToken='a',refreshToken='r',tokenType='bearer',expiresIn=100)); t=exchange('id','secret',code='c',redirect=REDIRECT,opener=h)
-        self.assertEqual(t.access,'a'); self.assertEqual(parse_qs(urlsplit(h.url).query)['grant_type'],['authorization_code']);self.assertNotIn("'a'",repr(t))
+        self.assertEqual(t.access,'a'); self.assertEqual(h.method,'GET'); self.assertEqual(parse_qs(urlsplit(h.url).query)['grant_type'],['authorization_code']);self.assertNotIn("'a'",repr(t))
+    def test_invalid_grant_credentials(self):
+        for client,secret in (('', 'secret'),('id','')):
+            with self.subTest(client=bool(client),secret=bool(secret)),self.assertRaises(AuthError):
+                exchange(client,secret,refresh='r',opener=HTTP({}))
     def test_refresh(self):
         h=HTTP(dict(accessToken='new',refreshToken='rotated',tokenType='bearer',expiresIn=100));self.assertEqual(exchange('id','secret',refresh='old',opener=h).refresh,'rotated')
-        self.assertEqual(parse_qs(urlsplit(h.url).query)['refresh_token'],['old'])
+        self.assertEqual(h.method,'POST');self.assertEqual(parse_qs(urlsplit(h.url).query)['refresh_token'],['old'])
     def test_error_redaction(self):
         with self.assertRaisesRegex(AuthError,'token exchange failed'):exchange('id','secret',refresh='old',opener=HTTP({'errorCode':'secret'}))
     def test_demo(self): self.assertEqual(select_demo(ACCOUNT),123)
+    def test_default_optional_fields(self):
+        row={'ctidTraderAccountId':'123','brokerTitleShort':'Pepperstone'}
+        self.assertEqual(select_demo({'ctidTraderAccount':[row]}),123)
+        with self.assertRaises(AuthError):select_demo({'permissionScope':1,'ctidTraderAccount':[row]})
+        with self.assertRaises(AuthError):select_demo({'ctidTraderAccount':[]})
     def test_trade_scope(self):
         with self.assertRaises(AuthError):select_demo(dict(ACCOUNT,permissionScope=1))
     def test_live(self):
         with self.assertRaises(AuthError):select_demo(dict(ACCOUNT,ctidTraderAccount=[dict(ACCOUNT['ctidTraderAccount'][0],isLive=True)]))
-    def test_missing_demo(self):
-        with self.assertRaises(AuthError):select_demo(dict(ACCOUNT,ctidTraderAccount=[{'ctidTraderAccountId':123,'brokerTitleShort':'Pepperstone'}]))
+    def test_omitted_live_flag_uses_proto_default(self):
+        self.assertEqual(select_demo(dict(ACCOUNT,ctidTraderAccount=[{'ctidTraderAccountId':123,'brokerTitleShort':'Pepperstone'}])),123)
     def test_mismatch(self):
         with self.assertRaises(AuthError):select_demo(ACCOUNT,456)
-    def session(self,w):return Session('id','secret',Tokens('a','r',time.monotonic()+3600),connector=lambda url,**kw:w,heartbeat_seconds=.01)
+    def session(self,w,**kw):return Session('id','secret',Tokens('a','r',time.monotonic()+3600),connector=lambda url,**args:w,heartbeat_seconds=.01,**kw)
     def test_handshake(self):
         w=WS()
         with self.session(w) as s:
@@ -57,13 +66,33 @@ class Tests(unittest.TestCase):
     def test_order_denied(self):
         with self.session(WS()) as s:
             with self.assertRaises(AuthError):s.call(2106,{'ctidTraderAccountId':123})
+    def test_direct_send_order_allowlist(self):
+        with self.session(WS()) as s:
+            for kind in (2106,2108,2109,2110,2111):
+                with self.subTest(kind=kind),self.assertRaises(AuthError):
+                    s.send({'clientMsgId':'x','payloadType':kind,'payload':{'ctidTraderAccountId':123}})
+    def test_request_correlation_mismatch_fails_closed(self):
+        w=WS()
+        original=w.send
+        def mismatched_send(raw):
+            request=json.loads(raw)
+            if request['payloadType']==2121:
+                w.sent.append(request)
+                w.responses.append(json.dumps({'payloadType':2122,'clientMsgId':'not-the-request','payload':{'ctidTraderAccountId':123}}))
+            else: original(raw)
+        w.send=mismatched_send
+        with self.session(w,request_timeout_seconds=.03) as s:
+            with self.assertRaises(AuthError):s.call(2121,{'ctidTraderAccountId':123})
+            self.assertTrue(s.stop.is_set())
     def test_wrong_request_account(self):
         with self.session(WS()) as s:
             with self.assertRaises(AuthError):s.call(2145,{'ctidTraderAccountId':456})
     def test_heartbeat(self):
         w=WS()
         with self.session(w):time.sleep(.06)
-        self.assertIn(51,[x['payloadType'] for x in w.sent])
+        heartbeats=[x for x in w.sent if x['payloadType']==51]
+        self.assertTrue(heartbeats)
+        self.assertTrue(all(isinstance(x.get('clientMsgId'),str) and x['clientMsgId'] and isinstance(x.get('payload'),dict) for x in heartbeats))
     def test_revocation(self):
         w=WS()
         with self.session(w) as s:

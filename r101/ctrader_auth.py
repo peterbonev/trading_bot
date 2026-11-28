@@ -15,6 +15,8 @@ TOKEN = 'https://openapi.ctrader.com/apps/token'
 DEMO = 'wss://demo.ctraderapi.com:5036'
 RESP = {2100:2101, 2149:2150, 2102:2103, 2112:2113, 2114:2115, 2116:2117, 2121:2122, 2145:2146}
 FATAL = {50, 2142, 2147, 2148, 2164}
+SEND_TYPES = {51, *RESP}
+ACCOUNT_SCOPED = {2102, 2112, 2114, 2116, 2121, 2145}
 
 class AuthError(RuntimeError): pass
 
@@ -52,7 +54,10 @@ def exchange(client, secret, *, code=None, redirect=None, refresh=None, opener=N
     params.update(client_id=client,client_secret=secret)
     try:
         opener = opener or req.build_opener(NoRedirect(),req.HTTPSHandler(context=ssl.create_default_context()))
-        with opener.open(req.Request(TOKEN+'?'+u.urlencode(params),headers={'Accept':'application/json','Cache-Control':'no-store'}),timeout=15) as f:
+        # cTrader documents authorization-code exchange as GET and refresh as POST.
+        method = 'GET' if code else 'POST'
+        request = req.Request(TOKEN+'?'+u.urlencode(params),headers={'Accept':'application/json','Cache-Control':'no-store'},method=method)
+        with opener.open(request,timeout=15) as f:
             data=json.loads(f.read(65537))
         if data.get('errorCode') or data.get('error') or str(data.get('tokenType','')).lower()!='bearer': raise ValueError()
         a,r,n = data['accessToken'],data['refreshToken'],data['expiresIn']
@@ -78,31 +83,48 @@ def account_id(value):
     raise AuthError('invalid account identity')
 
 def select_demo(payload, expected=None):
-    scope=payload.get('permissionScope')
-    if type(scope) is bool or scope not in (0,'0','SCOPE_VIEW'): raise AuthError('explicit view-only scope required')
+    # Proto2 defaults an omitted permissionScope enum to its first value, SCOPE_VIEW=0.
+    scope=payload.get('permissionScope',0)
+    if type(scope) is bool or scope not in (0,'0','SCOPE_VIEW'): raise AuthError('view-only scope required')
     rows=payload.get('ctidTraderAccount',[])
-    choices=[account_id(x['ctidTraderAccountId']) for x in rows if x.get('isLive') is False and 'pepperstone' in str(x.get('brokerTitleShort','')).lower()]
+    # Proto2's omitted optional bool is false. Still require an account row, a
+    # valid ID, Pepperstone's broker label, and successful auth on the fixed
+    # demo endpoint before treating the selected account as demo.
+    choices=[account_id(x['ctidTraderAccountId']) for x in rows
+             if x.get('isLive',False) is False and 'pepperstone' in str(x.get('brokerTitleShort','')).lower()]
     if expected is not None: choices=[x for x in choices if x==account_id(expected)]
     if len(choices)!=1: raise AuthError('exactly one explicitly identified Pepperstone demo account required')
     return choices[0]
 
 class Session:
-    def __init__(self, client, secret, tokens, expected=None, connector=None, heartbeat_seconds=8):
+    def __init__(self, client, secret, tokens, expected=None, connector=None, heartbeat_seconds=8, request_timeout_seconds=15):
         if connector is None:
             import websocket
             connector=websocket.create_connection
         self.client,self.secret,self.tokens,self.expected=client,secret,tokens,expected
-        self.connector=connector; self.interval=heartbeat_seconds
+        self.connector=connector; self.interval=heartbeat_seconds; self.request_timeout=request_timeout_seconds
         self.ws=None; self.account=None; self.stop=threading.Event(); self.lock=threading.Lock(); self.thread=None
     def send(self,message):
-        with self.lock: self.ws.send(json.dumps(message,separators=(',',':')))
+        if not isinstance(message,dict): raise AuthError('invalid message')
+        kind=message.get('payloadType')
+        if type(kind) is not int or kind not in SEND_TYPES: raise AuthError('message type prohibited')
+        if not isinstance(message.get('clientMsgId'),str) or not message['clientMsgId'] or not isinstance(message.get('payload'),dict):
+            raise AuthError('invalid JSON message envelope')
+        if kind in ACCOUNT_SCOPED:
+            if self.account is None or account_id(message['payload'].get('ctidTraderAccountId'))!=self.account:
+                raise AuthError('request account mismatch')
+        if kind==51 and message['payload']:
+            raise AuthError('invalid heartbeat payload')
+        with self.lock:
+            if self.ws is None or self.stop.is_set(): raise AuthError('session unavailable')
+            self.ws.send(json.dumps(message,separators=(',',':')))
     def beat(self):
         while not self.stop.wait(self.interval):
-            try: self.send({'payloadType':51,'payload':{}})
+            try: self.send({'clientMsgId':uuid.uuid4().hex,'payloadType':51,'payload':{}})
             except Exception: self.stop.set(); return
     def wire(self,kind,payload):
         if kind not in RESP or self.stop.is_set(): raise AuthError('session unavailable or request prohibited')
-        ident=uuid.uuid4().hex; end=time.monotonic()+15
+        ident=uuid.uuid4().hex; end=time.monotonic()+self.request_timeout
         try:
             self.send(dict(clientMsgId=ident,payloadType=kind,payload=payload))
             while time.monotonic()<end and not self.stop.is_set():

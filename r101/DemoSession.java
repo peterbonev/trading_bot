@@ -1,4 +1,5 @@
 import com.dukascopy.api.IAccount;
+import com.dukascopy.api.IEngine;
 import com.dukascopy.api.system.IClient;
 import com.dukascopy.api.system.ISystemListener;
 import java.io.Console;
@@ -51,9 +52,9 @@ public final class DemoSession implements AutoCloseable {
     public void requireConnected() {
         if(!ready || lost || !client.isConnected()) throw new IllegalStateException("JForex session lost; restart acquisition from committed pages");
     }
-    public void verify(IAccount account) {
+    public void verify(IAccount account, IEngine.Type engineType) {
         requireConnected();
-        if(account==null || !account.isConnected() || !username.equals(account.getUserName()) || account.getAccountId()==null || account.getAccountId().isBlank() || (expectedId!=null && !expectedId.equals(account.getAccountId())))
+        if(engineType!=IEngine.Type.DEMO || account==null || !account.isConnected() || !username.equals(account.getUserName()) || account.getAccountId()==null || account.getAccountId().isBlank() || (expectedId!=null && !expectedId.equals(account.getAccountId())))
             throw new IllegalStateException("JForex account identity not confirmed");
     }
     public void close() {

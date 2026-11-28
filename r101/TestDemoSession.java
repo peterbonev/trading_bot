@@ -1,4 +1,5 @@
 import com.dukascopy.api.IAccount;
+import com.dukascopy.api.IEngine;
 import com.dukascopy.api.system.*;
 import java.lang.reflect.Proxy;
 import java.util.Arrays;
@@ -27,8 +28,9 @@ public final class TestDemoSession {
     public static void main(String[] args)throws Exception {
         Fake f=new Fake();char[] pw={'x'};
         try(DemoSession s=DemoSession.connect(f.client,"demo",pw,"1",2)){
-            check(f.endpoint.equals(DemoSession.DEMO));check(Arrays.equals(pw,new char[]{'\0'}));s.verify(account("demo","1",true));
-            reject(()->s.verify(account("other","1",true)));reject(()->s.verify(account("demo","2",true)));reject(()->s.verify(account("demo","1",false)));
+            check(f.endpoint.equals(DemoSession.DEMO));check(Arrays.equals(pw,new char[]{'\0'}));s.verify(account("demo","1",true),IEngine.Type.DEMO);
+            reject(()->s.verify(account("other","1",true),IEngine.Type.DEMO));reject(()->s.verify(account("demo","2",true),IEngine.Type.DEMO));reject(()->s.verify(account("demo","1",false),IEngine.Type.DEMO));
+            reject(()->s.verify(account("demo","1",true),IEngine.Type.LIVE));reject(()->s.verify(account("demo","1",true),IEngine.Type.TEST));
             f.listener.onDisconnect();reject(s::requireConnected);
         }
         check(!f.connected);Fake bad=new Fake();bad.fail=true;char[] secret={'z'};
