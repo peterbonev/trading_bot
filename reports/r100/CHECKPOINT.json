@@ -10,13 +10,14 @@
     "Repository cloned; origin verified; fetched origin/main at 79a9895e71b7879caacbfed551bcef87b12b31e2; clean working tree inspected.",
     "Local preflight and dependency inventory executed.",
     "Existing targeted tests: 317 passed; R88 self-test 37 passed.",
-    "Sanitized R100 evidence reports written; no secrets or market data included."
+    "Sanitized R100 evidence reports written; no secrets or market data included.",
+    "R100 sanitized evidence milestone committed and remotely verified on origin/main at 87211f2958ea50354506e37ae1cf5ce301673307."
   ],
   "completed_strategy_experiments": [],
   "current_stage": "A \u2014 local environment qualification; connectivity blocked",
   "exact_next_executable_operation": "On a connected private runtime, complete cTrader read-only OAuth consent and securely provision existing Pepperstone demo OAuth values plus existing Dukascopy demo credentials; install Maven/SDK, websocket-client and CPU ONNX Runtime/model weights; rerun python r99/broker_preflight.py.",
-  "last_successfully_pushed_commit": "79a9895e71b7879caacbfed551bcef87b12b31e2",
-  "last_validated_commit": "79a9895e71b7879caacbfed551bcef87b12b31e2",
+  "last_successfully_pushed_commit": "87211f2958ea50354506e37ae1cf5ce301673307",
+  "last_validated_commit": "87211f2958ea50354506e37ae1cf5ce301673307",
   "pending_stages": [
     "A \u2014 restore broker endpoint TCP/TLS reachability; install missing dependencies.",
     "B \u2014 obtain read-only cTrader OAuth and authenticate Pepperstone demo; securely obtain and authenticate existing Dukascopy demo credentials.",
