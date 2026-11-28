@@ -9,9 +9,10 @@
     "Added explicit JForex IEngine.Type.DEMO check before/after history calls.",
     "Passed 73 targeted Python tests, Python py_compile, official JForex SDK compile, and Java mock harness.",
     "Executed broker preflight; DNS resolved only with temporary network-enabled command but TCP/TLS broker access failed.",
-    "R102 code and evidence milestone pushed and verified on origin/main at 1949c32a2f92a0c1c7eb4fcba564dfa986780104."
+    "R102 code and evidence milestone pushed and verified on origin/main at 1949c32a2f92a0c1c7eb4fcba564dfa986780104.",
+    "Created reports/r102/issues.md from recorded R102 validation evidence; confirmed versus unverified issues are separated."
   ],
-  "current_stage": "R102C/R102D actual authentication blocked by missing credentials and broker network access",
+  "current_stage": "R102 issue report recorded; actual authentication remains blocked",
   "exact_next_executable_operation": "On a network-connected private runtime, securely provision the existing cTrader app credentials and perform read-only accounts OAuth consent; securely provision existing Dukascopy demo credentials; rerun python r99/broker_preflight.py before invoking python r101/ctrader_auth.py or the compiled JForex exporter.",
   "last_remote_head_verified": "1949c32a2f92a0c1c7eb4fcba564dfa986780104",
   "last_successfully_pushed_commit": "1949c32a2f92a0c1c7eb4fcba564dfa986780104",
