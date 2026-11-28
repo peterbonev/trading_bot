@@ -21,9 +21,28 @@ public final class JForexProbe {
         }
         return selected;
     }
+    static void reportSpecs(Map<String,Instrument> selected) {
+        for (Map.Entry<String,Instrument> item : selected.entrySet()) {
+            Instrument i=item.getValue();
+            System.out.println("INSTRUMENT_SPEC "+item.getKey()+
+                " symbol="+i.getName()+
+                " base="+i.getPrimaryJFCurrency().getCurrencyCode()+
+                " quote="+i.getSecondaryJFCurrency().getCurrencyCode()+
+                " pipValue="+i.getPipValue()+
+                " pipScale="+i.getPipScale()+
+                " tickScale="+i.getTickScale()+
+                " minTradeAmount="+i.getMinTradeAmount()+
+                " maxTradeAmount="+i.getMaxTradeAmount()+
+                " tradeAmountIncrement="+i.getTradeAmountIncrement()+
+                " amountPerContract="+i.getAmountPerContract()+
+                " leverageUse="+i.getLeverageUse()+
+                " tradable="+i.isTradable());
+        }
+    }
     static void sample(IContext ctx, DemoSession session, Map<String,Instrument> selected, Path root) throws Exception {
         session.verify(ctx.getAccount(), ctx.getEngine().getType());
         System.out.println("AUTHENTICATED_DEMO_PASS");
+        reportSpecs(selected);
         for (Map.Entry<String,Instrument> item : selected.entrySet()) {
             session.verify(ctx.getAccount(), ctx.getEngine().getType());
             List<ITick> ticks = ctx.getHistory().getTicks(item.getValue(), START, END-1);
@@ -62,6 +81,9 @@ public final class JForexProbe {
             System.exit(0);
         } catch (Exception e) {
             System.err.println("JFOREX_PROBE_BLOCKED (authentication, SDK, history or filesystem)");
+            Throwable cause=e;
+            while (cause.getCause()!=null && cause.getCause()!=cause) cause=cause.getCause();
+            System.err.println("JFOREX_FAILURE_CLASS "+cause.getClass().getSimpleName());
             System.exit(2);
         }
     }

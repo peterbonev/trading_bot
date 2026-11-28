@@ -46,7 +46,7 @@ public final class DemoSession implements AutoCloseable {
             return session;
         } catch(Exception e) {
             session.close();
-            throw new IllegalStateException("JForex demo authentication failed or timed out");
+            throw new IllegalStateException("JForex demo authentication failed or timed out", e);
         } finally {Arrays.fill(pw,'\0');worker.shutdownNow();}
     }
     public void requireConnected() {
