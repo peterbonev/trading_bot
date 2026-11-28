@@ -19,6 +19,10 @@
 
 The cTrader grant docs do not document a `state` parameter, so the implementation remains an attended hidden-paste flow without state binding or OS token persistence. Transport loss fails closed and acquisition must be restarted from resumable validated pages; automatic bounded reconnect is not implemented. Dukascopy disconnect also requires restart. The Java SDK API requires a password `String`; the input `char[]` is cleared, while the immutable string remains until garbage collection.
 
+## Repository checkpoint
+
+R102 code and evidence are pushed to `main` at `1949c32a2f92a0c1c7eb4fcba564dfa986780104`; the remote head matched after push. No GitHub Actions were used.
+
 ## Exact next operation
 
 On a runtime with access to broker endpoints, provision the already-approved cTrader application's client ID/secret and registered redirect URI through secure local entry, then perform read-only `scope=accounts` consent for the existing Pepperstone cTrader ID. Provision the existing Dukascopy demo username/password through secure local storage or the masked terminal prompt. Run `python r99/broker_preflight.py`; then run `python r101/ctrader_auth.py` and the compiled JForex exporter to verify both demo identities and acquire the 2026-11-27 ten-minute samples. Do not send secrets in chat or commit them.

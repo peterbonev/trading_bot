@@ -8,12 +8,14 @@
     "Corrected cTrader refresh HTTP method, heartbeat envelope, order send bypass, and default optional field handling.",
     "Added explicit JForex IEngine.Type.DEMO check before/after history calls.",
     "Passed 73 targeted Python tests, Python py_compile, official JForex SDK compile, and Java mock harness.",
-    "Executed broker preflight; DNS resolved only with temporary network-enabled command but TCP/TLS broker access failed."
+    "Executed broker preflight; DNS resolved only with temporary network-enabled command but TCP/TLS broker access failed.",
+    "R102 code and evidence milestone pushed and verified on origin/main at 1949c32a2f92a0c1c7eb4fcba564dfa986780104."
   ],
   "current_stage": "R102C/R102D actual authentication blocked by missing credentials and broker network access",
   "exact_next_executable_operation": "On a network-connected private runtime, securely provision the existing cTrader app credentials and perform read-only accounts OAuth consent; securely provision existing Dukascopy demo credentials; rerun python r99/broker_preflight.py before invoking python r101/ctrader_auth.py or the compiled JForex exporter.",
-  "last_successfully_pushed_commit": "5b67ec7f416f778df206fbd101dd35de6a72d020",
-  "last_validated_commit": "5b67ec7f416f778df206fbd101dd35de6a72d020",
+  "last_remote_head_verified": "1949c32a2f92a0c1c7eb4fcba564dfa986780104",
+  "last_successfully_pushed_commit": "1949c32a2f92a0c1c7eb4fcba564dfa986780104",
+  "last_validated_commit": "1949c32a2f92a0c1c7eb4fcba564dfa986780104",
   "pending_stages": [
     "R102C: actual Pepperstone app authorization, read-only OAuth, demo account authentication, trader/account-bound request.",
     "R102D: actual Dukascopy demo authentication and account identity verification.",
