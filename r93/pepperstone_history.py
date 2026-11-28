@@ -7,7 +7,9 @@ import time
 from pathlib import Path
 from tick_store import Stream, Store, Page, canonical, digest, immutable, MAX_SPAN
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'r91_broker_probe'))
-from pepperstone_probe import URL, call, select_demo, check_account
+from pepperstone_probe import call, check_account
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from r101.ctrader_auth import session_input
 
 
 def number(x):
@@ -53,26 +55,24 @@ def main():
     args=p.parse_args()
     if not 0<=args.start_ms<args.end_ms<=int(time.time()*1000) or not 1<=args.span_ms<=MAX_SPAN:
         p.error('invalid historical interval/span')
-    import websocket
-    c=os.getenv('CTRADER_CLIENT_ID') or input('Approved client ID: ')
-    s=os.getenv('CTRADER_CLIENT_SECRET') or getpass.getpass('Client secret: ')
-    t=os.getenv('CTRADER_ACCESS_TOKEN') or getpass.getpass('View-only access token: ')
-    ws=None
+    session=None
     try:
-        ws=websocket.create_connection(URL,timeout=8)
-        call(ws,2100,dict(clientId=c,clientSecret=s))
-        aid=select_demo(call(ws,2149,dict(accessToken=t)),args.account)
-        check_account(call(ws,2102,dict(ctidTraderAccountId=aid,accessToken=t)),aid)
+        session=session_input()
+        if args.account is not None: session.expected=args.account
+        session.open()
+        aid=session.account
+        ws=session
+        def request(_ws,kind,payload): return session.call(kind,payload)
         base=dict(ctidTraderAccountId=aid)
-        inv=check_account(call(ws,2114,{**base,'includeArchivedSymbols':False}),aid).get('symbol',[])
+        inv=check_account(request(ws,2114,{**base,'includeArchivedSymbols':False}),aid).get('symbol',[])
         matches=[x for x in inv if x.get('symbolName')==args.symbol and x.get('enabled',True) is True]
         if len(matches)!=1: raise ValueError('select exact broker symbol')
         sid=number(matches[0]['symbolId'])
-        specs=check_account(call(ws,2116,{**base,'symbolId':[sid]}),aid).get('symbol',[])
+        specs=check_account(request(ws,2116,{**base,'symbolId':[sid]}),aid).get('symbol',[])
         if len(specs)!=1 or number(specs[0]['symbolId'])!=sid: raise ValueError('missing symbol specification')
         spec=specs[0]
         contract='spec_'+digest(canonical({'symbol_id':sid,'digits':number(spec['digits']),'spec':spec}))[:32]
-        provider=Provider(ws,aid,sid,contract)
+        provider=Provider(ws,aid,sid,contract,request=request)
         for side in ('bid','ask'):
             stream=Stream('pepperstone_demo',args.symbol,side,contract,100000,1)
             store=Store(args.root,stream)
@@ -81,6 +81,6 @@ def main():
     except Exception as e:
         print('ACQUISITION_BLOCKED:',type(e).__name__);raise SystemExit(1) from None
     finally:
-        if ws is not None: ws.close()
+        if session is not None: session.close()
 
 if __name__=='__main__':main()

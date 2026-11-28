@@ -40,15 +40,8 @@ public final class DukascopyHistory {
         long start=Long.parseLong(args[3]), end=Long.parseLong(args[4]), span=Long.parseLong(args[5]);
         if(start<0 || start>=end || end>System.currentTimeMillis() || span<1 || span>86400000L) throw new IllegalArgumentException("invalid historical interval");
         Path root=Paths.get(args[0],symbol,dataset); Files.createDirectories(root);
-        Console c=System.console(); if(c==null) throw new IllegalStateException("interactive console required");
-        String login=c.readLine("JForex demo login: ");
-        if(login==null || !login.startsWith("DEMO")) throw new IllegalArgumentException("demo login required");
-        char[] pw=c.readPassword("Demo password: "); if(pw==null || pw.length==0) throw new IllegalArgumentException("password required");
         IClient client=ClientFactory.getDefaultInstance(); CompletableFuture<Void> done=new CompletableFuture<>();
-        try {
-            try { client.connect(DEMO,login,new String(pw)); } finally { Arrays.fill(pw,'\0'); }
-            for(int i=0;i<60&&!client.isConnected();i++) Thread.sleep(1000);
-            if(!client.isConnected()) throw new IOException("demo connection timeout");
+        try (DemoSession session=DemoSession.open(client)) {
             List<Instrument> matches=new ArrayList<>();
             for(Instrument inst:client.getAvailableInstruments()) if(inst.toString().replace("/","").equals(symbol)) matches.add(inst);
             if(matches.size()!=1) throw new IOException("symbol unavailable or ambiguous");
@@ -56,12 +49,14 @@ public final class DukascopyHistory {
             client.startStrategy(new IStrategy() {
                 public void onStart(IContext ctx) {
                     try {
+                        session.verify(ctx.getAccount());
                         for(long a=start;a<end;) {
                             long b=Math.min(a+span,end); Path path=root.resolve(a+"-"+b+".csv");
                             if(Files.exists(path)) System.out.println("EXISTS_UNVERIFIED "+path.getFileName());
                             else {
-                                if(!client.isConnected()) throw new IOException("disconnected");
+                                session.verify(ctx.getAccount());
                                 List<ITick> ticks=ctx.getHistory().getTicks(inst,a,b-1);
+                                session.verify(ctx.getAccount());
                                 export(path,symbol,dataset,a,b,ticks);
                                 System.out.println("SDK_RETURNED "+a+" "+b+" "+ticks.size());
                             }
@@ -76,7 +71,8 @@ public final class DukascopyHistory {
                 public void onAccount(IAccount a) {}
                 public void onStop() {}
             });
-            done.get();
-        } finally { Arrays.fill(pw,'\0'); client.disconnect(); }
+            long timeout=Long.parseLong(System.getenv().getOrDefault("DUKASCOPY_EXPORT_TIMEOUT_SECONDS","21600"));
+            done.get(timeout,TimeUnit.SECONDS);
+        } catch(Exception e) { System.err.println("JFOREX_EXPORT_BLOCKED"); System.exit(2); }
     }
 }
