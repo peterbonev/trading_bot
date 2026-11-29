@@ -27,12 +27,14 @@ def stream(cl,n,wanted):
             if None in y:continue
             moves=e.direction*np.log(np.asarray(y)/x[-1])*10000
             # descriptive future labels, never enter decision logic
-            labels[p][e.label].append((float(moves[-1]),float(min(moves))))
+            labels[p][e.label].append((float(moves[-1]),float(min(moves)),t))
     summary={}
     for p,groups in labels.items():
         summary[p]={}
         for k,v in groups.items():
             a=np.asarray(v);summary[p][k]=dict(n=len(a),terminal_positive=float(np.mean(a[:,0]>0)),terminal_mean_bps=float(np.mean(a[:,0])),terminal_median_bps=float(np.median(a[:,0])),positive_without_2bp_adverse=float(np.mean((a[:,0]>0)&(a[:,1]>=-2))))
+            non=a[(a[:,2]//STEP)%5==0]
+            summary[p][k]['nonoverlap']=dict(n=len(non),terminal_positive=float(np.mean(non[:,0]>0)) if len(non) else None,terminal_mean_bps=float(np.mean(non[:,0])) if len(non) else None,terminal_median_bps=float(np.median(non[:,0])) if len(non) else None)
     return out,dict(counts),summary
 def run(d,r125,r126):
     b,digest=load(d['symbol']);assert digest==d['archive_sha256']==r125['archive_sha256']==r126['archive_sha256']
