@@ -83,12 +83,17 @@ def settle(c,i,plan,en,keys,b,cx,j):
  pos=Open(i,c,plan,en,en+plan.horizon_minutes*M,plan.stop);d=c.event.direction
  for k in range(j,len(keys)):
   z=keys[k];o,h,l,cl=b[z]
-  if z>=END or (k>j and z-keys[k-1]>M):break
-  if z in cx:trail(pos,cx[z])
-  if z>=pos.deadline:ex=o;why='TIME';e=z
-  elif (l<=pos.stop if d==1 else h>=pos.stop):ex=min(o,pos.stop) if d==1 else max(o,pos.stop);why='STOP_FIRST';e=z+M
-  elif (h>=plan.target if d==1 else l<=plan.target):ex=plan.target;why='TARGET';e=z+M
-  else:continue
+  if z>=END:break
+  if k>j and z-keys[k-1]>M:
+   # Unknown interval: no assumed intragap fill; flatten at next observed open,
+   # cap favorable price at target. This is a conservative proxy, not a broker fill.
+   ex=min(o,plan.target) if d==1 else max(o,plan.target);why='GAP_EXIT_PROXY';e=z
+  else:
+   if z in cx:trail(pos,cx[z])
+   if z>=pos.deadline:ex=min(o,plan.target) if d==1 else max(o,plan.target);why='TIME';e=z
+   elif (l<=pos.stop if d==1 else h>=pos.stop):ex=min(o,pos.stop) if d==1 else max(o,pos.stop);why='STOP_FIRST';e=z+M
+   elif (h>=plan.target if d==1 else l<=plan.target):ex=plan.target;why='TARGET';e=z+M
+   else:continue
   if e>=END:return None
   return dict(ci=i,signal_ms=c.event.at,t=instant(en).isoformat(),exit=instant(e).isoformat(),free=instant(e+1).isoformat(),s=c.strategy,entry=plan.entry,level=c.event.level,initial_stop=plan.stop,final_stop=pos.stop,target=plan.target,exit_price=ex,gross=d*(ex/plan.entry-1)*10000,reason=why,trails=pos.trails)
  return None
@@ -135,8 +140,19 @@ def new_candidates(b,rows,cx):
   prior=p
  return out,local_ctx,dict(counts)
 
+def account_stress(rows,factors,cost,symbol,ref):
+ identity=('HISTDATA_PROXY',symbol,'SYNTHETIC_UNITS',START,END)
+ spec=dict(identity=identity[:3],quote_currency='USD',account_currency='USD',
+  valid_from_ms=START,valid_to_ms=END,evidence='SYNTHETIC',
+  source='R122 hypothetical fractional-unit contract, not Dukascopy terms',
+  units_per_lot=1,min_lot=.001,lot_step=.001,max_lot=100000,
+  margin_rate=.1,commission_per_lot_side_usd=ref*cost/20000,
+  minimum_commission_side_usd=0,other_cost_reserve_usd=0)
+ return account_replay(rows,factors,spec,identity)
+
 def run(symbol,model,mode='frozen'):
  b,digest=load(symbol);rows,_=aggregate(b);cx={x.at:x for x in contexts(rows)}
+ ref_price=b[max(t for t in b if t<START)][3]
  cand=[Candidate(*x) for x in proposals(rows) if START<=x[0].at<END];source=['original']*len(cand);nomination={}
  if mode=='expanded':
   additional,local,nomination=new_candidates(b,rows,cx)
@@ -162,7 +178,7 @@ def run(symbol,model,mode='frozen'):
    past=[closes.get(t+step-step*j) for j in range(20,0,-1)]
    if t in pred and t-step in pred and None not in past:
     models[n][t+step]=(past,pred[t],pred[t-step])
- result=dict(symbol=symbol,mode=mode,nomination=nomination,archive_sha256=digest,window=[instant(START).isoformat(),instant(END).isoformat()],proposals=len(cand),model_contexts=n_infer,candidates=[],costs={})
+ result=dict(symbol=symbol,mode=mode,nomination=nomination,synthetic_fee_reference_price=ref_price,archive_sha256=digest,window=[instant(START).isoformat(),instant(END).isoformat()],proposals=len(cand),model_contexts=n_infer,candidates=[],costs={})
  # Pivot state at candidate, forecasts at last strictly earlier candle; forecast grid known at forecast origin.
  # Re-evaluate predicted levels against current decision grid, which is now known; not future information.
  for i,c in enumerate(cand):
@@ -195,7 +211,8 @@ def run(symbol,model,mode='frozen'):
     if arm=='deterministic':rs=[r for r in rs if source[r['ci']]=='original']
     key={'det_plus_pivots':'fib','det_plus_model':'model','det_plus_both':'both','full_hybrid':'both'}.get(arm)
     factors={r['ci']:fac[r['ci']][key] if key else 1. for r in rs}
-    arms[arm]=dict(select(rs,factors,cost),candidate_factor_counts=dict(C.Counter(str(fac[i][key] if key else 1.) for i in fac)))
+    arms[arm]=dict(select(rs,factors,cost),candidate_factor_counts=dict(C.Counter(str(fac[i][key] if key else 1.) for i in fac if arm!='deterministic' or source[i]=='original')))
+    if h==20:arms[arm]['synthetic_account']=account_stress(rs,factors,cost,symbol,ref_price)
    cr['horizons'][str(h)]=arms
   result['costs'][str(cost)]=cr
  print(symbol,'proposals',len(cand),'contexts',n_infer,'5bp',result['costs']['5']['geometry'],flush=True)
