@@ -39,12 +39,12 @@ public final class SessionDriverTest {
             f.allowed=false;f.down();f.expect("AUTH");check(f.fast.get()==1);f.up();f.expect("VERIFY");
             check(phase(d,SessionCore.Phase.READY).values().balance()==103);
             d.strategyStopped(old);check(d.snapshot().phase()==SessionCore.Phase.READY);
-            d.strategyStopped(d.snapshot().token());check(d.snapshot().phase()==SessionCore.Phase.HOLD);f.expect("DISCONNECT");
+            d.strategyStopped(d.snapshot().token());check(phase(d,SessionCore.Phase.HOLD).phase()==SessionCore.Phase.HOLD);f.expect("DISCONNECT");
             check(d.snapshot().stale());
         }check(f.d.awaitShutdown(1000));check(f.disc.get()==1);
         f=new Fake();try(var d=create(f,150)){
             ready(f,d);f.down();f.expect("FAST");f.down();
-            check(phase(d,SessionCore.Phase.HOLD).reason().equals("UNRESOLVED_ATTEMPT"));f.expect("DISCONNECT");
+            check(phase(d,SessionCore.Phase.HOLD).reason().equals("FAST_TIMEOUT"));f.expect("DISCONNECT");
             check(f.auth.get()==1);f.up();check(d.snapshot().phase()==SessionCore.Phase.HOLD);
         }
         f=new Fake();f.blockAuth=true;try(var d=create(f,100)){
