@@ -81,7 +81,8 @@ public final class JForexPersistent implements SessionDriver.Port {
         } finally {Files.deleteIfExists(tmp);}
     }
     public static void main(String[] args) throws Exception {
-        boolean privateStatus=args.length==1 && args[0].equals("--private-stdin-status-file");
+        boolean qualify=args.length==1 && args[0].equals("--qualify-auth");
+        boolean privateStatus=qualify || (args.length==1 && args[0].equals("--private-stdin-status-file"));
         boolean supervised=privateStatus || (args.length==1 && args[0].equals("--private-stdin"));
         String user, expectedId; char[] pw;
         if(supervised){
@@ -105,6 +106,7 @@ public final class JForexPersistent implements SessionDriver.Port {
             app.clearCredentials();
         }));
         int code=2;
+        boolean verified=false, shutdown=false;
         try {
             app.driver.start();
             SessionCore.Status last=null;
@@ -114,9 +116,13 @@ public final class JForexPersistent implements SessionDriver.Port {
                     publishFile(Path.of("account.status"),last.toString()+"\n");
                     publishFile(Path.of("session.status"),"phase="+last.phase()+" stale="+last.stale()+" reason="+last.reason()+"\n");
                 }else System.out.println("ACCOUNT_STATUS "+last);
+                if(qualify && last.phase()==SessionCore.Phase.READY && !last.stale() && last.values()!=null){
+                    verified=true;
+                    break;
+                }
                 if(last.phase()==SessionCore.Phase.HOLD || last.phase()==SessionCore.Phase.CLOSED)break;
             }
-            code=RecoveryPolicy.exitCode(last.reason());
+            code=verified?0:RecoveryPolicy.exitCode(last.reason());
         } catch(Exception failure){
             if(privateStatus){
                 try{publishFile(Path.of("session.status"),"phase=HOLD stale=true reason=STATUS_OR_DRIVER_FAILURE\n");}
@@ -124,8 +130,14 @@ public final class JForexPersistent implements SessionDriver.Port {
             }
         } finally {
             app.driver.close();
-            try{app.driver.awaitShutdown(3000);}catch(InterruptedException e){Thread.currentThread().interrupt();}
+            try{shutdown=app.driver.awaitShutdown(3000) && app.driver.disconnectConfirmed();}
+            catch(InterruptedException e){Thread.currentThread().interrupt();}
             app.clearCredentials();
+        }
+        if(qualify){
+            code=verified && shutdown?0:2;
+            try{publishFile(Path.of("qualification.status"),code==0?"AUTHENTICATED_DEMO_PASS\n":"AUTH_QUALIFICATION_HOLD\n");}
+            catch(Exception e){code=2;}
         }
         System.out.flush();
         // Dedicated account-only JVM. Bound cleanup already attempted; no unknown SDK shutdown hook may stall recovery.

@@ -19,11 +19,11 @@ function loadSecrets(file) {
 }
 function main() {
   const args = process.argv.slice(2);
-  if (args.length !== 2 || !['--sdk','--deps'].includes(args[0])) throw new Error('expected SDK or dependency directory');
+  if (!(args.length === 2 || (args.length === 3 && args[2] === '--qualify-auth')) || !['--sdk','--deps'].includes(args[0])) throw new Error('expected SDK or dependency directory');
   const root = path.resolve(__dirname, '..');
   const secrets = loadSecrets(path.join(root,'.env'));
   const env = {...process.env, ...secrets};
-  process.execve('/usr/bin/python3', ['/usr/bin/python3',path.join(root,'r114e/supervise.py'),args[0],args[1],'--prefer-ipv6','--credentials-env'],env);
+  process.execve('/usr/bin/python3', ['/usr/bin/python3',path.join(root,'r114e/supervise.py'),...args,'--prefer-ipv6','--credentials-env'],env);
 }
 module.exports = {loadSecrets, KEYS};
 if (require.main === module) {

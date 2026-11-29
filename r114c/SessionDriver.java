@@ -22,6 +22,7 @@ public final class SessionDriver implements AutoCloseable {
     private Instant pendingAt;
     private boolean pendingPresent;
     private boolean closed, disconnectQueued;
+    private volatile boolean disconnectConfirmed;
     private final CountDownLatch terminal = new CountDownLatch(1);
     private static Thread daemon(Runnable r,String name) { Thread t=new Thread(r,name); t.setDaemon(true); return t; }
     public SessionDriver(SessionCore core, Port port, long deadlineMs) {
@@ -39,7 +40,7 @@ public final class SessionDriver implements AutoCloseable {
         cancelTimer(); installed=-1;connectQueued=-1;stoppedGeneration=-1;pending=null;pendingAt=null;pendingPresent=false;
         long t=a.token();
         if(a.op()==SessionCore.Op.DISCONNECT) {
-            if(!disconnectQueued){disconnectQueued=true;worker.execute(()->{try{port.disconnect();}catch(Exception ignored){}});}
+            if(!disconnectQueued){disconnectQueued=true;worker.execute(()->{try{port.disconnect();disconnectConfirmed=!port.connected();}catch(Exception ignored){}});}
             terminal.countDown(); return;
         }
         if(a.op()==SessionCore.Op.RETRY_AFTER) {
@@ -145,5 +146,6 @@ public final class SessionDriver implements AutoCloseable {
         if(closed)return;
         dispatch(core.close());closed=true;cancelTimer();clock.shutdownNow();worker.shutdown();
     }
+    public boolean disconnectConfirmed() { return disconnectConfirmed; }
     public boolean awaitShutdown(long ms) throws InterruptedException { return worker.awaitTermination(ms,TimeUnit.MILLISECONDS); }
 }

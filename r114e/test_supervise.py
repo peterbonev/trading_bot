@@ -1,12 +1,14 @@
 import io
 import os
+import tempfile
+from pathlib import Path
 from contextlib import redirect_stdout
 import struct
 import sys
 import subprocess
 from unittest.mock import patch, Mock
 import unittest
-from supervise import credentials_frame, supervise, run_child, stop_signal, environment_credentials, CREDENTIAL_KEYS
+from supervise import credentials_frame, supervise, run_child, stop_signal, environment_credentials, CREDENTIAL_KEYS, qualification_result
 
 
 class Tests(unittest.TestCase):
@@ -24,6 +26,24 @@ class Tests(unittest.TestCase):
             self.assertEqual(run_child([], b'', None, {}, quiet=True), 0)
             self.assertEqual(popen.call_args.kwargs['stdout'], subprocess.DEVNULL)
             self.assertEqual(popen.call_args.kwargs['stderr'], subprocess.DEVNULL)
+    def test_qualification_requires_marker_and_success_exit(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 'qualification.status'
+            self.assertEqual(qualification_result(d, 0), 2)
+            p.write_text('AUTHENTICATED_DEMO_PASS\n')
+            self.assertEqual(qualification_result(d, 0), 0)
+            self.assertEqual(qualification_result(d, 75), 2)
+            p.write_text('AUTH_QUALIFICATION_HOLD\n')
+            self.assertEqual(qualification_result(d, 0), 2)
+    def test_qualification_timeout_reaps_child(self):
+        child = Mock(returncode=None)
+        child.communicate.side_effect = subprocess.TimeoutExpired('fixture', 150)
+        child.wait.return_value = -15
+        with patch('supervise.subprocess.Popen', return_value=child):
+            with self.assertRaises(subprocess.TimeoutExpired):
+                run_child([], b'', None, {}, timeout=150)
+        child.terminate.assert_called_once()
+        child.wait.assert_called_once()
     def test_frame(self):
         f = credentials_frame('ü', 'abc', '42'); b = io.BytesIO(f)
         self.assertEqual([b.read(struct.unpack('>I', b.read(4))[0]) for _ in range(3)],

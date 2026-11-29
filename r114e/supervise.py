@@ -27,13 +27,13 @@ def credentials_frame(user, password, account):
     return b''.join(struct.pack('>I', len(s)) + s for s in fields)
 
 
-def run_child(command, frame, cwd, env, lease_fd=None, quiet=False):
+def run_child(command, frame, cwd, env, lease_fd=None, quiet=False, timeout=None):
     child = subprocess.Popen(command, stdin=subprocess.PIPE, cwd=cwd, env=env,
                              start_new_session=True, pass_fds=() if lease_fd is None else (lease_fd,),
                              stdout=subprocess.DEVNULL if quiet else None,
                              stderr=subprocess.DEVNULL if quiet else None)
     try:
-        child.communicate(input=frame)
+        child.communicate(input=frame, timeout=timeout)
         return child.returncode
     finally:
         # Do not start a replacement until this JVM has exited and been reaped.
@@ -75,12 +75,23 @@ def environment_credentials():
     return values
 
 
+def qualification_result(session, code):
+    if code == 0:
+        try:
+            if (Path(session) / 'qualification.status').read_text() == 'AUTHENTICATED_DEMO_PASS\n':
+                return 0
+        except OSError:
+            pass
+    return 2
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     src = p.add_mutually_exclusive_group(required=True)
     src.add_argument('--sdk', type=Path)
     src.add_argument('--deps', type=Path)
     p.add_argument('--prefer-ipv6', action='store_true')
+    p.add_argument('--qualify-auth', action='store_true', help='one bounded demo qualification process; no supervisor retries or orders')
     p.add_argument('--credentials-env', action='store_true', help='explicitly use injected demo secrets; suppress raw SDK output')
     a = p.parse_args(argv)
     if os.name != 'posix' or (not a.credentials_env and not all(s.isatty() for s in (sys.stdin, sys.stdout, sys.stderr))):
@@ -107,18 +118,22 @@ def main(argv=None):
             del password, user
             def run():
                 with tempfile.TemporaryDirectory(prefix='session-', dir=work) as session:
-                    mode = '--private-stdin-status-file' if a.credentials_env else '--private-stdin'
+                    mode = '--qualify-auth' if a.qualify_auth else ('--private-stdin-status-file' if a.credentials_env else '--private-stdin')
                     command = [java, '-Duser.home=' + session, '-cp', cp, 'JForexPersistent', mode]
                     if a.credentials_env:
                         print('PRIVATE_SESSION_DIRECTORY', session, flush=True)
-                    code = run_child(command, frame, session, env, lease_fd, quiet=a.credentials_env)
+                    code = run_child(command, frame, session, env, lease_fd, quiet=a.credentials_env or a.qualify_auth,
+                                     timeout=150 if a.qualify_auth else None)
+                    if a.qualify_auth:
+                        code = qualification_result(session, code)
+                        print('AUTHENTICATED_DEMO_PASS' if code == 0 else 'AUTH_QUALIFICATION_HOLD', flush=True)
                     if a.credentials_env:
                         print('SDK_PROCESS_EXIT', code, flush=True)
                     return code
             previous = {sig: signal.signal(sig, stop_signal) for sig in (signal.SIGTERM, signal.SIGHUP)}
             try:
                 with account_lease(account) as lease_fd:
-                    return supervise(run)
+                    return run() if a.qualify_auth else supervise(run)
             finally:
                 for sig, handler in previous.items():
                     signal.signal(sig, handler)

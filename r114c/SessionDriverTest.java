@@ -9,7 +9,7 @@ public final class SessionDriverTest {
     static final class Fake implements SessionDriver.Port {
         final AtomicInteger auth=new AtomicInteger(),fast=new AtomicInteger(),verify=new AtomicInteger(),disc=new AtomicInteger();
         final BlockingQueue<String> calls=new LinkedBlockingQueue<>();
-        volatile boolean online,allowed=true,autoAccount=true,blockAuth;
+        volatile boolean online,allowed=true,autoAccount=true,blockAuth,keepConnectedOnStop;
         final CountDownLatch release=new CountDownLatch(1);
         SessionDriver d;
         public boolean connected(){return online;}
@@ -17,7 +17,7 @@ public final class SessionDriverTest {
         public void authenticate() throws Exception {auth.incrementAndGet();calls.add("AUTH");if(blockAuth)release.await();}
         public void reconnect(){fast.incrementAndGet();calls.add("FAST");}
         public void replaceAccountStrategy(long g){verify.incrementAndGet();if(autoAccount)d.account(g,account(100+verify.get()),Instant.now());calls.add("VERIFY");}
-        public void disconnect(){disc.incrementAndGet();online=false;calls.add("DISCONNECT");}
+        public void disconnect(){disc.incrementAndGet();if(!keepConnectedOnStop)online=false;calls.add("DISCONNECT");}
         void expect(String s)throws Exception{check(s.equals(calls.poll(3,TimeUnit.SECONDS)));}
         void up(){online=true;d.connected();}
         void down(){online=false;d.disconnected();}
@@ -59,6 +59,11 @@ public final class SessionDriverTest {
             ready(f,d);Thread.sleep(250);check(d.snapshot().phase()==SessionCore.Phase.READY);
             check(f.auth.get()==1 && f.verify.get()==1 && f.fast.get()==0 && f.disc.get()==0);
         }check(f.d.awaitShutdown(1000));check(f.disc.get()==1);
+        check(f.d.disconnectConfirmed());
+        f=new Fake();f.keepConnectedOnStop=true;try(var d=create(f,1000)){
+            ready(f,d);
+        }
+        check(f.d.awaitShutdown(1000));check(!f.d.disconnectConfirmed());
         System.out.println("SessionDriver checks PASS: "+checks);
     }
 }
