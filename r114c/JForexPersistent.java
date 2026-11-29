@@ -1,6 +1,8 @@
 import com.dukascopy.api.*;
 import com.dukascopy.api.system.*;
 import java.io.Console;
+import java.io.DataInputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;
@@ -30,21 +32,21 @@ public final class JForexPersistent implements SessionDriver.Port {
     public void disconnect(){client.disconnect();}
     public void replaceAccountStrategy(long generation) {
         // Exclusive process; refuse foreign strategies rather than stopping them.
-        for(Map.Entry<Long,IStrategy> e:client.getStartedStrategies().entrySet()) {
-            if(!(e.getValue() instanceof AccountOnly))throw new IllegalStateException("foreign strategy");
-            client.stopStrategy(e.getKey());
-        }
+        Map<Long,IStrategy> prior=Map.copyOf(client.getStartedStrategies());
+        for(IStrategy strategy:prior.values())
+            if(!(strategy instanceof AccountOnly))throw new IllegalStateException("foreign strategy");
+        for(long id:prior.keySet())client.stopStrategy(id);
         if(!client.getStartedStrategies().isEmpty())throw new IllegalStateException("prior strategy not stopped");
         client.startStrategy(new AccountOnly(generation));
     }
     private final class AccountOnly implements IStrategy {
         private final long generation;
-        private IContext context;
+        private volatile IContext context;
         AccountOnly(long generation){this.generation=generation;}
-        public void onStart(IContext ctx){context=ctx;onAccount(ctx.getAccount());}
+        public void onStart(IContext ctx){context=ctx;} // last-known context account is not a new account event
         public void onAccount(IAccount a){
             try {
-                if(a==null || context==null){driver.strategyStopped(generation);return;}
+                if(a==null || context==null || !a.isConnected()){driver.strategyStopped(generation);return;}
                 driver.account(generation,new SessionCore.Account(a.isConnected(),
                     context.getEngine().getType()==IEngine.Type.DEMO,a.getUserName(),a.getAccountId(),
                     a.getAccountCurrency().getCurrencyCode(),a.getBalance(),a.getBaseEquity(),a.getEquity(),
@@ -57,13 +59,34 @@ public final class JForexPersistent implements SessionDriver.Port {
         public void onMessage(IMessage m){}
     }
     public void clearCredentials(){Arrays.fill(password,'\0');}
+    private static String readField(DataInputStream in) throws Exception {
+        int n=in.readInt();
+        if(n<1 || n>4096)throw new IllegalArgumentException("invalid credential length");
+        byte[] raw=in.readNBytes(n);
+        try {
+            if(raw.length!=n)throw new IllegalArgumentException("incomplete credential");
+            String value=new String(raw,StandardCharsets.UTF_8);
+            if(value.indexOf(0)>=0)throw new IllegalArgumentException("invalid credential");
+            return value;
+        } finally {Arrays.fill(raw,(byte)0);}
+    }
     public static void main(String[] args) throws Exception {
-        Console c=System.console();
-        if(c==null || args.length!=0)throw new IllegalStateException("private interactive terminal required");
-        String user=c.readLine("JForex demo login: ");char[] pw=c.readPassword("Demo password: ");
+        boolean supervised=args.length==1 && args[0].equals("--private-stdin");
+        String user, expectedId; char[] pw;
+        if(supervised){
+            try(DataInputStream in=new DataInputStream(System.in)){
+                user=readField(in);pw=readField(in).toCharArray();expectedId=readField(in);
+            }
+            if(expectedId.isBlank())throw new IllegalArgumentException("account ID required");
+        }else{
+            Console c=System.console();
+            if(c==null || args.length!=0)throw new IllegalStateException("private interactive terminal required");
+            user=c.readLine("JForex demo login: ");pw=c.readPassword("Demo password: ");
+            expectedId=System.getenv("DUKASCOPY_DEMO_ACCOUNT_ID");
+        }
         if(user==null || user.isBlank() || pw==null || pw.length==0)throw new IllegalStateException("credentials unavailable");
         JForexPersistent app;
-        try{app=new JForexPersistent(ClientFactory.getDefaultInstance(),user,pw,System.getenv("DUKASCOPY_DEMO_ACCOUNT_ID"),60_000);}
+        try{app=new JForexPersistent(ClientFactory.getDefaultInstance(),user,pw,expectedId,60_000);}
         finally{Arrays.fill(pw,'\0');}
         Runtime.getRuntime().addShutdownHook(new Thread(()->{
             app.driver.close();
@@ -77,8 +100,11 @@ public final class JForexPersistent implements SessionDriver.Port {
             System.out.println("ACCOUNT_STATUS "+last); // no username or account ID in Status
             if(last.phase()==SessionCore.Phase.HOLD || last.phase()==SessionCore.Phase.CLOSED)break;
         }
+        int code=RecoveryPolicy.exitCode(last.reason());
         app.driver.close();app.driver.awaitShutdown(3000);app.clearCredentials();
-        // Explicit exit isolates an unresolved asynchronous SDK attempt from any later process.
-        System.exit(2);
+        System.out.flush();
+        // Dedicated account-only JVM. Bound cleanup already attempted; no unknown SDK shutdown hook may stall recovery.
+        if(supervised)Runtime.getRuntime().halt(code);
+        System.exit(code);
     }
 }
