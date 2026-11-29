@@ -10,8 +10,8 @@ from r119.switch import LongTimestral,slope,classify,HORIZONS
 from r116.detect import metrics,auc
 OUT=Path(os.environ.get('R120_OUTPUT_DIR','/tmp/timestral-r120'));OUT.mkdir(parents=True,exist_ok=True)
 RATIOS=(.236,.382,.5,.618,.786)
-RULES=('static','revision','persistent','dynamic','fib382','fib500','fib618','fib786','fib_cross618','static_fib618','dynamic_fib382','dynamic_fib500','dynamic_fib618','dynamic_fib786','dynamic_fib_forecast618','always','never')
-SCORES=('static_slope','revision_score','dynamic_score','fib_score','combined_score')
+RULES=('static','revision','persistent','dynamic','dynamic_narrowing','fib236','fib382','fib500','fib618','fib786','fib_cross618','static_fib618','dynamic_fib236','dynamic_fib382','dynamic_fib500','dynamic_fib618','dynamic_fib786','dynamic_fib_forecast618','dynamic_fib382_narrowing','always','never')
+SCORES=('static_slope','revision_score','dynamic_score','fib_score','combined_score','convergence_score')
 def ohlc(b,n):
  step=n*M;g={}
  for t,v in b.items():
@@ -60,11 +60,11 @@ def features(past,q,prior,h,pair):
  f=fib(past,d,pair);depth=f['depth'] if f else None
  preddepth=d*(f['extreme']-med[-1])/f['span'] if f else None
  gate=lambda r:bool(f and depth>=r)
- alerts=dict(static=st,revision=rev,persistent=persistent,dynamic=dyn,fib382=gate(.382),fib500=gate(.5),fib618=gate(.618),fib786=gate(.786),fib_cross618=bool(f and f['previous']<.618<=depth),static_fib618=st and gate(.618),dynamic_fib382=dyn and gate(.382),dynamic_fib500=dyn and gate(.5),dynamic_fib618=dyn and gate(.618),dynamic_fib786=dyn and gate(.786),dynamic_fib_forecast618=bool(dyn and f and depth>=.382 and preddepth>=.618),always=True,never=False)
+ alerts=dict(static=st,revision=rev,persistent=persistent,dynamic=dyn,dynamic_narrowing=bool(dyn and w<oldw),fib236=gate(.236),fib382=gate(.382),fib500=gate(.5),fib618=gate(.618),fib786=gate(.786),fib_cross618=bool(f and f['previous']<.618<=depth),static_fib618=st and gate(.618),dynamic_fib236=dyn and gate(.236),dynamic_fib382=dyn and gate(.382),dynamic_fib500=dyn and gate(.5),dynamic_fib618=dyn and gate(.618),dynamic_fib786=dyn and gate(.786),dynamic_fib_forecast618=bool(dyn and f and depth>=.382 and preddepth>=.618),dynamic_fib382_narrowing=bool(dyn and gate(.382) and w<oldw),always=True,never=False)
  # Fixed unitless score, no fitting. Missing swing neutral contribution.
  score=sl+.25*acc+.05*delta
  fibscore=depth if f else 0.
- return dict(alerts=alerts,static_slope=sl,revision_score=delta,dynamic_score=score,fib_score=fibscore,combined_score=score+.25*fibscore,acceleration=acc,width_change=w-oldw,fib_available=f is not None,fib_depth=depth,predicted_depth=preddepth)
+ return dict(alerts=alerts,static_slope=sl,revision_score=delta,dynamic_score=score,fib_score=fibscore,combined_score=score+.25*fibscore,acceleration=acc,width_change=w-oldw,convergence_score=oldw-w,fib_available=f is not None,fib_depth=depth,predicted_depth=preddepth)
 def score(rows,step,h):
  out={}
  for period,ss in [('all',rows),('holdout',[r for r in rows if r['at']>=SPLIT]),('development',[r for r in rows if r['at']<SPLIT])]:
