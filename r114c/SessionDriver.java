@@ -78,7 +78,10 @@ public final class SessionDriver implements AutoCloseable {
         if(current(t))dispatch(core.abort(t,reason));
     }
     private synchronized void timeout(long t) {
-        if(current(t))dispatch(core.abort(t,RecoveryPolicy.timeoutReason(snapshot().phase().name())));
+        if(!current(t))return;
+        var phase=snapshot().phase();
+        if(phase==SessionCore.Phase.AUTH || phase==SessionCore.Phase.FAST || phase==SessionCore.Phase.VERIFY)
+            dispatch(core.abort(t,RecoveryPolicy.timeoutReason(phase.name())));
     }
     public synchronized void connected() {
         var s=snapshot();
