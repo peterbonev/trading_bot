@@ -137,7 +137,11 @@ def run(symbol,old):
                     reason,z=geometry_trace(c,x,p,cost)
                     plan=planned(c,Quote(en,(p,),(p,),True,False,p,p),x,cost)
                     assert (reason=='PASS')==bool(plan),(symbol,i,cost,kind,reason)
-                    if plan:passes.append(i)
+                    if plan:
+                        passes.append(i)
+                        path=excursions(b,t,c.event.direction,plan.horizon_minutes)
+                        if path is not None:
+                            z['planned_excursion']=dict(stop_touched=path['mae']>=z['risk_bps'],target_touched=path['mfe']>=z['reward_bps'],**path)
                 rec.append(dict(ci=i,at=t,variant=c.event.variant,d=c.event.direction,reason=reason,geometry=z,outcome=excursions(b,t,c.event.direction,60)))
             expected=old['costs'][str(cost)]['ledgers'][kind];assert passes==[r['ci'] for r in expected]
             out={}
@@ -145,6 +149,8 @@ def run(symbol,old):
                 sub=[r for r in rec if part=='all' or (r['at']<SPLIT)==(part=='development')]
                 out[part]={k:stats([r for r in sub if r['reason']==k]) for k in sorted({r['reason'] for r in sub})}
             cr[kind]=out
+            eligible=[r['geometry'] for r in rec if 'planned_excursion' in r['geometry']]
+            cr[kind]['stop_target_audit']=dict(n=len(eligible),stop_touched=sum(z['planned_excursion']['stop_touched'] for z in eligible),target_touched=sum(z['planned_excursion']['target_touched'] for z in eligible),both_touched=sum(z['planned_excursion']['stop_touched'] and z['planned_excursion']['target_touched'] for z in eligible),median_planned_risk_bps=float(np.median([z['risk_bps'] for z in eligible])) if eligible else None,median_planned_reward_bps=float(np.median([z['reward_bps'] for z in eligible])) if eligible else None)
         # identical augmented plans and candidates, no new model inference
         led=old['costs'][str(cost)]['ledgers']['augmented'];factors={r['ci']:old['candidates'][r['ci']]['decisions']['5'] for r in led}
         cr['matched_ablation']={}
