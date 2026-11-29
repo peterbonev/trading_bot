@@ -11,7 +11,7 @@ from r122.hybrid import select,account_stress
 from r125.blockers import evidence,entry_flags,restrict,SAFETY,SELECTIVITY,ALL
 OUT=Path(os.environ.get('R125_OUTPUT_DIR','/tmp/timestral-r125'));OUT.mkdir(parents=True,exist_ok=True)
 STEP=5*M
-ARMS={'baseline':None,'data_only':(), 'safety':SAFETY,'safety_plus_regime':SAFETY+SELECTIVITY[:2],'all':ALL,**{k:(k,) for k in ALL if k!='DATA_INVALID'}}
+ARMS={'baseline':None,'data_only':(), 'observed_only':('RECENT_SHOCK','VOLATILITY_EXPANSION','CHOPPY','UNCONFIRMED_CORRECTION'),'safety':SAFETY,'safety_plus_regime':SAFETY+SELECTIVITY[:2],'all':ALL,**{k:(k,) for k in ALL if k!='DATA_INVALID'}}
 def millis(t):return int(dt.datetime.fromisoformat(t).timestamp()*1000)
 def run(d,model):
  symbol=d['symbol'];b,digest=load(symbol);assert digest==d['archive_sha256']
@@ -40,7 +40,7 @@ def run(d,model):
     f={r['ci']:factors[r['ci']] if enabled is None else restrict(factors[r['ci']],flags[r['ci']],enabled) for r in rr}
     a=select(rr,f,cost)
     a['blocked_preoccupancy']=sum(factors[i]>0 and f[i]==0 for i in f)
-    if period=='all' and arm in ('baseline','safety','safety_plus_regime','all'):
+    if period=='all' and arm in ('baseline','observed_only','safety','safety_plus_regime','all'):
      account=account_stress(rr,f,cost,symbol,d['synthetic_fee_reference_price'])
      a['account']={k:account[k] for k in ('initial_usd','final_usd','closed_drawdown_usd','evidence')}
      a['account']['trades']=len(account['settled']);a['account']['risk_breaches']=sum(x['risk_breach'] for x in account['settled'])
