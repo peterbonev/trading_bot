@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""One JVM at a time; block on exit, retry only explicit transport status 75."""
+import argparse
+import getpass
+import os
+from pathlib import Path
+import struct
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+import warnings
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'r114d'))
+import run_persistent as build
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'r114f'))
+from account_lease import account_lease, LeaseBusy
+
+RETRY = 75
+
+
+def credentials_frame(user, password, account):
+    fields = [s.encode('utf-8') for s in (user, password, account)]
+    if any(not s or len(s) > 4096 or b'\x00' in s for s in fields):
+        raise ValueError('invalid credential field length')
+    return b''.join(struct.pack('>I', len(s)) + s for s in fields)
+
+
+def run_child(command, frame, cwd, env, lease_fd=None):
+    child = subprocess.Popen(command, stdin=subprocess.PIPE, cwd=cwd, env=env,
+                             start_new_session=True, pass_fds=() if lease_fd is None else (lease_fd,))
+    try:
+        child.communicate(input=frame)
+        return child.returncode
+    finally:
+        # Do not start a replacement until this JVM has exited and been reaped.
+        if child.returncode is None:
+            child.terminate()
+            try:
+                child.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+def supervise(run, sleep=time.sleep, clock=time.monotonic):
+    delay = 1
+    while True:
+        started = clock()
+        code = run()  # blocks for the lifetime of the child; no polling
+        if code != RETRY:
+            return code if code >= 0 else 2
+        if clock() - started >= 300:
+            delay = 1
+        print('RECOVERY_RESTART_AFTER_SECONDS', delay, flush=True)
+        sleep(delay)  # outage-only backoff after an explicitly retryable child exit
+        delay = min(delay * 2, 60)
+
+
+def stop_signal(signum, frame):
+    # Let the active child's finally block reap it before the supervisor exits.
+    raise KeyboardInterrupt
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument('--sdk', type=Path)
+    src.add_argument('--deps', type=Path)
+    a = p.parse_args(argv)
+    if os.name != 'posix' or not all(s.isatty() for s in (sys.stdin, sys.stdout, sys.stderr)):
+        p.error('private POSIX terminal required')
+    os.umask(0o077)
+    env = build.clean_env()
+    repo = Path(__file__).resolve().parents[1]
+    try:
+        java, javac = build.java_tools()
+        with tempfile.TemporaryDirectory(prefix='jforex-r114e-') as tmp:
+            work = Path(tmp)
+            deps = a.deps.resolve() if a.deps else build.resolve(a.sdk.resolve(), work, env)
+            cp = build.compile_sources(repo, work, deps, javac, env)
+            # Keep credentials in process memory only. Required identity pin survives JVM replacement.
+            user = input('JForex demo login: ')
+            account = input('Expected demo account ID: ')
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', getpass.GetPassWarning)
+                password = getpass.getpass('Demo password: ')
+            frame = credentials_frame(user, password, account)
+            del password, user
+            def run():
+                with tempfile.TemporaryDirectory(prefix='session-', dir=work) as session:
+                    command = [java, '-Duser.home=' + session, '-cp', cp, 'JForexPersistent', '--private-stdin']
+                    return run_child(command, frame, session, env, lease_fd)
+            previous = {sig: signal.signal(sig, stop_signal) for sig in (signal.SIGTERM, signal.SIGHUP)}
+            try:
+                with account_lease(account) as lease_fd:
+                    return supervise(run)
+            finally:
+                for sig, handler in previous.items():
+                    signal.signal(sig, handler)
+    except LeaseBusy:
+        print('R114F_ACCOUNT_LEASE_BUSY', file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        return 130
+    except (OSError, ValueError, subprocess.SubprocessError, getpass.GetPassWarning):
+        print('R114E_LAUNCH_BLOCKED', file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
