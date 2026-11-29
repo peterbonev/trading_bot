@@ -10,7 +10,7 @@ import sys
 import tempfile
 import zipfile
 
-SOURCES = ('r114b/SessionCore.java', 'r114c/SessionDriver.java', 'r114c/JForexPersistent.java')
+SOURCES = ('r114b/SessionCore.java', 'r114c/SessionDriver.java', 'r114c/JForexPersistent.java', 'r114e/RecoveryPolicy.java')
 PINNED = ('JForex-API-2.13.99.jar', 'DDS2-jClient-JForex-3.6.51.jar')
 HTTP_REPO = 'http://www.dukascopy.com/client/jforexlib/publicrepo'
 HTTPS_REPO = 'https://www.dukascopy.com/client/jforexlib/publicrepo'
