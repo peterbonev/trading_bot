@@ -26,3 +26,34 @@ class TestPivots(unittest.TestCase):
   del b[2*M]
   self.assertIsNone(reference(blocks(b,M),20*M,M))
 if __name__=='__main__':unittest.main()
+
+class TestStageSignals(unittest.TestCase):
+ def test_forecast_does_not_change_observed_stage(self):
+  import numpy as np
+  from r121.pivots import features_at
+  p=levels(110,90,100)
+  past=np.linspace(105,100,20)
+  f=np.linspace(101,125,20)
+  q=np.tile(np.linspace(101,125,21)[:,None],(1,21))
+  prior=np.vstack([q[0],q[:-1]])
+  r=features_at(past,f,q,prior,20,p)
+  self.assertEqual(r['observed'],0)
+  self.assertEqual(r['projected'],3)
+  self.assertTrue(r['alerts']['forecast_3'])
+  self.assertFalse(r['alerts']['observed_3'])
+  self.assertFalse(r['alerts']['combined_3'])
+ def test_rollover_not_crossing(self):
+  import numpy as np
+  from r121.pivots import features_at
+  p=levels(110,90,100)
+  past=np.r_[np.linspace(140,106,19),121.]
+  f=np.linspace(122,130,20)
+  q=np.tile(np.linspace(122,130,21)[:,None],(1,21))
+  prior=np.vstack([q[0],q[:-1]])
+  r=features_at(past,f,q,prior,20,p,False)
+  self.assertEqual(r['observed'],3)
+  self.assertEqual(r['crossed'],0)
+  self.assertFalse(r['alerts']['cross_3'])
+  r=features_at(past,f,q,prior,20,p,True)
+  self.assertEqual(r['crossed'],3)
+  self.assertTrue(all(r['alerts'][f'cross_{i}'] for i in (1,2,3)))
