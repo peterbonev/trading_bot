@@ -14,6 +14,8 @@ import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'r114d'))
 import run_persistent as build
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'r114f'))
+from account_lease import account_lease, LeaseBusy
 
 RETRY = 75
 
@@ -25,9 +27,9 @@ def credentials_frame(user, password, account):
     return b''.join(struct.pack('>I', len(s)) + s for s in fields)
 
 
-def run_child(command, frame, cwd, env):
+def run_child(command, frame, cwd, env, lease_fd=None):
     child = subprocess.Popen(command, stdin=subprocess.PIPE, cwd=cwd, env=env,
-                             start_new_session=True)
+                             start_new_session=True, pass_fds=() if lease_fd is None else (lease_fd,))
     try:
         child.communicate(input=frame)
         return child.returncode
@@ -85,17 +87,21 @@ def main(argv=None):
                 warnings.simplefilter('error', getpass.GetPassWarning)
                 password = getpass.getpass('Demo password: ')
             frame = credentials_frame(user, password, account)
-            del password, user, account
+            del password, user
             def run():
                 with tempfile.TemporaryDirectory(prefix='session-', dir=work) as session:
                     command = [java, '-Duser.home=' + session, '-cp', cp, 'JForexPersistent', '--private-stdin']
-                    return run_child(command, frame, session, env)
+                    return run_child(command, frame, session, env, lease_fd)
             previous = {sig: signal.signal(sig, stop_signal) for sig in (signal.SIGTERM, signal.SIGHUP)}
             try:
-                return supervise(run)
+                with account_lease(account) as lease_fd:
+                    return supervise(run)
             finally:
                 for sig, handler in previous.items():
                     signal.signal(sig, handler)
+    except LeaseBusy:
+        print('R114F_ACCOUNT_LEASE_BUSY', file=sys.stderr)
+        return 2
     except KeyboardInterrupt:
         return 130
     except (OSError, ValueError, subprocess.SubprocessError, getpass.GetPassWarning):
