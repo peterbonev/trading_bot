@@ -5,10 +5,12 @@ import getpass
 import os
 from pathlib import Path
 import struct
+import signal
 import subprocess
 import sys
 import tempfile
 import time
+import warnings
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'r114d'))
 import run_persistent as build
@@ -54,6 +56,11 @@ def supervise(run, sleep=time.sleep, clock=time.monotonic):
         delay = min(delay * 2, 60)
 
 
+def stop_signal(signum, frame):
+    # Let the active child's finally block reap it before the supervisor exits.
+    raise KeyboardInterrupt
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     src = p.add_mutually_exclusive_group(required=True)
@@ -74,17 +81,24 @@ def main(argv=None):
             # Keep credentials in process memory only. Required identity pin survives JVM replacement.
             user = input('JForex demo login: ')
             account = input('Expected demo account ID: ')
-            password = getpass.getpass('Demo password: ')
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', getpass.GetPassWarning)
+                password = getpass.getpass('Demo password: ')
             frame = credentials_frame(user, password, account)
             del password, user, account
             def run():
                 with tempfile.TemporaryDirectory(prefix='session-', dir=work) as session:
                     command = [java, '-Duser.home=' + session, '-cp', cp, 'JForexPersistent', '--private-stdin']
                     return run_child(command, frame, session, env)
-            return supervise(run)
+            previous = {sig: signal.signal(sig, stop_signal) for sig in (signal.SIGTERM, signal.SIGHUP)}
+            try:
+                return supervise(run)
+            finally:
+                for sig, handler in previous.items():
+                    signal.signal(sig, handler)
     except KeyboardInterrupt:
         return 130
-    except (OSError, ValueError, subprocess.SubprocessError):
+    except (OSError, ValueError, subprocess.SubprocessError, getpass.GetPassWarning):
         print('R114E_LAUNCH_BLOCKED', file=sys.stderr)
         return 2
 
