@@ -164,7 +164,7 @@ def run(symbol,year,model):
             for part,rr in parts.items():
                 out[part]={a:select(rr,{r['ci']:f[r['ci']] for r in rr},cost) for a,f in [('unfiltered',{i:1. for i in fac}),('hybrid',fac),('recovery',extra)]}
             # Qualification fail closed for unresolved plans, report them instead of hiding.
-            pout['costs'][str(cost)]=dict(geometry=dict(why),unresolved=unresolved,parts=out)
+            pout['costs'][str(cost)]=dict(geometry=dict(why),unresolved=unresolved,scoreable=not unresolved,parts=out)
         print(year,symbol,key,len(cs),pout['costs']['5']['geometry'],flush=True)
     return res
 if __name__=='__main__':
