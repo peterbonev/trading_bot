@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""One JVM at a time; block on exit, retry only explicit transport status 75."""
+import argparse
+import getpass
+import os
+from pathlib import Path
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'r114d'))
+import run_persistent as build
+
+RETRY = 75
+
+
+def credentials_frame(user, password, account):
+    fields = [s.encode('utf-8') for s in (user, password, account)]
+    if any(not s or len(s) > 4096 or b'\x00' in s for s in fields):
+        raise ValueError('invalid credential field length')
+    return b''.join(struct.pack('>I', len(s)) + s for s in fields)
+
+
+def run_child(command, frame, cwd, env):
+    child = subprocess.Popen(command, stdin=subprocess.PIPE, cwd=cwd, env=env,
+                             start_new_session=True)
+    try:
+        child.communicate(input=frame)
+        return child.returncode
+    finally:
+        # Do not start a replacement until this JVM has exited and been reaped.
+        if child.returncode is None:
+            child.terminate()
+            try:
+                child.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+def supervise(run, sleep=time.sleep, clock=time.monotonic):
+    delay = 1
+    while True:
+        started = clock()
+        code = run()  # blocks for the lifetime of the child; no polling
+        if code != RETRY:
+            return code if code >= 0 else 2
+        if clock() - started >= 300:
+            delay = 1
+        print('RECOVERY_RESTART_AFTER_SECONDS', delay, flush=True)
+        sleep(delay)  # outage-only backoff after an explicitly retryable child exit
+        delay = min(delay * 2, 60)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    src = p.add_mutually_exclusive_group(required=True)
+    src.add_argument('--sdk', type=Path)
+    src.add_argument('--deps', type=Path)
+    a = p.parse_args(argv)
+    if os.name != 'posix' or not all(s.isatty() for s in (sys.stdin, sys.stdout, sys.stderr)):
+        p.error('private POSIX terminal required')
+    os.umask(0o077)
+    env = build.clean_env()
+    repo = Path(__file__).resolve().parents[1]
+    try:
+        java, javac = build.java_tools()
+        with tempfile.TemporaryDirectory(prefix='jforex-r114e-') as tmp:
+            work = Path(tmp)
+            deps = a.deps.resolve() if a.deps else build.resolve(a.sdk.resolve(), work, env)
+            cp = build.compile_sources(repo, work, deps, javac, env)
+            # Keep credentials in process memory only. Required identity pin survives JVM replacement.
+            user = input('JForex demo login: ')
+            account = input('Expected demo account ID: ')
+            password = getpass.getpass('Demo password: ')
+            frame = credentials_frame(user, password, account)
+            del password, user, account
+            def run():
+                with tempfile.TemporaryDirectory(prefix='session-', dir=work) as session:
+                    command = [java, '-Duser.home=' + session, '-cp', cp, 'JForexPersistent', '--private-stdin']
+                    return run_child(command, frame, session, env)
+            return supervise(run)
+    except KeyboardInterrupt:
+        return 130
+    except (OSError, ValueError, subprocess.SubprocessError):
+        print('R114E_LAUNCH_BLOCKED', file=sys.stderr)
+        return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
