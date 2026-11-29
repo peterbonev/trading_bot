@@ -104,18 +104,29 @@ public final class JForexPersistent implements SessionDriver.Port {
             try{app.driver.awaitShutdown(3000);}catch(InterruptedException e){Thread.currentThread().interrupt();}
             app.clearCredentials();
         }));
-        app.driver.start();
-        SessionCore.Status last=null;
-        for(;;){
-            last=app.driver.awaitChange(last);
+        int code=2;
+        try {
+            app.driver.start();
+            SessionCore.Status last=null;
+            for(;;){
+                last=app.driver.awaitChange(last);
+                if(privateStatus){
+                    publishFile(Path.of("account.status"),last.toString()+"\n");
+                    publishFile(Path.of("session.status"),"phase="+last.phase()+" stale="+last.stale()+" reason="+last.reason()+"\n");
+                }else System.out.println("ACCOUNT_STATUS "+last);
+                if(last.phase()==SessionCore.Phase.HOLD || last.phase()==SessionCore.Phase.CLOSED)break;
+            }
+            code=RecoveryPolicy.exitCode(last.reason());
+        } catch(Exception failure){
             if(privateStatus){
-                publishFile(Path.of("account.status"),last.toString()+"\n");
-                publishFile(Path.of("session.status"),"phase="+last.phase()+" stale="+last.stale()+" reason="+last.reason()+"\n");
-            }else System.out.println("ACCOUNT_STATUS "+last);
-            if(last.phase()==SessionCore.Phase.HOLD || last.phase()==SessionCore.Phase.CLOSED)break;
+                try{publishFile(Path.of("session.status"),"phase=HOLD stale=true reason=STATUS_OR_DRIVER_FAILURE\n");}
+                catch(Exception ignored){}
+            }
+        } finally {
+            app.driver.close();
+            try{app.driver.awaitShutdown(3000);}catch(InterruptedException e){Thread.currentThread().interrupt();}
+            app.clearCredentials();
         }
-        int code=RecoveryPolicy.exitCode(last.reason());
-        app.driver.close();app.driver.awaitShutdown(3000);app.clearCredentials();
         System.out.flush();
         // Dedicated account-only JVM. Bound cleanup already attempted; no unknown SDK shutdown hook may stall recovery.
         if(supervised)Runtime.getRuntime().halt(code);

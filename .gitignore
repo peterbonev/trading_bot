@@ -16,3 +16,4 @@ target/
 pepperstone_sample.json
 dukascopy-instruments.txt
 local_data/
+/logs/
