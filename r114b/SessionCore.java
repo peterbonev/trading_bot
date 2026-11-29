@@ -79,6 +79,14 @@ public final class SessionCore {
         for (double v : values) if (!Double.isFinite(v)) return false;
         return true;
     }
+    public synchronized Action abort(long generation, String reason) {
+        return generation == token && (phase() == Phase.AUTH || phase() == Phase.FAST || phase() == Phase.VERIFY || phase() == Phase.READY)
+            ? move(Phase.HOLD, Op.DISCONNECT, 0, reason) : none();
+    }
+    public synchronized void suspend(long generation, String reason) {
+        if (generation == token && (phase() == Phase.VERIFY || phase() == Phase.READY))
+            status.set(new Status(phase(), token, status.get().values(), true, reason));
+    }
     public synchronized Action halt(long generation, String reason) {
         return generation == token && (phase() == Phase.VERIFY || phase() == Phase.READY)
             ? move(Phase.HOLD, Op.DISCONNECT, 0, reason) : none();
