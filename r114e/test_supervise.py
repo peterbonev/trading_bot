@@ -2,8 +2,10 @@ import io
 from contextlib import redirect_stdout
 import struct
 import sys
+import subprocess
+from unittest.mock import patch, Mock
 import unittest
-from supervise import credentials_frame, supervise, run_child
+from supervise import credentials_frame, supervise, run_child, stop_signal
 
 
 class Tests(unittest.TestCase):
@@ -30,6 +32,17 @@ class Tests(unittest.TestCase):
     def test_no_retry_other_exit(self):
         for code in (0, 2, 130, -9):
             self.assertEqual(supervise(lambda: code, lambda _: self.fail('unexpected retry')), max(code, 2) if code<0 else code)
+    def test_interrupted_child_is_reaped(self):
+        child = Mock(returncode=None)
+        child.communicate.side_effect = KeyboardInterrupt
+        child.wait.side_effect = [subprocess.TimeoutExpired('fixture', 5), -9]
+        with patch('supervise.subprocess.Popen', return_value=child):
+            with self.assertRaises(KeyboardInterrupt): run_child([], b'', None, {})
+        child.terminate.assert_called_once()
+        child.kill.assert_called_once()
+        self.assertEqual(child.wait.call_count, 2)
+    def test_stop_signal(self):
+        with self.assertRaises(KeyboardInterrupt): stop_signal(15, None)
     def test_real_child_pipe_and_exit(self):
         frame = credentials_frame('fixture', 'fixture-secret', 'id')
         code = run_child([sys.executable, '-c', 'import sys; sys.exit(75 if len(sys.stdin.buffer.read())==35 else 2)'], frame, None, {})
