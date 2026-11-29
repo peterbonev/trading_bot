@@ -3,6 +3,8 @@ import com.dukascopy.api.system.*;
 import java.io.Console;
 import java.io.DataInputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Map;
@@ -70,8 +72,17 @@ public final class JForexPersistent implements SessionDriver.Port {
             return value;
         } finally {Arrays.fill(raw,(byte)0);}
     }
+    static void publishFile(Path path,String content) throws Exception {
+        Path tmp=Files.createTempFile(path.toAbsolutePath().getParent(),".status-",".tmp",
+            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        try {
+            Files.writeString(tmp,content,StandardCharsets.UTF_8);
+            Files.move(tmp,path.toAbsolutePath(),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
+        } finally {Files.deleteIfExists(tmp);}
+    }
     public static void main(String[] args) throws Exception {
-        boolean supervised=args.length==1 && args[0].equals("--private-stdin");
+        boolean privateStatus=args.length==1 && args[0].equals("--private-stdin-status-file");
+        boolean supervised=privateStatus || (args.length==1 && args[0].equals("--private-stdin"));
         String user, expectedId; char[] pw;
         if(supervised){
             try(DataInputStream in=new DataInputStream(System.in)){
@@ -97,7 +108,10 @@ public final class JForexPersistent implements SessionDriver.Port {
         SessionCore.Status last=null;
         for(;;){
             last=app.driver.awaitChange(last);
-            System.out.println("ACCOUNT_STATUS "+last); // no username or account ID in Status
+            if(privateStatus){
+                publishFile(Path.of("account.status"),last.toString()+"\n");
+                publishFile(Path.of("session.status"),"phase="+last.phase()+" stale="+last.stale()+" reason="+last.reason()+"\n");
+            }else System.out.println("ACCOUNT_STATUS "+last);
             if(last.phase()==SessionCore.Phase.HOLD || last.phase()==SessionCore.Phase.CLOSED)break;
         }
         int code=RecoveryPolicy.exitCode(last.reason());

@@ -11,13 +11,19 @@ import tempfile
 import zipfile
 
 SOURCES = ('r114b/SessionCore.java', 'r114c/SessionDriver.java', 'r114c/JForexPersistent.java', 'r114e/RecoveryPolicy.java')
+SDK_SOURCE_JAR = 'JForex-API-2.13.99-sources.jar'
 PINNED = ('JForex-API-2.13.99.jar', 'DDS2-jClient-JForex-3.6.51.jar')
 HTTP_REPO = 'http://www.dukascopy.com/client/jforexlib/publicrepo'
 HTTPS_REPO = 'https://www.dukascopy.com/client/jforexlib/publicrepo'
 
 
-def clean_env():
-    return {k: v for k, v in os.environ.items() if not k.startswith('DUKASCOPY_')}
+def clean_env(prefer_ipv6=False):
+    env = {k: v for k, v in os.environ.items() if not k.startswith('DUKASCOPY_')}
+    if prefer_ipv6:
+        options = '-Djava.net.preferIPv4Stack=false -Djava.net.preferIPv6Addresses=true'
+        for key in ('JAVA_TOOL_OPTIONS', 'MAVEN_OPTS'):
+            env[key] = (env.get(key, '') + ' ' + options).strip()
+    return env
 
 
 def java_tools():
@@ -37,13 +43,13 @@ def resolve(sdk, work, env):
     pom = project / 'pom.xml'
     pom.write_text(pom.read_text().replace(HTTP_REPO, HTTPS_REPO))
     deps = work / 'deps'
-    subprocess.run([mvn, '-B', '-q', 'dependency:copy-dependencies', '-DincludeScope=runtime',
+    subprocess.run([mvn, '-B', '-q', 'org.apache.maven.plugins:maven-dependency-plugin:3.6.1:copy-dependencies', '-DincludeScope=runtime',
                     '-DoutputDirectory=' + str(deps)], cwd=project, env=env, check=True, timeout=1200)
     return deps
 
 
 def jar_inventory(deps):
-    jars = sorted(deps.glob('*.jar'))
+    jars = sorted(p for p in deps.glob('*.jar') if p.name != SDK_SOURCE_JAR)
     names = {p.name for p in jars}
     if not set(PINNED) <= names:
         raise ValueError('required SDK 3.6.51 and API 2.13.99 jars missing')
@@ -91,12 +97,13 @@ def main(argv=None):
     source.add_argument('--sdk', type=Path, help='official extracted SDK Maven project')
     source.add_argument('--deps', type=Path, help='trusted resolved SDK runtime jar directory')
     p.add_argument('--compile-only', action='store_true')
+    p.add_argument('--prefer-ipv6', action='store_true', help='prefer IPv6 for JVM networking on IPv6-capable hosts')
     a = p.parse_args(argv)
     if os.name != 'posix': p.error('Linux/POSIX required')
     if not a.compile_only and not all(s.isatty() for s in (sys.stdin, sys.stdout, sys.stderr)):
         p.error('run from a private interactive TTY; do not capture raw account output')
     os.umask(0o077)
-    env = clean_env()
+    env = clean_env(a.prefer_ipv6)
     repo = Path(__file__).resolve().parents[1]
     try:
         java, javac = java_tools()

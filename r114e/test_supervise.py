@@ -1,14 +1,29 @@
 import io
+import os
 from contextlib import redirect_stdout
 import struct
 import sys
 import subprocess
 from unittest.mock import patch, Mock
 import unittest
-from supervise import credentials_frame, supervise, run_child, stop_signal
+from supervise import credentials_frame, supervise, run_child, stop_signal, environment_credentials, CREDENTIAL_KEYS
 
 
 class Tests(unittest.TestCase):
+    def test_environment_credentials_consumed(self):
+        with patch.dict(os.environ, dict(zip(CREDENTIAL_KEYS, ('u', 'p', 'i'))), clear=True):
+            self.assertEqual(environment_credentials(), ('u', 'p', 'i'))
+            self.assertTrue(all(k not in os.environ for k in CREDENTIAL_KEYS))
+    def test_missing_environment_credentials(self):
+        with patch.dict(os.environ, {CREDENTIAL_KEYS[0]:'u'}, clear=True):
+            with self.assertRaises(ValueError): environment_credentials()
+            self.assertNotIn(CREDENTIAL_KEYS[0], os.environ)
+    def test_quiet_child(self):
+        child = Mock(returncode=0)
+        with patch('supervise.subprocess.Popen', return_value=child) as popen:
+            self.assertEqual(run_child([], b'', None, {}, quiet=True), 0)
+            self.assertEqual(popen.call_args.kwargs['stdout'], subprocess.DEVNULL)
+            self.assertEqual(popen.call_args.kwargs['stderr'], subprocess.DEVNULL)
     def test_frame(self):
         f = credentials_frame('ü', 'abc', '42'); b = io.BytesIO(f)
         self.assertEqual([b.read(struct.unpack('>I', b.read(4))[0]) for _ in range(3)],
