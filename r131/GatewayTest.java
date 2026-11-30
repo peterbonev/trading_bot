@@ -1,0 +1,112 @@
+import com.dukascopy.api.*;
+import java.lang.reflect.Proxy;
+import java.nio.file.*;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+
+/** Real API interface proxies; no broker connections or orders. */
+public final class GatewayTest {
+    static int checks;
+    static void check(boolean b){if(!b)throw new AssertionError("check "+(checks+1));checks++;}
+    interface Handler { Object call(String method,Object[] args)throws Throwable; }
+    @SuppressWarnings("unchecked")
+    static <T>T mock(Class<T> c,Handler h){return (T)Proxy.newProxyInstance(c.getClassLoader(),new Class<?>[]{c},(p,m,a)->h.call(m.getName(),a==null?new Object[0]:a));}
+    static void rejects(Callable<?> c)throws Exception{
+        try{Object x=c.call();if(x instanceof Future<?> f)f.get();throw new AssertionError("expected rejection");}
+        catch(IllegalArgumentException|IllegalStateException|ExecutionException expected){checks++;}
+    }
+    static SessionCore.Status ready(long g){return new SessionCore.Status(SessionCore.Phase.READY,g,new SessionCore.Values("USD",100,100,100,0,0,Instant.now()),false,"ACCOUNT_VERIFIED");}
+    static class Order {
+        String id,label;Instrument instrument;IOrder.State state;double amount;
+        int closes;
+        IOrder api;
+        Order(String id,String label,Instrument instrument,IOrder.State state,double amount){
+            this.id=id;this.label=label;this.instrument=instrument;this.state=state;this.amount=amount;
+            api=mock(IOrder.class,(m,a)->switch(m){
+                case "getId"->id;case "getLabel"->label;case "getInstrument"->instrument;case "getState"->this.state;
+                case "getAmount","getRequestedAmount"->this.amount;
+                case "isLong"->true;case "getFillTime"->1L;case "getOpenPrice"->1.1;
+                case "getStopLossPrice","getTakeProfitPrice","getProfitLossInAccountCurrency","getProfitLossInUSD","getCommission"->0.0;
+                case "close"->{closes++;yield null;}
+                default->throw new UnsupportedOperationException(m);
+            });
+        }
+        IMessage message(IMessage.Type t){return mock(IMessage.class,(m,a)->switch(m){
+            case "getOrder"->api;case "getType"->t;case "getCreationTime"->1L;
+            default->throw new UnsupportedOperationException(m);
+        });}
+    }
+    static class Fixture {
+        List<Order> orders=new ArrayList<>();int submits;boolean failSubmit;
+        Set<Instrument> subscribed=new HashSet<>();
+        AtomicReference<SessionCore.Status> state=new AtomicReference<>(ready(7));
+        IAccount account=mock(IAccount.class,(m,a)->switch(m){
+            case "isConnected"->true;case "getUserName"->"demo";case "getAccountId"->"id";
+            default->throw new UnsupportedOperationException(m);});
+        IEngine engine=mock(IEngine.class,(m,a)->switch(m){
+            case "getType"->IEngine.Type.DEMO;
+            case "getOrders"->orders.stream().map(o->o.api).toList();
+            case "getOrder"->orders.stream().filter(o->o.label.equals(a[0])).map(o->o.api).findFirst().orElse(null);
+            case "isTradable"->true;
+            case "submitOrder"->{submits++;if(failSubmit)throw new JFException("fixture");
+                var o=new Order("B"+submits,(String)a[0],(Instrument)a[1],IOrder.State.CREATED,(double)a[3]);orders.add(o);yield o.api;}
+            default->throw new UnsupportedOperationException(m);
+        });
+        IContext ctx=mock(IContext.class,(m,a)->switch(m){
+            case "getEngine"->engine;case "getAccount"->account;
+            case "getSubscribedInstruments"->Set.copyOf(subscribed);
+            case "setSubscribedInstruments"->{subscribed.addAll((Set<Instrument>)a[0]);yield null;}
+            case "executeTask"->{var f=new CompletableFuture<>();try{f.complete(((Callable<?>)a[0]).call());}catch(Throwable t){f.completeExceptionally(t);}yield f;}
+            default->throw new UnsupportedOperationException(m);
+        });
+        NativeGateway gateway(Path root,NativeGateway.Permit permit)throws Exception{
+            var g=new NativeGateway(root,"demo","id",Set.of(Instrument.EURUSD),permit);g.bind(state::get);g.start(7,ctx);g.refresh().get();return g;
+        }
+        ITick tick(){long time=System.currentTimeMillis();return mock(ITick.class,(m,a)->switch(m){
+            case "getTime"->time;case "getBid"->1.1;case "getAsk"->1.1001;case "getBidVolume","getAskVolume"->1.0;default->throw new UnsupportedOperationException(m);
+        });}
+    }
+    static NativeGateway.Submit request(String id,String label,double amount){
+        return new NativeGateway.Submit(id,label,Instrument.EURUSD,IEngine.OrderCommand.BUY,amount,0,1,1.09,1.12);
+    }
+    public static void main(String[] args)throws Exception{
+        Path root=Files.createTempDirectory("gateway-fixture");
+        var permit=new NativeGateway.Permit(Map.of(Instrument.EURUSD,.004),5,2,60000);
+        NativeGateway.validateAmount(Instrument.EURUSD,.001,.004);checks++;
+        NativeGateway.validateAmount(Instrument.XAUUSD,.000001,.001);checks++;
+        rejects(()->{NativeGateway.validateAmount(Instrument.XAGUSD,.000001,.001);return null;});
+        rejects(()->{NativeGateway.validateAmount(Instrument.EURUSD,.0010001,.004);return null;});
+        Fixture f=new Fixture();f.orders.add(new Order("manual","external",Instrument.XAUUSD,IOrder.State.FILLED,.000001));
+        var ro=f.gateway(root.resolve("ro"),null);
+        check(ro.snapshot().orders().size()==1);check(f.subscribed.contains(Instrument.XAUUSD));check(ro.executionBlocked());
+        ro.tick(7,Instrument.EURUSD,f.tick());
+        rejects(()->ro.submit(request("x","Test",.002)));check(f.submits==0);
+        ro.disconnected();check(ro.snapshot().stale());rejects(ro::refresh);
+        Fixture g=new Fixture();var live=g.gateway(root.resolve("demo"),permit);
+        check(!live.executionBlocked());live.tick(7,Instrument.EURUSD,g.tick());
+        rejects(()->live.submit(request("bad","Bad",.0001)));
+        check(live.submit(request("a","TestA",.002)).get().equals("B1"));check(live.executionBlocked());
+        rejects(()->live.submit(request("b","TestB",.002)));check(g.submits==1);
+        Order o=g.orders.get(0);
+        live.message(7,o.message(IMessage.Type.ORDER_SUBMIT_OK));check(live.executionBlocked());
+        o.state=IOrder.State.FILLED;live.message(7,o.message(IMessage.Type.ORDER_FILL_OK));check(!live.executionBlocked());
+        check(Files.isRegularFile(root.resolve("demo/commands/a.done")));
+        check(live.snapshot().orders().size()==1);
+        rejects(()->live.submit(request("new","TestA",.002)));check(g.submits==1);
+        live.close("partial","B1",.001).get();check(o.closes==1&&live.executionBlocked());
+        live.message(7,o.message(IMessage.Type.ORDER_CLOSE_OK));check(live.executionBlocked());
+        o.amount=.001;live.message(7,o.message(IMessage.Type.ORDER_CLOSE_OK));check(!live.executionBlocked());
+        live.close("full","B1",null).get();check(o.closes==2);
+        o.state=IOrder.State.CLOSED;live.message(7,o.message(IMessage.Type.ORDER_CLOSE_OK));
+        check(live.snapshot().orders().isEmpty()&&!live.executionBlocked());
+        live.submit(request("second","TestB",.002)).get();live.disconnected();check(live.executionBlocked());
+        Fixture h=new Fixture();var restarted=h.gateway(root.resolve("demo"),permit);check(restarted.executionBlocked());
+        check(h.submits==0);
+        Fixture z=new Fixture();var bad=z.gateway(root.resolve("ambiguous"),permit);bad.tick(7,Instrument.EURUSD,z.tick());z.failSubmit=true;
+        rejects(()->bad.submit(request("uncertain","TestZ",.002)));check(bad.executionBlocked());check(z.submits==1);
+        rejects(()->bad.submit(request("retry","TestR",.002)));check(z.submits==1);
+        System.out.println("GATEWAY_FIXTURE_PASS "+checks);
+    }
+}
