@@ -64,8 +64,9 @@ class Technical:
         out=[]
         for at,group in groupby(rows,key=lambda r:r['available_at_ms']):
             if at<=self.at:raise ValueError('unordered candle completion')
-            self.at=at;hour=None
+            self.at=at;hour=None;observed_at=at
             for r in group:
+                observed_at=max(observed_at,r['observed_at_ms'])
                 f=r['frame']
                 if f not in TECH_FRAMES:continue
                 step=TECH_FRAMES[f]
@@ -85,5 +86,5 @@ class Technical:
                     for event in self.engine.update(hour,x.atr):
                         e=evidence(at,self.features)
                         if e and (s:=admit(event,e)):
-                            out.append(dict(at=at,sleeve=s,ratio=event.ratio,diagnostic_only=True,execution_enabled=False))
+                            out.append(dict(at=at,observed_at_ms=observed_at,sleeve=s,ratio=event.ratio,diagnostic_only=True,execution_enabled=False))
         return out

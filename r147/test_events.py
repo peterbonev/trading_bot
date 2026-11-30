@@ -4,7 +4,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 from events import *
 from protection import Position,alert,tighten,bands
-from orchestrator import Orchestrator,replay
+from orchestrator import Orchestrator,replay,ExposureEvidence
 from candles import candles
 M=60000
 P=110000000
@@ -87,6 +87,27 @@ class Tests(unittest.TestCase):
         lo,hi=bands(rows,20*60*M);self.assertLess(lo,hi)
         with self.assertRaises(ValueError):bands(rows[:-1],20*60*M)
         with self.assertRaises(ValueError):bands([*rows[:-1],dict(rows[-1],observed_at_ms=20*60*M+1)],20*60*M)
+    def test_orchestrated_exit(self):
+        o=Orchestrator();o.push(q(1,0));o.register_fixture(self.pos())
+        e=ExposureEvidence(1000,1,True,True,1)
+        r=o.push(q(2,1,bid=P-100000),e,entry_blocked=True)
+        self.assertEqual(r['alerts'][0]['reason'],'STOP_BREACHED')
+        self.assertTrue(r['entry_blocked']);self.assertFalse(r['execution_enabled'])
+        self.assertIn('EUR/USD',o.positions)
+        r=o.push(q(3,2),replace(e,amount=0))
+        self.assertEqual(r['alerts'][0]['reason'],'FLAT_OBSERVED')
+        self.assertNotIn('EUR/USD',o.positions)
+    def test_orchestrated_epoch(self):
+        o=Orchestrator();o.push(q(1,0));o.register_fixture(self.pos())
+        r=o.push(q(1,M,ep=2))
+        self.assertEqual(r['alerts'][0]['reason'],'HOLD_UNKNOWN')
+        self.assertFalse(o.positions)
+    def test_missing_exposure(self):
+        o=Orchestrator();o.push(q(1,0));o.register_fixture(self.pos())
+        self.assertEqual(o.push(q(2,1))['alerts'][0]['reason'],'HOLD_UNKNOWN')
+    def test_target(self):
+        p=replace(self.pos(),upper=P+300000)
+        self.assertEqual(self.check_alert(p,q(1,1,bid=P+200000)),'TARGET_REACHED')
     def test_journal(self):
         from orchestrator import accepted
         def pack(f,g=()):
