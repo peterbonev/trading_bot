@@ -68,8 +68,8 @@ class Consumer:
         self.active.clear();self.invalidate()
         return valid
 
-def run(binary,config,timeout=35):
-    r,w=os.pipe();consumer=Consumer();errors=[];clean=[False]
+def run(binary,config,timeout=35,forecast_scheduler=None):
+    r,w=os.pipe();consumer=Consumer(forecast_scheduler);errors=[];clean=[False]
     def reader():
         try:
             with os.fdopen(r,'rb') as f:
