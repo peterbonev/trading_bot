@@ -46,6 +46,7 @@ struct View {
     std::map<std::string,Exposure> exposures;
     std::map<std::string,OrderRow> orders;
     bool account_seen=false;
+    int64_t account_received_ms=-1;
     Account account_data{};
     // No broker-certified inventory terminator or execution admission exists.
     bool reconciled=false,execution_enabled=false;
@@ -60,7 +61,7 @@ class State {
     SessionView& channel(Channel c){return c==Channel::Feed?v.feed:v.trade;}
     void clear(Channel c){
         if(c==Channel::Feed){v.books.clear();v.instruments.clear();subscriptions.clear();}
-        else{v.account_seen=false;v.account_data=Account{};v.exposures.clear();v.orders.clear();seen_exec.clear();}
+        else{v.account_seen=false;v.account_received_ms=-1;v.account_data=Account{};v.exposures.clear();v.orders.clear();seen_exec.clear();}
     }
     void hold(Channel c){channel(c).hold=true;clear(c);}
 public:
@@ -117,7 +118,7 @@ public:
                     else v.books.erase(pair);
                 }else throw std::runtime_error("feed message not qualified");
             }else{
-                if(t=="U2"){v.account_data=account(m,expected_account);v.account_seen=true;}
+                if(t=="U2"){v.account_data=account(m,expected_account);v.account_seen=true;v.account_received_ms=receive_ms;}
                 else if(t=="U3"){
                     auto p=exposure(m,expected_account);
                     require(v.exposures.count(p.pair)||v.exposures.size()<limit,"exposure capacity");
