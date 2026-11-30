@@ -4,6 +4,8 @@ import java.nio.channels.FileChannel;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.security.MessageDigest;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicReference;
@@ -46,11 +48,16 @@ public final class NativeGateway implements JForexPersistent.Observer {
     public NativeGateway(Path root,String username,String accountId,Set<Instrument> instruments,Permit permit)throws Exception{
         if(username==null||username.isBlank()||accountId==null||accountId.isBlank())throw new IllegalArgumentException("identity");
         this.root=root.toAbsolutePath();this.username=username;this.accountId=accountId;this.requested=Set.copyOf(instruments);this.permit=permit;
-        Files.createDirectories(this.root);
-        if(Files.isSymbolicLink(this.root))throw new IllegalArgumentException("symlink");
-        this.journal=this.root.resolve("commands");Files.createDirectories(journal);
-        if(Files.isSymbolicLink(journal))throw new IllegalArgumentException("symlink");
-        try(var files=Files.list(journal)){uncertain=files.anyMatch(p->p.getFileName().toString().endsWith(".intent")&&!Files.isRegularFile(p.resolveSibling(p.getFileName().toString().replace(".intent",".done")),LinkOption.NOFOLLOW_LINKS));}
+        Files.createDirectories(this.root,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        if(Files.isSymbolicLink(this.root)||!Files.getPosixFilePermissions(this.root).equals(PosixFilePermissions.fromString("rwx------")))throw new IllegalArgumentException("private root required");
+        this.journal=this.root.resolve("commands");Files.createDirectories(journal,PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")));
+        if(Files.isSymbolicLink(journal)||!Files.getPosixFilePermissions(journal).equals(PosixFilePermissions.fromString("rwx------")))throw new IllegalArgumentException("private journal required");
+        String identity=digest((username+"\0"+accountId).getBytes(StandardCharsets.UTF_8));
+        Path identityFile=journal.resolve("account.binding");
+        if(Files.exists(identityFile,LinkOption.NOFOLLOW_LINKS)){
+            if(!Files.isRegularFile(identityFile,LinkOption.NOFOLLOW_LINKS)||!Files.readString(identityFile).equals(identity+"\n"))throw new IllegalStateException("JOURNAL_ACCOUNT_MISMATCH");
+        }else immutable(identityFile,identity+"\n");
+        try(var files=Files.list(journal)){uncertain=files.anyMatch(p->p.getFileName().toString().endsWith(".intent")&&!validReceipt(p));}
     }
     public void bind(Supplier<SessionCore.Status> supplier){if(session!=null)throw new IllegalStateException();session=Objects.requireNonNull(supplier);}
     static boolean positive(double v){return Double.isFinite(v)&&v>0;}
@@ -150,16 +157,44 @@ public final class NativeGateway implements JForexPersistent.Observer {
             amount>cap||units<minimum-1e-8||units>maximum+1e-8)throw new IllegalArgumentException("AMOUNT_LIMIT");
         if(Math.abs(units/step-Math.rint(units/step))>1e-7)throw new IllegalArgumentException("AMOUNT_INCREMENT");
     }
+    static boolean priceAligned(Instrument i,double price){
+        if(!positive(price)||i.getTickScale()<0||i.getTickScale()>9)return false;
+        return java.math.BigDecimal.valueOf(price).stripTrailingZeros().scale()<=i.getTickScale();
+    }
     private void allow(Binding b){identity(b);if(permit==null||uncertain)throw new IllegalStateException("EXECUTION_DISABLED_OR_UNRESOLVED");}
+    static String digest(byte[] raw)throws Exception{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));}
+    static void immutable(Path path,String content)throws Exception{
+        Path tmp=Files.createTempFile(path.toAbsolutePath().getParent(),".pending-",".tmp",
+            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")));
+        try{
+            try(FileChannel f=FileChannel.open(tmp,StandardOpenOption.WRITE)){
+                ByteBuffer b=StandardCharsets.UTF_8.encode(content);while(b.hasRemaining())f.write(b);f.force(true);
+            }
+            Files.createLink(path,tmp);
+            try(FileChannel d=FileChannel.open(path.toAbsolutePath().getParent(),StandardOpenOption.READ)){d.force(true);}
+        }finally{Files.deleteIfExists(tmp);}
+    }
+    private static boolean validReceipt(Path intent){
+        try{
+            Path done=intent.resolveSibling(intent.getFileName().toString().replace(".intent",".done"));
+            if(!Files.isRegularFile(intent,LinkOption.NOFOLLOW_LINKS)||!Files.isRegularFile(done,LinkOption.NOFOLLOW_LINKS))return false;
+            String[] lines=Files.readString(done).split("\n");
+            return lines.length==2&&lines[0].equals("R131DONE1 "+digest(Files.readAllBytes(intent)))&&!lines[1].isBlank();
+        }catch(Exception e){return false;}
+    }
+    public String commandStatus(String id)throws Exception{
+        if(id==null||!id.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("command id");
+        Path p=journal.resolve(id+".intent");
+        if(!Files.exists(p,LinkOption.NOFOLLOW_LINKS))return "UNKNOWN_COMMAND";
+        if(!validReceipt(p))return "UNRESOLVED";
+        return Files.readString(p.resolveSibling(id+".done")).split("\n")[1];
+    }
     private void claim(String id,String detail)throws Exception{
         if(id==null||!id.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("command id");
         Path p=journal.resolve(id+".intent");
         if(Files.exists(p,LinkOption.NOFOLLOW_LINKS))throw new IllegalArgumentException("COMMAND_ID_USED");
         uncertain=true;
-        try(FileChannel f=FileChannel.open(p,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)){
-            ByteBuffer bytes=StandardCharsets.UTF_8.encode(detail+"\n");while(bytes.hasRemaining())f.write(bytes);f.force(true);
-        }
-        try(FileChannel d=FileChannel.open(journal,StandardOpenOption.READ)){d.force(true);}
+        immutable(p,detail+"\n");
     }
     private void acknowledge(Binding b,IMessage m)throws Exception{
         Pending p=pending;IOrder o=m.getOrder();
@@ -175,16 +210,12 @@ public final class NativeGateway implements JForexPersistent.Observer {
         }else{
             terminal=(type==IMessage.Type.ORDER_CLOSE_OK&&(state==IOrder.State.CLOSED||state==IOrder.State.CANCELED
                 ||(p.remainder!=null&&state==IOrder.State.FILLED&&Math.abs(o.getAmount()-p.remainder)<1e-10)))
-                ||(type==IMessage.Type.ORDER_CLOSE_REJECTED&&active(state));
+                ; // close rejection is ambiguous without request ID; hold for review
         }
         if(!terminal)return;
         // The native event and state must match; durable receipt before reopening admission.
         Path done=journal.resolve(p.id+".done");
-        try(FileChannel f=FileChannel.open(done,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)){
-            ByteBuffer bytes=StandardCharsets.UTF_8.encode(type+" "+state+" "+safe(o.getId())+"\n");
-            while(bytes.hasRemaining())f.write(bytes);f.force(true);
-        }
-        try(FileChannel d=FileChannel.open(journal,StandardOpenOption.READ)){d.force(true);}
+        immutable(done,"R131DONE1 "+digest(Files.readAllBytes(journal.resolve(p.id+".intent")))+"\n"+type+" "+state+" "+safe(o.getId())+"\n");
         pending=null;uncertain=false;
     }
     public boolean executionBlocked(){return permit==null||uncertain||snapshot().stale;}
@@ -205,12 +236,12 @@ public final class NativeGateway implements JForexPersistent.Observer {
             if(q==null||age<0||age>permit.quoteAgeMs||!positive(r.stop)||!positive(r.target)||!Double.isFinite(r.slippagePips)||r.slippagePips<0||r.slippagePips>permit.maxSlippagePips)throw new IllegalArgumentException("QUOTE_OR_PROTECTION");
             boolean market=r.kind==IEngine.OrderCommand.BUY||r.kind==IEngine.OrderCommand.SELL;
             double entry=market?(r.kind.isLong()?q.ask:q.bid):r.price;
-            if(!positive(entry)||(market&&r.price!=0)||!(r.kind.isLong()?r.stop<entry&&entry<r.target:r.target<entry&&entry<r.stop))throw new IllegalArgumentException("ORDER_GEOMETRY");
+            if(!positive(entry)||!priceAligned(i,r.stop)||!priceAligned(i,r.target)||(!market&&!priceAligned(i,r.price))||(market&&r.price!=0)||!(r.kind.isLong()?r.stop<entry&&entry<r.target:r.target<entry&&entry<r.stop))throw new IllegalArgumentException("ORDER_GEOMETRY");
             if(!market && switch(r.kind){case BUYLIMIT->entry>=q.ask;case SELLLIMIT->entry<=q.bid;case BUYSTOP->entry<=q.ask;case SELLSTOP->entry>=q.bid;default->true;})throw new IllegalArgumentException("ENTRY_GEOMETRY");
             // Labels are never reused in this gateway, even after the broker drops closed orders.
             if(Files.exists(journal.resolve("label-"+r.label+".used")))throw new IllegalArgumentException("LABEL_USED");
-            claim(r.commandId,"SUBMIT "+r.label);
-            Files.createFile(journal.resolve("label-"+r.label+".used"));
+            claim(r.commandId,"SUBMIT "+r.label+" "+i+" "+r.kind+" "+r.amountMillions+" "+r.price+" "+r.slippagePips+" "+r.stop+" "+r.target);
+            immutable(journal.resolve("label-"+r.label+".used"),r.commandId+"\n");
             pending=new Pending(r.commandId,b.generation,r.label,null,market,null);
             identity(b);
             IOrder o=e.submitOrder(r.label,i,r.kind,r.amountMillions,r.price,r.slippagePips,r.stop,r.target);
@@ -228,7 +259,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
                 validateAmount(o.getInstrument(),partialMillions,o.getAmount());
                 validateAmount(o.getInstrument(),o.getAmount()-partialMillions,o.getAmount());
             }
-            claim(commandId,"CLOSE "+safe(orderId));
+            claim(commandId,"CLOSE "+safe(orderId)+" "+(partialMillions==null?"FULL":partialMillions));
             pending=new Pending(commandId,b.generation,null,orderId,false,partialMillions==null?null:o.getAmount()-partialMillions);
             identity(b);
             if(partialMillions==null)o.close();else o.close(partialMillions);
