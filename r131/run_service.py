@@ -13,6 +13,12 @@ import run_persistent as build
 from supervise import environment_credentials, credentials_frame, run_child, stop_signal, supervise
 from account_lease import account_lease
 
+def require_persistent_filesystem(state):
+    result=subprocess.run(['findmnt','-n','-T',str(state),'-o','FSTYPE'],capture_output=True,text=True,check=True,timeout=5)
+    kind=result.stdout.strip()
+    if not kind or kind in ('overlay','overlayfs','tmpfs','ramfs','devtmpfs','squashfs','fuse','fuseblk') or len(kind.split())!=1:
+        raise ValueError('demo execution requires a separately qualified persistent filesystem')
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('deps',type=Path)
@@ -34,7 +40,8 @@ def main():
         policy=args.demo_policy.resolve(strict=True)
         if args.demo_policy.is_symlink() or not policy.is_file() or policy.stat().st_uid!=os.getuid() or policy.stat().st_mode&0o077:raise ValueError('private policy required')
         if state==Path('/tmp') or Path('/tmp') in state.parents:raise ValueError('demo execution journal must not be in /tmp')
-        # Persistence must be established independently; choosing a directory does not prove durability.
+        require_persistent_filesystem(state)
+        # Filesystem check is necessary, not sufficient, for independently verified durability.
         extra=['--demo-policy',str(policy)]
     else:extra=[]
     signal.signal(signal.SIGTERM,stop_signal);signal.signal(signal.SIGHUP,stop_signal)

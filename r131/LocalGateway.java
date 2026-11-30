@@ -90,6 +90,23 @@ public final class LocalGateway implements AutoCloseable {
             case "COMMAND":
                 if(x.length==2)return "OK\t"+gateway.commandStatus(x[1]);
                 break;
+            case "UNRESOLVED":
+                if(x.length==1)return "OK\t"+String.join("\t",gateway.unresolvedCommands());
+                break;
+            case "QUOTE":
+                if(x.length==2){
+                    var q=gateway.cachedQuote(instrument(x[1])).get(15,TimeUnit.SECONDS);
+                    return "OK\tSDK_CACHED_NOT_EXECUTION\t"+q.timeMs()+"\t"+q.bid()+"\t"+q.ask()+"\t"+q.bidVolume()+"\t"+q.askVolume();
+                }
+                break;
+            case "ORDER_HISTORY":
+                if(x.length==4){
+                    var rows=gateway.orderHistory(instrument(x[1]),Long.parseLong(x[2]),Long.parseLong(x[3])).get(90,TimeUnit.SECONDS);
+                    StringBuilder hist=new StringBuilder("OK\t"+rows.size());
+                    for(var p:rows)hist.append("\n").append(clean(p.id())).append('\t').append(clean(p.label())).append('\t').append(p.state()).append('\t').append(p.amountMillions()).append('\t').append(p.openPrice()).append('\t').append(p.stop()).append('\t').append(p.target());
+                    return hist.toString();
+                }
+                break;
             case "HISTORY":
                 if(x.length==5)return "OK\t"+gateway.history(instrument(x[1]),Long.parseLong(x[2]),Long.parseLong(x[3]),x[4]).get(90,TimeUnit.SECONDS);
                 break;

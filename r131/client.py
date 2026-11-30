@@ -42,3 +42,8 @@ class Client:
     def amend(self,id,order_id,field,price):
         if field not in ('SL','TP'):raise ValueError('protective field required')
         return self.request('AMEND',id,order_id,field,str(price),timeout=25)
+
+    def unresolved(self):return self.request('UNRESOLVED')
+    def order_history(self,symbol,start_ms,end_ms):return self.request('ORDER_HISTORY',symbol,str(start_ms),str(end_ms))
+
+    def quote(self,symbol):return self.request("QUOTE",symbol,timeout=25)

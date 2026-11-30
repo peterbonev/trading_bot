@@ -22,7 +22,7 @@ def main():
     base=ROOT/'local_data'/'r131'
     base.mkdir(parents=True,exist_ok=True,mode=0o700)
     if base.is_symlink() or base.stat().st_mode&0o077:raise ValueError()
-    output=base/'probe-r132'
+    output=base/'probe-r132-reconcile'
     if output.exists():raise ValueError()
     signal.signal(signal.SIGTERM,stop_signal);signal.signal(signal.SIGHUP,stop_signal)
     sources=(*build.SOURCES,'r101/DemoSession.java','r94/DukascopyHistory.java','r131/NativeGateway.java','r131/LocalGateway.java','r131/GatewayProbe.java')
@@ -31,7 +31,7 @@ def main():
         subprocess.run([javac,'--release','17','-cp',cp,'-d',str(work),*[str(ROOT/s) for s in sources]],env=env,cwd=work,check=True,timeout=60)
         code=run_child([java,'-Djava.awt.headless=true','-Duser.home='+str(work),'-cp',str(work)+os.pathsep+cp,'GatewayProbe',str(output)],frame,work,env,fd,quiet=True,timeout=190)
         print('GATEWAY_PROCESS_EXIT',code)
-        for f in ('probe.status','socket.status','history.status','result.status'):
+        for f in ('probe.status','socket.status','quote.status','order-history.status','result.status'):
             p=output/f
             if p.is_file():print(p.read_text().strip())
         print('TICK_ROWS',sum(sum(1 for _ in p.open()) for p in output.glob('ticks-*.tsv')))

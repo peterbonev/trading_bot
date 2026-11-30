@@ -208,6 +208,41 @@ public final class NativeGateway implements JForexPersistent.Observer {
         if(!validReceipt(p))return "UNRESOLVED";
         return Files.readString(p.resolveSibling(id+".done")).split("\n")[1];
     }
+    public List<String> unresolvedCommands()throws Exception{
+        List<String> out=new ArrayList<>();
+        try(var files=Files.list(journal)){
+            for(Path p:files.sorted().toList()){
+                String name=p.getFileName().toString();
+                if(name.endsWith(".intent")&&!validReceipt(p))out.add(name.substring(0,name.length()-7));
+            }
+        }
+        return List.copyOf(out);
+    }
+    /** One-shot SDK cached quote, explicitly not a live tick callback or admission quote. */
+    public Future<Quote> cachedQuote(Instrument i){
+        return task(()->{
+            if(!requested.contains(i))throw new IllegalArgumentException("INSTRUMENT");
+            Binding b=binding.get();
+            ITick t=b.ctx.getHistory().getLastTick(i);identity(b);
+            if(t==null)throw new IllegalStateException("NO_CACHED_QUOTE");
+            Quote q=new Quote(t.getTime(),t.getBid(),t.getAsk(),t.getBidVolume(),t.getAskVolume());
+            if(!positive(q.bid)||!positive(q.ask)||q.ask<q.bid||!Double.isFinite(q.bidVolume)||!Double.isFinite(q.askVolume)||q.bidVolume<0||q.askVolume<0)
+                throw new IllegalStateException("INVALID_CACHED_QUOTE");
+            return q;
+        });
+    }
+    /** Explicit reconciliation evidence, not a command confirmation or automatic unlock. */
+    public Future<List<Position>> orderHistory(Instrument i,long start,long end){
+        return task(()->{
+            if(permit!=null||!requested.contains(i)||start<0||end<=start||end-start>7*86400000L||end>System.currentTimeMillis())
+                throw new IllegalArgumentException("ORDER_HISTORY_READONLY_POLICY");
+            Binding b=binding.get();
+            List<IOrder> orders=b.ctx.getHistory().getOrdersHistory(i,start,end-1);
+            identity(b);
+            if(orders==null)throw new IllegalStateException("NULL_ORDER_HISTORY");
+            return orders.stream().map(this::row).toList();
+        });
+    }
     private void claim(String id,String detail)throws Exception{
         if(id==null||!id.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("command id");
         Path p=journal.resolve(id+".intent");
@@ -251,9 +286,15 @@ public final class NativeGateway implements JForexPersistent.Observer {
     }
     public boolean executionBlocked(){return permit==null||uncertain||snapshot().stale;}
     public Future<Void> refresh(){return task(()->{reconcile(binding.get());return null;});}
-    private <T> Future<T> task(Callable<T> work){
+    private <T> Future<T> task(Callable<T> work){return task(work,false);}
+    private <T> Future<T> task(Callable<T> work,boolean mutation){
         Binding b=binding.get();if(!ready(b))throw new IllegalStateException("SESSION_STALE");
-        return b.ctx.executeTask(()->{synchronized(this){identity(b);return work.call();}});
+        long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(5);
+        return b.ctx.executeTask(()->{synchronized(this){
+            identity(b);
+            if(mutation&&System.nanoTime()-deadline>=0)throw new IllegalStateException("COMMAND_EXPIRED_BEFORE_EXECUTION");
+            return work.call();
+        }});
     }
     /** One command at a time; receipt means SDK request returned, not a fill. */
     public Future<String> submit(Submit r){
@@ -268,6 +309,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             boolean market=r.kind==IEngine.OrderCommand.BUY||r.kind==IEngine.OrderCommand.SELL;
             double entry=market?(r.kind.isLong()?q.ask:q.bid):r.price;
             if(!positive(entry)||!priceAligned(i,r.stop)||!priceAligned(i,r.target)||(!market&&!priceAligned(i,r.price))||(market&&r.price!=0)||!(r.kind.isLong()?r.stop<entry&&entry<r.target:r.target<entry&&entry<r.stop))throw new IllegalArgumentException("ORDER_GEOMETRY");
+            if(market && (r.kind.isLong()?r.stop>=q.bid:r.stop<=q.ask))throw new IllegalArgumentException("STOP_ALREADY_CROSSED");
             if(!market && switch(r.kind){case BUYLIMIT->entry>=q.ask;case SELLLIMIT->entry<=q.bid;case BUYSTOP->entry<=q.ask;case SELLSTOP->entry>=q.bid;default->true;})throw new IllegalArgumentException("ENTRY_GEOMETRY");
             double planned=(Math.abs(entry-r.stop)+r.slippagePips*i.getPipValue())*r.amountMillions*1_000_000;
             if(!Double.isFinite(planned)||planned>permit.maxStopRiskUsd||existingRiskUsd()+planned>permit.maxAggregateRiskUsd)
@@ -281,7 +323,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             IOrder o=e.submitOrder(r.label,i,r.kind,r.amountMillions,r.price,r.slippagePips,r.stop,r.target);
             if(o==null)throw new IllegalStateException("UNKNOWN_SUBMISSION");
             return o.getId(); // never clear ambiguity or auto-retry from synchronous return
-        });
+        },true);
     }
     public Future<Void> close(String commandId,String orderId,Double partialMillions){
         return task(()->{
@@ -298,7 +340,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             identity(b);
             if(partialMillions==null)o.close();else o.close(partialMillions);
             return null;
-        });
+        },true);
     }
     /** A single protective amendment; no removal, widening stop, or automatic retry. */
     public Future<Void> amend(String commandId,String orderId,boolean stop,double price){
@@ -322,7 +364,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             if(stop)o.setStopLossPrice(price,o.isLong()?OfferSide.BID:OfferSide.ASK);
             else o.setTakeProfitPrice(price);
             return null;
-        });
+        },true);
     }
     /** Read-only bounded historical page. Do not mix blocking history with enabled execution. */
     public Future<Integer> history(Instrument i,long start,long end,String dataset){

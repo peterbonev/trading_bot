@@ -60,14 +60,25 @@ public final class GatewayProbe {
                 String orderList=request(root.resolve("gateway.sock"),"POSITIONS");
                 if(!account.startsWith("OK\tREADY\t")||!orderList.startsWith("OK\t")||!request(root.resolve("gateway.sock"),"COMMAND\tfixture").equals("OK\tUNKNOWN_COMMAND\n"))throw new IllegalStateException();
                 JForexPersistent.publishFile(root.resolve("socket.status"),"PRIVATE_SOCKET_READONLY_PASS\n");
-                Thread.sleep(30000); // one-shot observation, not monitoring
-                reason="HISTORY_PENDING";
-                String page=request(root.resolve("gateway.sock"),"HISTORY\tXAU/USD\t1795780800000\t1795781400000\tr131_sample");
-                if(!page.startsWith("OK\t")||Long.parseLong(page.trim().split("\t")[1])<=0)throw new IllegalStateException();
-                JForexPersistent.publishFile(root.resolve("history.status"),"NATIVE_HISTORY_SOCKET_PASS paired_ticks="+page.trim().split("\t")[1]+"\n");
+                reason="CACHED_QUOTE_PENDING";
+                int quoteCount=0;
+                for(String symbol:List.of("EUR/USD","XAU/USD","XAG/USD")){
+                    String q=request(root.resolve("gateway.sock"),"QUOTE\t"+symbol);
+                    if(q.startsWith("OK\tSDK_CACHED_NOT_EXECUTION\t"))quoteCount++;
+                }
+                JForexPersistent.publishFile(root.resolve("quote.status"),"CACHED_QUOTE_SYMBOLS "+quoteCount+"\n");
+                reason="ORDER_HISTORY_PENDING";
+                long end=System.currentTimeMillis(),start=end-86400000L;
+                String h=request(root.resolve("gateway.sock"),"ORDER_HISTORY\tEUR/USD\t"+start+"\t"+end);
+                if(!h.startsWith("OK\t"))throw new IllegalStateException();
+                String count=h.split("\n",2)[0].split("\t")[1];
+                JForexPersistent.publishFile(root.resolve("order-history.status"),"ORDER_HISTORY_READONLY_PASS rows="+Integer.parseInt(count)+"\n");
+                if(!request(root.resolve("gateway.sock"),"UNRESOLVED").equals("OK\t\n"))throw new IllegalStateException();
+                Thread.sleep(10000); // one-shot observation, no monitoring loop
+                if(quoteCount!=3)throw new IllegalStateException();
             }
             if(gateway.snapshot().stale())throw new IllegalStateException();
-            success=true;reason="INVENTORY_SOCKET_HISTORY_VERIFIED";
+            success=true;reason="INVENTORY_SOCKET_RECONCILIATION_VERIFIED";
         }catch(Exception e){reason=reason+"_"+e.getClass().getSimpleName();}
         finally{
             app.driver().close();down=app.driver().awaitShutdown(5000)&&app.driver().disconnectConfirmed();

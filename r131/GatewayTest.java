@@ -58,6 +58,11 @@ public final class GatewayTest {
         });
         IContext ctx=mock(IContext.class,(m,a)->switch(m){
             case "getEngine"->engine;case "getAccount"->account;
+            case "getHistory"->mock(IHistory.class,(method,args)->switch(method){
+                case "getLastTick"->tick();
+                case "getOrdersHistory"->orders.stream().map(o->o.api).toList();
+                default->throw new UnsupportedOperationException(method);
+            });
             case "getSubscribedInstruments"->Set.copyOf(subscribed);
             case "setSubscribedInstruments"->{subscribed.addAll((Set<Instrument>)a[0]);yield null;}
             case "executeTask"->{var f=new CompletableFuture<>();try{f.complete(((Callable<?>)a[0]).call());}catch(Throwable t){f.completeExceptionally(t);}yield f;}
@@ -82,12 +87,15 @@ public final class GatewayTest {
         rejects(()->{NativeGateway.validateAmount(Instrument.EURUSD,.0010001,.004);return null;});
         Fixture f=new Fixture();f.orders.add(new Order("manual","external",Instrument.XAUUSD,IOrder.State.FILLED,.000001));
         var ro=f.gateway(root.resolve("ro"),null);
-        check(ro.snapshot().orders().size()==1);check(f.subscribed.contains(Instrument.XAUUSD));check(ro.executionBlocked());
+        check(ro.snapshot().orders().size()==1);check(ro.orderHistory(Instrument.EURUSD,1,1000).get().size()==1);check(f.subscribed.contains(Instrument.XAUUSD));check(ro.executionBlocked());
         ro.tick(7,Instrument.EURUSD,f.tick());
         rejects(()->ro.submit(request("x","Test",.002)));check(f.submits==0);
         ro.disconnected();check(ro.snapshot().stale());rejects(ro::refresh);
         Fixture g=new Fixture();var live=g.gateway(root.resolve("demo"),permit);
-        check(!live.executionBlocked());live.tick(7,Instrument.EURUSD,g.tick());
+        check(!live.executionBlocked());
+        check(live.cachedQuote(Instrument.EURUSD).get().bid()==1.1);
+        rejects(()->live.submit(request("cached","CachedOnly",.002)));check(g.submits==0);
+        live.tick(7,Instrument.EURUSD,g.tick());
         rejects(()->live.submit(request("bad","Bad",.0001)));
         check(live.submit(request("a","TestA",.002)).get().equals("B1"));check(live.executionBlocked());
         rejects(()->live.submit(request("b","TestB",.002)));check(g.submits==1);
@@ -104,7 +112,7 @@ public final class GatewayTest {
         live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_SL));check(live.executionBlocked());
         o.sl=1.095;live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_TP));check(live.executionBlocked());
         live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_SL));check(!live.executionBlocked());
-        check(live.commandStatus("sl").startsWith("ORDER_CHANGED_OK FILLED"));
+        check(live.commandStatus("sl").startsWith("ORDER_CHANGED_OK FILLED"));check(live.unresolvedCommands().isEmpty());
         live.amend("tp","B1",false,1.125).get();check(o.changes==2&&live.executionBlocked());
         o.tp=1.125;live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_TP));check(!live.executionBlocked());
         live.close("partial","B1",.001).get();check(o.closes==1&&live.executionBlocked());
@@ -115,7 +123,7 @@ public final class GatewayTest {
         check(live.snapshot().orders().isEmpty()&&!live.executionBlocked());
         live.submit(request("second","TestB",.002)).get();live.disconnected();check(live.executionBlocked());
         Fixture h=new Fixture();var restarted=h.gateway(root.resolve("demo"),permit);check(restarted.executionBlocked());
-        check(h.submits==0);
+        check(h.submits==0);check(restarted.unresolvedCommands().equals(List.of("second")));
         Fixture z=new Fixture();var bad=z.gateway(root.resolve("ambiguous"),permit);bad.tick(7,Instrument.EURUSD,z.tick());z.failSubmit=true;
         rejects(()->bad.submit(request("uncertain","TestZ",.002)));check(bad.executionBlocked());check(z.submits==1);
         rejects(()->bad.submit(request("retry","TestR",.002)));check(z.submits==1);
@@ -136,7 +144,7 @@ public final class GatewayTest {
             Path sock=root.resolve("socket/gateway.sock");
             check(GatewayProbe.request(sock,"ACCOUNT").startsWith("OK\tREADY\t"));
             check(GatewayProbe.request(sock,"POSITIONS").startsWith("OK\t7\tfalse"));
-            check(GatewayProbe.request(sock,"COMMAND\tmissing").equals("OK\tUNKNOWN_COMMAND\n"));
+            check(GatewayProbe.request(sock,"COMMAND\tmissing").equals("OK\tUNKNOWN_COMMAND\n"));check(GatewayProbe.request(sock,"UNRESOLVED").equals("OK\t\n"));check(GatewayProbe.request(sock,"QUOTE\tEUR/USD").startsWith("OK\tSDK_CACHED_NOT_EXECUTION\t"));
             check(GatewayProbe.request(sock,"SUBMIT\tx\tTest\tEUR/USD\tBUY\t0.002\t0\t1\t1.09\t1.12").startsWith("HOLD\t"));
             check(w.submits==0);
         }
