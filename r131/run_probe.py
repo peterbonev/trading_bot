@@ -22,7 +22,7 @@ def main():
     base=ROOT/'local_data'/'r131'
     base.mkdir(parents=True,exist_ok=True,mode=0o700)
     if base.is_symlink() or base.stat().st_mode&0o077:raise ValueError()
-    output=base/'probe-v2'
+    output=base/'probe-r132'
     if output.exists():raise ValueError()
     signal.signal(signal.SIGTERM,stop_signal);signal.signal(signal.SIGHUP,stop_signal)
     sources=(*build.SOURCES,'r101/DemoSession.java','r94/DukascopyHistory.java','r131/NativeGateway.java','r131/LocalGateway.java','r131/GatewayProbe.java')

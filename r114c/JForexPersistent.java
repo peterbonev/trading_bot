@@ -16,6 +16,7 @@ public final class JForexPersistent implements SessionDriver.Port {
     private final char[] password;
     private final SessionDriver driver;
     public interface Observer {
+        default java.util.Set<Instrument> initialSubscriptions(){return java.util.Set.of();}
         default void start(long g,IContext c) throws Exception {}
         default void account(long g,IAccount a) throws Exception {}
         default void tick(long g,Instrument i,ITick t) throws Exception {}
@@ -53,6 +54,11 @@ public final class JForexPersistent implements SessionDriver.Port {
             if(!(strategy instanceof AccountOnly))throw new IllegalStateException("foreign strategy");
         for(long id:prior.keySet())client.stopStrategy(id);
         if(!client.getStartedStrategies().isEmpty())throw new IllegalStateException("prior strategy not stopped");
+        var initial=observer.initialSubscriptions();
+        if(!initial.isEmpty()){
+            var all=new java.util.HashSet<>(client.getSubscribedInstruments());
+            all.addAll(initial);client.setSubscribedInstruments(all);
+        }
         client.startStrategy(new AccountOnly(generation));
     }
     private final class AccountOnly implements IStrategy {

@@ -45,6 +45,8 @@ public final class NativeGateway implements JForexPersistent.Observer {
     private Pending pending;
     private final String runId=UUID.randomUUID().toString();
     record Pending(String id,long generation,String label,String orderId,boolean market,Double remainder) {}
+    record Amendment(String id,long generation,String orderId,boolean stop,double price) {}
+    private Amendment amendment;
     public NativeGateway(Path root,String username,String accountId,Set<Instrument> instruments,Permit permit)throws Exception{
         if(username==null||username.isBlank()||accountId==null||accountId.isBlank())throw new IllegalArgumentException("identity");
         this.root=root.toAbsolutePath();this.username=username;this.accountId=accountId;this.requested=Set.copyOf(instruments);this.permit=permit;
@@ -59,6 +61,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
         }else immutable(identityFile,identity+"\n");
         try(var files=Files.list(journal)){uncertain=files.anyMatch(p->p.getFileName().toString().endsWith(".intent")&&!validReceipt(p));}
     }
+    @Override public Set<Instrument> initialSubscriptions(){return requested;}
     public void bind(Supplier<SessionCore.Status> supplier){if(session!=null)throw new IllegalStateException();session=Objects.requireNonNull(supplier);}
     static boolean positive(double v){return Double.isFinite(v)&&v>0;}
     private static boolean active(IOrder.State state){return state==IOrder.State.CREATED||state==IOrder.State.OPENED||state==IOrder.State.FILLED;}
@@ -195,7 +198,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             Path done=intent.resolveSibling(intent.getFileName().toString().replace(".intent",".done"));
             if(!Files.isRegularFile(intent,LinkOption.NOFOLLOW_LINKS)||!Files.isRegularFile(done,LinkOption.NOFOLLOW_LINKS))return false;
             String[] lines=Files.readString(done).split("\n");
-            return lines.length==2&&lines[0].equals("R131DONE1 "+digest(Files.readAllBytes(intent)))&&lines[1].matches("(ORDER_FILL_OK|ORDER_SUBMIT_OK|ORDER_SUBMIT_REJECTED|ORDER_FILL_REJECTED|ORDER_CLOSE_OK) (CREATED|OPENED|FILLED|CLOSED|CANCELED) [^\\r\\n\\t ]+");
+            return lines.length==2&&lines[0].equals("R131DONE1 "+digest(Files.readAllBytes(intent)))&&lines[1].matches("(ORDER_FILL_OK|ORDER_SUBMIT_OK|ORDER_SUBMIT_REJECTED|ORDER_FILL_REJECTED|ORDER_CLOSE_OK|ORDER_CHANGED_OK) (CREATED|OPENED|FILLED|CLOSED|CANCELED) [^\\r\\n\\t ]+");
         }catch(Exception e){return false;}
     }
     public String commandStatus(String id)throws Exception{
@@ -213,7 +216,16 @@ public final class NativeGateway implements JForexPersistent.Observer {
         immutable(p,detail+"\n");
     }
     private void acknowledge(Binding b,IMessage m)throws Exception{
-        Pending p=pending;IOrder o=m.getOrder();
+        IOrder o=m.getOrder();
+        Amendment a=amendment;
+        if(a!=null){
+            if(o==null||a.generation!=b.generation||!ready(b)||!a.orderId.equals(o.getId()))return;
+            var expected=a.stop?IMessage.Reason.ORDER_CHANGED_SL:IMessage.Reason.ORDER_CHANGED_TP;
+            if(m.getType()!=IMessage.Type.ORDER_CHANGED_OK||m.getReasons()==null||!m.getReasons().contains(expected)
+              ||!active(o.getState())||Double.compare(a.stop?o.getStopLossPrice():o.getTakeProfitPrice(),a.price)!=0)return;
+            confirm(a.id,m,o);amendment=null;return;
+        }
+        Pending p=pending;
         if(p==null||o==null||p.generation!=b.generation||!ready(b))return;
         boolean submitting=p.orderId==null;
         if(submitting?!Objects.equals(p.label,o.getLabel()):!Objects.equals(p.orderId,o.getId()))return;
@@ -230,9 +242,12 @@ public final class NativeGateway implements JForexPersistent.Observer {
         }
         if(!terminal)return;
         // The native event and state must match; durable receipt before reopening admission.
-        Path done=journal.resolve(p.id+".done");
-        immutable(done,"R131DONE1 "+digest(Files.readAllBytes(journal.resolve(p.id+".intent")))+"\n"+type+" "+state+" "+safe(o.getId())+"\n");
-        pending=null;uncertain=false;
+        confirm(p.id,m,o);pending=null;
+    }
+    private void confirm(String id,IMessage m,IOrder o)throws Exception{
+        Path done=journal.resolve(id+".done");
+        immutable(done,"R131DONE1 "+digest(Files.readAllBytes(journal.resolve(id+".intent")))+"\n"+m.getType()+" "+o.getState()+" "+safe(o.getId())+"\n");
+        uncertain=false;
     }
     public boolean executionBlocked(){return permit==null||uncertain||snapshot().stale;}
     public Future<Void> refresh(){return task(()->{reconcile(binding.get());return null;});}
@@ -282,6 +297,30 @@ public final class NativeGateway implements JForexPersistent.Observer {
             pending=new Pending(commandId,b.generation,null,orderId,false,partialMillions==null?null:o.getAmount()-partialMillions);
             identity(b);
             if(partialMillions==null)o.close();else o.close(partialMillions);
+            return null;
+        });
+    }
+    /** A single protective amendment; no removal, widening stop, or automatic retry. */
+    public Future<Void> amend(String commandId,String orderId,boolean stop,double price){
+        return task(()->{
+            Binding b=binding.get();allow(b);reconcile(b);
+            IOrder o=active.get(orderId);
+            if(o==null||o.getState()!=IOrder.State.FILLED||!orderId.equals(o.getId()))throw new IllegalArgumentException("FILLED_ORDER_REQUIRED");
+            Instrument i=o.getInstrument();
+            if(i==null||!permit.caps.containsKey(i)||!priceAligned(i,price))throw new IllegalArgumentException("AMEND_PRICE_OR_SYMBOL");
+            Quote q=quotes.get(i);long age=q==null?Long.MAX_VALUE:System.currentTimeMillis()-q.timeMs;
+            if(q==null||age<0||age>permit.quoteAgeMs)throw new IllegalArgumentException("QUOTE_REQUIRED");
+            double old=stop?o.getStopLossPrice():o.getTakeProfitPrice();
+            if(Double.compare(old,price)==0)throw new IllegalArgumentException("UNCHANGED");
+            if(stop){
+                if(!positive(old)||(o.isLong()?price<=old||price>=q.bid:price>=old||price<=q.ask))
+                    throw new IllegalArgumentException("TIGHTEN_ONLY");
+            }else if(o.isLong()?price<=q.bid:price>=q.ask)throw new IllegalArgumentException("TARGET_GEOMETRY");
+            claim(commandId,"AMEND "+safe(orderId)+" "+(stop?"SL":"TP")+" "+price);
+            amendment=new Amendment(commandId,b.generation,orderId,stop,price);
+            identity(b);
+            if(stop)o.setStopLossPrice(price,o.isLong()?OfferSide.BID:OfferSide.ASK);
+            else o.setTakeProfitPrice(price);
             return null;
         });
     }

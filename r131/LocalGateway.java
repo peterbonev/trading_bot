@@ -99,6 +99,12 @@ public final class LocalGateway implements AutoCloseable {
                     return "REQUEST_RETURNED_NOT_FILL\t"+clean(gateway.submit(r).get(15,TimeUnit.SECONDS));
                 }
                 break;
+            case "AMEND":
+                if(x.length==5&&(x[3].equals("SL")||x[3].equals("TP"))){
+                    gateway.amend(x[1],x[2],x[3].equals("SL"),Double.parseDouble(x[4])).get(15,TimeUnit.SECONDS);
+                    return "REQUEST_RETURNED_NOT_AMENDED";
+                }
+                break;
             case "CLOSE":
                 if(x.length==4){
                     gateway.close(x[1],x[2],x[3].equals("FULL")?null:Double.valueOf(x[3])).get(15,TimeUnit.SECONDS);

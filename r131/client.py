@@ -38,3 +38,7 @@ class Client:
         return self.request('SUBMIT',id,label,symbol,kind,*map(str,(amount_millions,price,slippage_pips,stop,target)),timeout=25)
     def close(self,id,order_id,partial_millions=None):
         return self.request('CLOSE',id,order_id,'FULL' if partial_millions is None else str(partial_millions),timeout=25)
+
+    def amend(self,id,order_id,field,price):
+        if field not in ('SL','TP'):raise ValueError('protective field required')
+        return self.request('AMEND',id,order_id,field,str(price),timeout=25)

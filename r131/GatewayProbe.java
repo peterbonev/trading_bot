@@ -60,7 +60,7 @@ public final class GatewayProbe {
                 String orderList=request(root.resolve("gateway.sock"),"POSITIONS");
                 if(!account.startsWith("OK\tREADY\t")||!orderList.startsWith("OK\t")||!request(root.resolve("gateway.sock"),"COMMAND\tfixture").equals("OK\tUNKNOWN_COMMAND\n"))throw new IllegalStateException();
                 JForexPersistent.publishFile(root.resolve("socket.status"),"PRIVATE_SOCKET_READONLY_PASS\n");
-                Thread.sleep(15000); // one-shot observation, not monitoring
+                Thread.sleep(30000); // one-shot observation, not monitoring
                 reason="HISTORY_PENDING";
                 String page=request(root.resolve("gateway.sock"),"HISTORY\tXAU/USD\t1795780800000\t1795781400000\tr131_sample");
                 if(!page.startsWith("OK\t")||Long.parseLong(page.trim().split("\t")[1])<=0)throw new IllegalStateException();

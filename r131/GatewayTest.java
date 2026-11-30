@@ -20,7 +20,7 @@ public final class GatewayTest {
     static SessionCore.Status ready(long g){return new SessionCore.Status(SessionCore.Phase.READY,g,new SessionCore.Values("USD",100,100,100,0,0,Instant.now()),false,"ACCOUNT_VERIFIED");}
     static class Order {
         String id,label;Instrument instrument;IOrder.State state;double amount;
-        int closes;
+        int closes,changes; double sl=1.09,tp=1.12;
         IOrder api;
         Order(String id,String label,Instrument instrument,IOrder.State state,double amount){
             this.id=id;this.label=label;this.instrument=instrument;this.state=state;this.amount=amount;
@@ -28,13 +28,15 @@ public final class GatewayTest {
                 case "getId"->id;case "getLabel"->label;case "getInstrument"->instrument;case "getState"->this.state;
                 case "getAmount","getRequestedAmount"->this.amount;
                 case "isLong"->true;case "getOrderCommand"->IEngine.OrderCommand.BUY;case "getFillTime"->1L;case "getOpenPrice"->1.1;
-                case "getStopLossPrice","getTakeProfitPrice","getProfitLossInAccountCurrency","getProfitLossInUSD","getCommission"->0.0;
+                case "getStopLossPrice"->sl;case "getTakeProfitPrice"->tp;
+                case "getProfitLossInAccountCurrency","getProfitLossInUSD","getCommission"->0.0;
+                case "setStopLossPrice","setTakeProfitPrice"->{changes++;yield null;}
                 case "close"->{closes++;yield null;}
                 default->throw new UnsupportedOperationException(m);
             });
         }
-        IMessage message(IMessage.Type t){return mock(IMessage.class,(m,a)->switch(m){
-            case "getOrder"->api;case "getType"->t;case "getCreationTime"->1L;
+        IMessage message(IMessage.Type t,IMessage.Reason... reasons){return mock(IMessage.class,(m,a)->switch(m){
+            case "getOrder"->api;case "getType"->t;case "getCreationTime"->1L;case "getReasons"->Set.of(reasons);
             default->throw new UnsupportedOperationException(m);
         });}
     }
@@ -96,6 +98,15 @@ public final class GatewayTest {
         check(Files.isRegularFile(root.resolve("demo/commands/a.done")));
         check(live.snapshot().orders().size()==1);
         rejects(()->live.submit(request("new","TestA",.002)));check(g.submits==1);
+        rejects(()->live.amend("widen","B1",true,1.08));
+        rejects(()->live.amend("cross","B1",true,1.101));
+        live.amend("sl","B1",true,1.095).get();check(o.changes==1&&live.executionBlocked());
+        live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_SL));check(live.executionBlocked());
+        o.sl=1.095;live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_TP));check(live.executionBlocked());
+        live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_SL));check(!live.executionBlocked());
+        check(live.commandStatus("sl").startsWith("ORDER_CHANGED_OK FILLED"));
+        live.amend("tp","B1",false,1.125).get();check(o.changes==2&&live.executionBlocked());
+        o.tp=1.125;live.message(7,o.message(IMessage.Type.ORDER_CHANGED_OK,IMessage.Reason.ORDER_CHANGED_TP));check(!live.executionBlocked());
         live.close("partial","B1",.001).get();check(o.closes==1&&live.executionBlocked());
         live.message(7,o.message(IMessage.Type.ORDER_CLOSE_OK));check(live.executionBlocked());
         o.amount=.001;live.message(7,o.message(IMessage.Type.ORDER_CLOSE_OK));check(!live.executionBlocked());
