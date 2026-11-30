@@ -70,7 +70,7 @@ public:
             for(int i=1;i<=n;++i){FIX::Group g(268,269);m.getGroup(i,g);out<<"[";fields(out,g,{269,270,271,272,273});out<<"]";}
         }else if(t=="U2")fields(out,m,{7004,15,7005,7006,7007});
         else if(t=="U3")fields(out,m,{7004,55,7008,44});
-        else if(t=="8")fields(out,m,{37,17,11,41,55,54,40,39,150,38,14,151,6,912,12,13,544,103});
+        else if(t=="8")fields(out,m,{37,17,11,41,55,54,40,39,150,38,44,14,151,6,912,12,13,544,103});
         else if(t=="U1")fields(out,m,{7004,7003}); // text omitted
         else if(t=="Y")fields(out,m,{262,281});
         else if(t=="9")fields(out,m,{37,11,41,39,102,434});
@@ -94,7 +94,7 @@ public:
             if(t=="8"){
                 auto row=order_row(m);auto e=row.evidence;
                 // Cross-generation identity index: omit session sequence/time, retain normalized order evidence.
-                std::ostringstream x;fields(x,m,{37,17,11,41,55,54,40,39,150,38,14,151,6,912,12,13,544,103});
+                std::ostringstream x;fields(x,m,{37,17,11,41,55,54,40,39,150,38,44,14,151,6,912,12,13,544,103});
                 Statement put(db,"INSERT OR IGNORE INTO executions VALUES(?,?)");put.text(1,e.execution);put.text(2,x.str());require(put.step()==SQLITE_DONE,"execution index");
                 Statement getrow(db,"SELECT payload FROM executions WHERE id=?");getrow.text(1,e.execution);
                 require(getrow.step()==SQLITE_ROW&&getrow.col(0)==x.str(),"persistent execution identity collision");
@@ -111,7 +111,29 @@ public:
         Statement s(db,"INSERT INTO intents SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM intents i LEFT JOIN receipts r ON i.id=r.id WHERE r.id IS NULL)");
         s.text(1,id);s.num(2,ep);s.text(3,t);s.text(4,out.str());require(s.step()==SQLITE_DONE&&sqlite3_changes(db)==1,"unresolved or reused intent");
     }
-    // No API to mark a mutation confirmed until broker-specific correlation is qualified.
+    // Strict synthetic receipt contract. This is intentionally NOT a real-broker unlock API.
+    void confirm_fixture(int64_t ep,const FIX::Message& draft,const FIX::Message& report){
+        Statement binding(db,"SELECT v FROM meta WHERE k='binding'");
+        require(binding.step()==SQLITE_ROW&&binding.col(0)=="MOCK_LIFECYCLE_FIXTURE","fixture only");
+        auto id=get(draft,11),kind=type(draft);auto r=order_row(report);auto e=r.evidence;
+        require(r.client==id&&e.pair==get(draft,55),"receipt identity");
+        std::ostringstream payload;fields(payload,draft,{11,37,41,55,54,40,38,44,59,60,126,7011});
+        Statement i(db,"SELECT kind,payload FROM intents WHERE id=? AND epoch=?");
+        i.text(1,id);i.num(2,ep);require(i.step()==SQLITE_ROW&&i.col(0)==kind&&i.col(1)==payload.str(),"receipt intent");
+        Statement ev(db,"SELECT payload FROM events WHERE epoch=? AND seq=?");
+        ev.num(1,ep);ev.num(2,decimal(get(report.getHeader(),34),0));require(ev.step()==SQLITE_ROW&&ev.col(0)==normalized(report),"receipt not archived");
+        if(kind=="D"&&get(draft,40)=="1"){
+            require(r.state==OrderState::Filled&&r.side==get(draft,54)&&r.kind=="1"&&e.cumulative==decimal(get(draft,38)),"market fixture ack");
+        }else if(kind=="D"||kind=="G"){
+            require(r.state==OrderState::Pending&&e.cumulative==0&&e.leaves==decimal(get(draft,38))&&r.kind==get(draft,40)&&r.side==get(draft,54)&&decimal(get(report,44))==decimal(get(draft,44)),"pending fixture ack");
+            if(kind=="G")require(e.order==get(draft,37)&&get(report,41)==get(draft,41),"replace fixture identity");
+        }else if(kind=="F"){
+            require(r.state==OrderState::Canceled&&e.order==get(draft,37)&&get(report,41)==get(draft,41),"cancel fixture ack");
+        }else throw std::runtime_error("fixture receipt unsupported");
+        Statement put(db,"INSERT INTO receipts VALUES(?,?)");put.text(1,id);put.text(2,std::to_string(ep)+":"+get(report.getHeader(),34)+":"+e.execution);
+        require(put.step()==SQLITE_DONE,"fixture receipt");
+    }
+    // Real broker confirmation remains unqualified.
     int64_t unresolved(){
         Statement q(db,"SELECT COUNT(*) FROM intents i LEFT JOIN receipts r ON i.id=r.id WHERE r.id IS NULL");require(q.step()==SQLITE_ROW,"query");return sqlite3_column_int64(q.p,0);
     }

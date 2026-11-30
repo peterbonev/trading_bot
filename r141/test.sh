@@ -10,6 +10,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/journal"
 g++ -std=c++14 -O2 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all test_journal.cpp -lquickfix -lsqlite3 -lpthread -o "$work/test_journal"
 g++ -std=c++14 -O2 -Wall -Wextra -Wno-deprecated mock_journal_client.cpp -lquickfix -lsqlite3 -lpthread -o "$work/mock_journal_client"
+g++ -std=c++14 -O2 -Wall -Wextra -Wno-deprecated mock_lifecycle.cpp -lquickfix -lsqlite3 -lpthread -o "$work/mock_lifecycle"
 "$work/test_journal" "$dict" "$work/journal"
 PYTHONDONTWRITEBYTECODE=1 python3 - "$work/journal" <<'PY'
 import sys
@@ -25,3 +26,5 @@ print('FIX_CRASH_REPLAY_STALE_PASS')
 PY
 PYTHONDONTWRITEBYTECODE=1 python3 mock_replay_tls.py "$work/mock_journal_client" "$dict"
 PYTHONDONTWRITEBYTECODE=1 python3 mock_replay_tls.py "$work/mock_journal_client" "$dict" gap
+PYTHONDONTWRITEBYTECODE=1 python3 test_lifecycle.py "$work/mock_lifecycle" "$dict"
+PYTHONDONTWRITEBYTECODE=1 python3 test_lifecycle.py "$work/mock_lifecycle" "$dict" drop
