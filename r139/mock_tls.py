@@ -76,7 +76,7 @@ def peer(listener,context,sender,result,gap):
                     check(sender=='MOCK_TRADE' and m['585']=='7' and m['584']=='inventory1','mass status')
                     # Coalesced messages test TCP frame separation.
                     raw=packet(sender,seq,'U3',[(55,'EUR/USD'),(44,'1.1'),(7004,sender),(7008,-1000)])
-                    raw+=packet(sender,seq+1,'8',[(37,'order1'),(17,'exec1'),(150,2),(39,2),(55,'EUR/USD'),(54,1),(14,1000),(151,500),(6,'1.1')]);seq+=2
+                    raw+=packet(sender,seq+1,'8',[(37,'order1'),(17,'exec1'),(150,'I'),(39,2),(55,'EUR/USD'),(54,1),(14,1000),(151,500),(6,'1.1')]);seq+=2
                     sock.sendall(raw);seen.add('inventory')
                 elif t=='5':
                     send('5');seen.add('logout');break

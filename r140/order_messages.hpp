@@ -16,7 +16,8 @@ inline void draft_check(const Draft& d){
 inline FIX::Message draft_new(const Draft& d){
     draft_check(d);auto m=message("D");
     set(m,11,d.id);set(m,55,d.pair);set(m,54,d.side);set(m,40,d.kind);set(m,38,d.qty);set(m,60,d.time);set(m,7011,d.slippage);
-    if(!d.price.empty())set(m,44,d.price);if(!d.tif.empty())set(m,59,d.tif);
+    if(!d.price.empty())set(m,44,d.price);
+    if(!d.tif.empty())set(m,59,d.tif);
     return m;
 }
 inline void pending_check(const OrderRow& r,const std::string& id){
@@ -30,6 +31,7 @@ inline FIX::Message draft_replace(const OrderRow& r,const Draft& d){
     pending_check(r,d.id);draft_check(d);
     require(d.kind==r.kind&&d.side==r.side&&d.pair==r.evidence.pair&&(d.tif.empty()||d.tif=="4"),"replace scope");
     auto m=message("G");set(m,11,d.id);set(m,37,r.evidence.order);set(m,41,r.client);set(m,55,d.pair);set(m,54,d.side);set(m,40,d.kind);set(m,38,d.qty);set(m,44,d.price);set(m,7011,d.slippage);
-    if(!d.tif.empty())set(m,59,d.tif);return m;
+    if(!d.tif.empty())set(m,59,d.tif);
+    return m;
 }
 }

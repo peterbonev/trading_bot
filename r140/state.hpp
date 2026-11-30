@@ -105,12 +105,16 @@ public:
                 if(t=="AI"){
                     auto pair=get(m,55),status=get(m,537);require(symbol(pair)&&(status=="1"||status=="2"),"instrument status");
                     require(v.instruments.count(pair)||v.instruments.size()<limit,"instrument capacity");
-                    v.instruments[pair]=status;if(status!="1")v.books.erase(pair);
+                    auto prev=v.instruments.find(pair);
+                    if(status!="1"||(prev!=v.instruments.end()&&prev->second!="1"))v.books.erase(pair);
+                    v.instruments[pair]=status;
                 }else if(t=="W"){
                     auto pair=get(m,55);auto it=subscriptions.find(pair);
                     require(it!=subscriptions.end(),"unsubscribed snapshot");
                     auto b=snapshot(m,pair,it->second.first,it->second.second);
-                    v.books[pair]={std::move(b),receive_ms};
+                    auto status=v.instruments.find(pair);
+                    if(status==v.instruments.end()||status->second=="1")v.books[pair]={std::move(b),receive_ms};
+                    else v.books.erase(pair);
                 }else throw std::runtime_error("feed message not qualified");
             }else{
                 if(t=="U2"){v.account_data=account(m,expected_account);v.account_seen=true;}
@@ -138,7 +142,8 @@ public:
         }catch(...){hold(c);return Outcome::Hold;}
     }
     View view() const {std::lock_guard<std::mutex> l(mu);return v;}
-    bool quote_recent(const std::string& pair,int64_t now,int64_t age)const{
+    // Local monotonic receipt age only, NOT broker timestamp or executable freshness.
+    bool receipt_recent(const std::string& pair,int64_t now,int64_t age)const{
         std::lock_guard<std::mutex> l(mu);
         auto b=v.books.find(pair);auto i=v.instruments.find(pair);
         return v.feed.online&&!v.feed.hold&&b!=v.books.end()&&i!=v.instruments.end()&&i->second=="1"&&age>=0&&now>=b->second.received_ms&&now-b->second.received_ms<=age;
