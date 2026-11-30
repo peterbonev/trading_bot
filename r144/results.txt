@@ -1,0 +1,20 @@
+test_invalid (test_acquire.Tests.test_invalid) ... ok
+test_missing_not_empty (test_acquire.Tests.test_missing_not_empty) ... ok
+test_rate_limit (test_acquire.Tests.test_rate_limit) ... ok
+test_resume_budget (test_acquire.Tests.test_resume_budget) ... ok
+test_bad_container (test_bi5.Tests.test_bad_container) ... ok
+test_bad_rows (test_bi5.Tests.test_bad_rows) ... ok
+test_bounds_and_scale (test_bi5.Tests.test_bounds_and_scale) ... ok
+test_candles (test_bi5.Tests.test_candles) ... ok
+test_corrupt_page (test_bi5.Tests.test_corrupt_page) ... ok
+test_daily (test_bi5.Tests.test_daily) ... ok
+test_empty (test_bi5.Tests.test_empty) ... ok
+test_missing_page (test_bi5.Tests.test_missing_page) ... ok
+test_resume_and_conflict (test_bi5.Tests.test_resume_and_conflict) ... ok
+test_scale_pairing (test_bi5.Tests.test_scale_pairing) ... ok
+test_url (test_bi5.Tests.test_url) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.089s
+
+OK
