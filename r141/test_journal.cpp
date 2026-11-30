@@ -36,13 +36,20 @@ int main(int argc,char** argv){
             check(Journal::normalized(notice).find("PRIVATE_TEXT_NOT_PERSISTED")==std::string::npos);
             reject([&]{j.event(ep,message("A"));});
             check(j.unresolved()==0);
+            auto ex=message("8");set(ex,37,"ord");set(ex,17,"exec");set(ex,55,"EUR/USD");set(ex,54,"1");set(ex,150,"I");set(ex,39,"2");set(ex,14,"1000");set(ex,151,"0");set(ex,6,"1.1");
+            check(j.event(ep,wire(ex,dd,2)));
+            auto ep2=j.epoch(Channel::Trade);
+            check(j.event(ep2,wire(ex,dd,1)));
+            auto conflict=ex;set(conflict,14,"999");
+            reject([&]{j.event(ep2,wire(conflict,dd,2));});
+            check(j.count()==3);
         }
         // Actual crash-style process termination after an intent commits, no destructors.
         pid_t child=fork();require(child>=0,"fork");
         if(child==0){try{Journal j(root,"MOCK");j.intent(ep,m);_exit(0);}catch(...){_exit(2);}}
         int status=0;require(waitpid(child,&status,0)==child,"wait");check(WIFEXITED(status)&&WEXITSTATUS(status)==0);
         {
-            Journal j(root,"MOCK");check(j.unresolved()==1&&j.count()==1);check(j.epoch(Channel::Trade)>ep);
+            Journal j(root,"MOCK");check(j.unresolved()==1&&j.count()==3);check(j.epoch(Channel::Trade)>ep);
             reject([&]{j.intent(ep,m);});auto another=m;set(another,11,"cmd2");reject([&]{j.intent(ep,another);});
         }
         reject([&]{Journal bad(root,"FOREIGN");});
