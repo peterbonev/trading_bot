@@ -52,7 +52,8 @@ public:
                 "CREATE TABLE IF NOT EXISTS intents(id TEXT PRIMARY KEY,epoch INTEGER NOT NULL REFERENCES epochs(id),kind TEXT NOT NULL,payload TEXT NOT NULL);"
                 "CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY REFERENCES intents(id),evidence TEXT NOT NULL);"
                 "CREATE TABLE IF NOT EXISTS executions(id TEXT PRIMARY KEY,payload TEXT NOT NULL);"
-                "CREATE TABLE IF NOT EXISTS accepted_books(epoch INTEGER,seq INTEGER,PRIMARY KEY(epoch,seq),FOREIGN KEY(epoch,seq) REFERENCES events(epoch,seq));");
+                "CREATE TABLE IF NOT EXISTS accepted_books(epoch INTEGER,seq INTEGER,PRIMARY KEY(epoch,seq),FOREIGN KEY(epoch,seq) REFERENCES events(epoch,seq));"
+                "CREATE TABLE IF NOT EXISTS epoch_end(epoch INTEGER PRIMARY KEY REFERENCES epochs(id),reason TEXT NOT NULL);");
             Statement b(db,"INSERT OR IGNORE INTO meta VALUES('binding',?)");b.text(1,binding);require(b.step()==SQLITE_DONE,"binding write");
             Statement q(db,"SELECT v FROM meta WHERE k='binding'");require(q.step()==SQLITE_ROW&&q.col(0)==binding,"account binding mismatch");
             Statement integrity(db,"PRAGMA quick_check");require(integrity.step()==SQLITE_ROW&&integrity.col(0)=="ok","journal corruption");
@@ -62,6 +63,11 @@ public:
     Journal(const Journal&)=delete;Journal& operator=(const Journal&)=delete;
     // Calls are serialized by the owning session adapter.
     int64_t epoch(Channel c){Statement s(db,"INSERT INTO epochs(channel) VALUES(?)");s.text(1,channel(c));require(s.step()==SQLITE_DONE,"epoch");return sqlite3_last_insert_rowid(db);}
+    void end_epoch(int64_t ep,const std::string& reason){
+        require(ep>0&&(reason=="CONTROLLED"||reason=="TRANSPORT_LOST"||reason=="PEER_TEARDOWN"||reason=="HOLD"),"epoch end");
+        Statement s(db,"INSERT INTO epoch_end VALUES(?,?)");
+        s.num(1,ep);s.text(2,reason);require(s.step()==SQLITE_DONE,"epoch end write");
+    }
     static std::string normalized(const FIX::Message& m){
         std::ostringstream out;auto t=type(m);
         fields(out,m.getHeader(),{35,34,52,43,122});
@@ -81,7 +87,7 @@ public:
     }
     bool event(int64_t ep,const FIX::Message& m){
         auto seq=decimal(get(m.getHeader(),34),0);require(seq>0,"seq");auto payload=normalized(m);auto t=type(m);
-        Statement ch(db,"SELECT channel FROM epochs WHERE id=?");ch.num(1,ep);require(ch.step()==SQLITE_ROW,"epoch missing");
+        Statement ch(db,"SELECT channel FROM epochs WHERE id=? AND NOT EXISTS(SELECT 1 FROM epoch_end WHERE epoch=epochs.id)");ch.num(1,ep);require(ch.step()==SQLITE_ROW,"epoch missing");
         auto channel_name=ch.col(0);
         require((channel_name=="F"&&(t=="AI"||t=="W"||t=="Y"||t=="j"))||(channel_name=="T"&&(t=="U2"||t=="U3"||t=="8"||t=="U1"||t=="9"||t=="j")),"wrong channel");
         sql("BEGIN IMMEDIATE");
@@ -105,7 +111,7 @@ public:
     }
     void accepted_book(int64_t ep,const FIX::Message& m){
         require(type(m)=="W","book marker type");
-        Statement q(db,"INSERT OR IGNORE INTO accepted_books SELECT epoch,seq FROM events WHERE epoch=? AND seq=? AND kind='W' AND payload=?");
+        Statement q(db,"INSERT OR IGNORE INTO accepted_books SELECT epoch,seq FROM events WHERE epoch=? AND seq=? AND kind='W' AND payload=? AND NOT EXISTS(SELECT 1 FROM epoch_end WHERE epoch=events.epoch)");
         q.num(1,ep);q.num(2,decimal(get(m.getHeader(),34),0));q.text(3,normalized(m));
         require(q.step()==SQLITE_DONE&&sqlite3_changes(db)==1,"book marker");
     }
@@ -113,7 +119,7 @@ public:
     void intent(int64_t ep,const FIX::Message& m){
         auto t=type(m);require(t=="D"||t=="F"||t=="G","intent type");
         auto id=get(m,11);require(identifier(id),"intent id");
-        Statement ch(db,"SELECT channel FROM epochs WHERE id=?");ch.num(1,ep);require(ch.step()==SQLITE_ROW&&ch.col(0)=="T","intent trade epoch");
+        Statement ch(db,"SELECT channel FROM epochs WHERE id=? AND NOT EXISTS(SELECT 1 FROM epoch_end WHERE epoch=epochs.id)");ch.num(1,ep);require(ch.step()==SQLITE_ROW&&ch.col(0)=="T","intent trade epoch");
         std::ostringstream out;fields(out,m,{11,37,41,55,54,40,38,44,59,60,126,7011});
         Statement s(db,"INSERT INTO intents SELECT ?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM intents i LEFT JOIN receipts r ON i.id=r.id WHERE r.id IS NULL)");
         s.text(1,id);s.num(2,ep);s.text(3,t);s.text(4,out.str());require(s.step()==SQLITE_DONE&&sqlite3_changes(db)==1,"unresolved or reused intent");
