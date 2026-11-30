@@ -51,7 +51,8 @@ public:
                 "CREATE TABLE IF NOT EXISTS events(epoch INTEGER NOT NULL REFERENCES epochs(id),seq INTEGER NOT NULL,kind TEXT NOT NULL,payload TEXT NOT NULL,PRIMARY KEY(epoch,seq));"
                 "CREATE TABLE IF NOT EXISTS intents(id TEXT PRIMARY KEY,epoch INTEGER NOT NULL REFERENCES epochs(id),kind TEXT NOT NULL,payload TEXT NOT NULL);"
                 "CREATE TABLE IF NOT EXISTS receipts(id TEXT PRIMARY KEY REFERENCES intents(id),evidence TEXT NOT NULL);"
-                "CREATE TABLE IF NOT EXISTS executions(id TEXT PRIMARY KEY,payload TEXT NOT NULL);");
+                "CREATE TABLE IF NOT EXISTS executions(id TEXT PRIMARY KEY,payload TEXT NOT NULL);"
+                "CREATE TABLE IF NOT EXISTS accepted_books(epoch INTEGER,seq INTEGER,PRIMARY KEY(epoch,seq),FOREIGN KEY(epoch,seq) REFERENCES events(epoch,seq));");
             Statement b(db,"INSERT OR IGNORE INTO meta VALUES('binding',?)");b.text(1,binding);require(b.step()==SQLITE_DONE,"binding write");
             Statement q(db,"SELECT v FROM meta WHERE k='binding'");require(q.step()==SQLITE_ROW&&q.col(0)==binding,"account binding mismatch");
             Statement integrity(db,"PRAGMA quick_check");require(integrity.step()==SQLITE_ROW&&integrity.col(0)=="ok","journal corruption");
@@ -101,6 +102,12 @@ public:
             }
             sql("COMMIT");return fresh;
         }catch(...){sqlite3_exec(db,"ROLLBACK",nullptr,nullptr,nullptr);throw;}
+    }
+    void accepted_book(int64_t ep,const FIX::Message& m){
+        require(type(m)=="W","book marker type");
+        Statement q(db,"INSERT OR IGNORE INTO accepted_books SELECT epoch,seq FROM events WHERE epoch=? AND seq=? AND kind='W' AND payload=?");
+        q.num(1,ep);q.num(2,decimal(get(m.getHeader(),34),0));q.text(3,normalized(m));
+        require(q.step()==SQLITE_DONE&&sqlite3_changes(db)==1,"book marker");
     }
     // Persist intent BEFORE any future mutation send. Never dispatch or replay here.
     void intent(int64_t ep,const FIX::Message& m){
