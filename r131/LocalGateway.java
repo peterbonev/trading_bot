@@ -85,7 +85,7 @@ public final class LocalGateway implements AutoCloseable {
                 if(x.length!=1)break;
                 var inv=gateway.snapshot();
                 StringBuilder out=new StringBuilder("OK\t"+inv.generation()+"\t"+inv.stale()+"\t"+inv.updatedMs()+"\t"+inv.orders().size()+"\t"+gateway.executionBlocked());
-                for(var p:inv.orders())out.append("\n").append(clean(p.id())).append('\t').append(clean(p.label())).append('\t').append(clean(p.symbol())).append('\t').append(p.state()).append('\t').append(p.isLong()).append('\t').append(p.amountMillions()).append('\t').append(p.requestedMillions()).append('\t').append(p.openPrice()).append('\t').append(p.stop()).append('\t').append(p.target()).append('\t').append(p.pnlAccount()).append('\t').append(p.pnlUSD()).append('\t').append(p.commission()).append('\t').append(p.fillMs());
+                for(var p:inv.orders())out.append("\n").append(clean(p.id())).append('\t').append(clean(p.label())).append('\t').append(clean(p.symbol())).append('\t').append(p.state()).append('\t').append(p.isLong()).append('\t').append(p.amountMillions()).append('\t').append(p.requestedMillions()).append('\t').append(p.openPrice()).append('\t').append(p.stop()).append('\t').append(p.target()).append('\t').append(p.pnlAccount()).append('\t').append(p.pnlUSD()).append('\t').append(p.commission()).append('\t').append(p.fillMs()).append('\t').append(p.command()).append('\t').append(p.quoteMs()).append('\t').append(p.bid()).append('\t').append(p.ask());
                 return out.toString();
             case "COMMAND":
                 if(x.length==2)return "OK\t"+gateway.commandStatus(x[1]);

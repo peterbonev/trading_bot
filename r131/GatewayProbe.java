@@ -5,6 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.*;
+import java.net.*;
+import java.nio.channels.*;
+import java.nio.ByteBuffer;
 
 public final class GatewayProbe {
     static String field(DataInputStream in)throws Exception{
@@ -12,6 +15,16 @@ public final class GatewayProbe {
         byte[] raw=in.readNBytes(n);
         try{if(raw.length!=n)throw new EOFException();return new String(raw,StandardCharsets.UTF_8);}
         finally{Arrays.fill(raw,(byte)0);}
+    }
+    static String request(Path socket,String request)throws Exception{
+        try(SocketChannel c=SocketChannel.open(StandardProtocolFamily.UNIX)){
+            c.connect(UnixDomainSocketAddress.of(socket));
+            var b=StandardCharsets.UTF_8.encode(request+"\n");while(b.hasRemaining())c.write(b);
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            ByteBuffer data=ByteBuffer.allocate(4096);
+            while(c.read(data)>=0){data.flip();byte[] part=new byte[data.remaining()];data.get(part);out.write(part);data.clear();if(out.size()>1_000_000)throw new IOException();}
+            return out.toString(StandardCharsets.UTF_8);
+        }
     }
     public static void main(String[] args)throws Exception{
         if(args.length!=1)throw new IllegalArgumentException();
@@ -39,10 +52,22 @@ public final class GatewayProbe {
             if(positions.stale()||!gateway.executionBlocked())throw new IllegalStateException();
             long filled=positions.orders().stream().filter(o->o.state().equals("FILLED")).count();
             JForexPersistent.publishFile(root.resolve("probe.status"),"AUTHENTICATED_DEMO_PASS\nINVENTORY_PASS active="+positions.orders().size()+" filled="+filled+"\nEXECUTION_DISABLED\n");
-            // Wait a bounded interval for SDK market callbacks, not a balance polling loop.
-            Thread.sleep(8000);
+            // Real private socket with the same service implementation used by Python.
+            reason="SOCKET_PENDING";
+            try(var local=new LocalGateway(root.resolve("gateway.sock"),gateway,app.driver()::snapshot)){
+                Thread listener=new Thread(()->{try{local.serve();}catch(Exception ignored){}});listener.setDaemon(true);listener.start();
+                String account=request(root.resolve("gateway.sock"),"ACCOUNT");
+                String orderList=request(root.resolve("gateway.sock"),"POSITIONS");
+                if(!account.startsWith("OK\tREADY\t")||!orderList.startsWith("OK\t")||!request(root.resolve("gateway.sock"),"COMMAND\tfixture").equals("OK\tUNKNOWN_COMMAND\n"))throw new IllegalStateException();
+                JForexPersistent.publishFile(root.resolve("socket.status"),"PRIVATE_SOCKET_READONLY_PASS\n");
+                Thread.sleep(15000); // one-shot observation, not monitoring
+                reason="HISTORY_PENDING";
+                String page=request(root.resolve("gateway.sock"),"HISTORY\tXAU/USD\t1795780800000\t1795781400000\tr131_sample");
+                if(!page.startsWith("OK\t")||Long.parseLong(page.trim().split("\t")[1])<=0)throw new IllegalStateException();
+                JForexPersistent.publishFile(root.resolve("history.status"),"NATIVE_HISTORY_SOCKET_PASS paired_ticks="+page.trim().split("\t")[1]+"\n");
+            }
             if(gateway.snapshot().stale())throw new IllegalStateException();
-            success=true;reason="INVENTORY_VERIFIED";
+            success=true;reason="INVENTORY_SOCKET_HISTORY_VERIFIED";
         }catch(Exception e){reason=reason+"_"+e.getClass().getSimpleName();}
         finally{
             app.driver().close();down=app.driver().awaitShutdown(5000)&&app.driver().disconnectConfirmed();

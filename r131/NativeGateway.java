@@ -15,7 +15,7 @@ import java.util.function.Supplier;
 public final class NativeGateway implements JForexPersistent.Observer {
     public record Position(String id,String label,String symbol,String state,boolean isLong,
         double amountMillions,double requestedMillions,double openPrice,double stop,double target,
-        double pnlAccount,double pnlUSD,double commission,long fillMs) {}
+        double pnlAccount,double pnlUSD,double commission,long fillMs, String command, long quoteMs, Double bid, Double ask) {}
     public record Quote(long timeMs,double bid,double ask,double bidVolume,double askVolume) {}
     public record Inventory(long generation,boolean stale,long updatedMs,List<Position> orders) {
         public Inventory {orders=List.copyOf(orders);}
@@ -71,6 +71,8 @@ public final class NativeGateway implements JForexPersistent.Observer {
         return ready(b)&&v.generation==b.generation&&!v.stale?v:new Inventory(v.generation,true,v.updatedMs,v.orders);
     }
     @Override public synchronized void start(long g,IContext ctx)throws Exception{
+        SessionCore.Status s=session==null?null:session.get();
+        if(s==null||s.token()!=g||(s.phase()!=SessionCore.Phase.VERIFY&&s.phase()!=SessionCore.Phase.READY))return;
         binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();
         inventory.set(new Inventory(g,true,System.currentTimeMillis(),inventory.get().orders));
     }
@@ -86,14 +88,15 @@ public final class NativeGateway implements JForexPersistent.Observer {
         if(a==null||!a.isConnected()||b.ctx.getEngine().getType()!=IEngine.Type.DEMO||
            !username.equals(a.getUserName())||!accountId.equals(a.getAccountId()))throw new IllegalStateException("DEMO_IDENTITY_REQUIRED");
     }
-    private static Position row(IOrder o){
+    private Position row(IOrder o){
+        Quote q=quotes.get(o.getInstrument());
         return new Position(o.getId(),o.getLabel(),o.getInstrument()==null?String.valueOf(o.getFinancialInstrument()):o.getInstrument().toString(),
           o.getState().name(),o.isLong(),o.getAmount(),o.getRequestedAmount(),o.getOpenPrice(),o.getStopLossPrice(),
-          o.getTakeProfitPrice(),o.getProfitLossInAccountCurrency(),o.getProfitLossInUSD(),o.getCommission(),o.getFillTime());
+          o.getTakeProfitPrice(),o.getProfitLossInAccountCurrency(),o.getProfitLossInUSD(),o.getCommission(),o.getFillTime(),o.getOrderCommand().name(),q==null?0:q.timeMs,q==null?null:q.bid,q==null?null:q.ask);
     }
     private void publish(Binding b)throws Exception{
         if(!ready(b))return;
-        List<Position> rows=active.values().stream().filter(o->active(o.getState())).map(NativeGateway::row).toList();
+        List<Position> rows=active.values().stream().filter(o->active(o.getState())).map(this::row).toList();
         Inventory v=new Inventory(b.generation,false,System.currentTimeMillis(),rows);
         inventory.set(v);
         // Private local snapshot; in-process snapshot() is the freshness authority.
@@ -112,7 +115,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
         active.clear();active.putAll(next);
         if(!subscriptions.equals(wanted)){
             Set<Instrument> all=new HashSet<>(b.ctx.getSubscribedInstruments());all.addAll(wanted);
-            b.ctx.setSubscribedInstruments(all);subscriptions=Set.copyOf(wanted);
+            b.ctx.setSubscribedInstruments(all,true);subscriptions=Set.copyOf(wanted);
         }
         publish(b);
     }
@@ -122,7 +125,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
     @Override public synchronized void message(long g,IMessage m)throws Exception{
         Binding b=checked(g);if(b==null)return;
         IOrder o=m.getOrder();
-        if(o!=null)append(root.resolve("order-events.tsv"),g+"\t"+m.getCreationTime()+"\t"+m.getType()+"\t"+safe(o.getId())+"\t"+o.getState()+"\n");
+        if(o!=null)append(root.resolve("order-events.tsv"),runId+"\t"+g+"\t"+m.getCreationTime()+"\t"+m.getType()+"\t"+safe(o.getId())+"\t"+o.getState()+"\n");
         reconcile(b);
         acknowledge(b,m);
     }
@@ -272,7 +275,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             if(permit!=null||!requested.contains(i)||start<0||end<=start||end-start>3600000||end>System.currentTimeMillis()||!dataset.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("HISTORY_POLICY");
             Binding b=binding.get();String symbol=i.toString().replace("/","");
             List<ITick> ticks=b.ctx.getHistory().getTicks(i,start,end-1);identity(b);
-            if(ticks==null||ticks.isEmpty())throw new IllegalStateException("EMPTY_UNQUALIFIED");
+            if(ticks==null)throw new IllegalStateException("NULL_HISTORY"); // empty page is evidence of SDK return, never proof of market closure
             Path dir=root.resolve("history").resolve(symbol).resolve(dataset);Files.createDirectories(dir);
             DukascopyHistory.export(dir.resolve(start+"-"+end+".csv"),symbol,dataset,start,end,ticks);return ticks.size();
         });

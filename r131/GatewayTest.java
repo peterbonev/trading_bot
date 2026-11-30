@@ -27,7 +27,7 @@ public final class GatewayTest {
             api=mock(IOrder.class,(m,a)->switch(m){
                 case "getId"->id;case "getLabel"->label;case "getInstrument"->instrument;case "getState"->this.state;
                 case "getAmount","getRequestedAmount"->this.amount;
-                case "isLong"->true;case "getFillTime"->1L;case "getOpenPrice"->1.1;
+                case "isLong"->true;case "getOrderCommand"->IEngine.OrderCommand.BUY;case "getFillTime"->1L;case "getOpenPrice"->1.1;
                 case "getStopLossPrice","getTakeProfitPrice","getProfitLossInAccountCurrency","getProfitLossInUSD","getCommission"->0.0;
                 case "close"->{closes++;yield null;}
                 default->throw new UnsupportedOperationException(m);
