@@ -103,5 +103,6 @@ int main(){
         state.disconnect(Channel::Trade,g);check(state.view().account_received_ms==-1);
         std::cout<<"FIX_PORTFOLIO_RISK_PASS "<<checks<<"\n";
         std::cout<<"FIXTURE_EURUSD_LONG_LOSS_USD 1.22\nFIXTURE_EURUSD_MARGIN_USD 11.0007\nEXECUTION_ENABLED false\n";
+        return 0;
     }catch(const std::exception& e){std::cerr<<"FIX_RISK_HOLD "<<e.what()<<" at check "<<checks<<"\n";return 2;}
 }

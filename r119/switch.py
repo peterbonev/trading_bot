@@ -28,9 +28,7 @@ class LongTimestral(TrendTimestralCPU):
   q=np.clip(q,lo[:,None,None],hi[:,None,None]);q=np.maximum(0,(q[:n,:horizon]-q[n:,:horizon,::-1])*.5)
   if not np.isfinite(q).all() or np.any(np.diff(q,axis=-1)<-1e-5):raise ValueError('invalid quantiles')
   return q
-def slope(a):
- a=np.asarray(a,dtype=float);x=np.arange(len(a),dtype=float);x-=x.mean()
- return float(np.dot(x,a-a.mean())/np.dot(x,x))
+from r119.math_core import slope
 def classify(past,future,q,h):
  d=sign(slope(past));p=float(past[-1]);f=np.asarray(future[:h],float);med=np.asarray(q[:h,10],float)
  if not d:raise ValueError('flat historical trend')

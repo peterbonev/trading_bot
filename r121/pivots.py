@@ -27,13 +27,7 @@ def blocks(bars,step,n=20):
  return {k:levels(*v[:3]) for k,v in g.items() if v[3]==n and v[0]>v[1]}
 def reference(ref,t,step,n=20):
  size=n*step;return ref.get(t//size*size-size)
-def stage(price,pivot,new_direction):
- if new_direction not in (-1,1):raise ValueError('invalid direction')
- line=pivot[2] if new_direction==1 else pivot[3]
- return sum(int(new_direction*(price-x)>=0) for x in line)
-def sustained_stage(path,pivot,new_direction):
- if len(path)<3:raise ValueError('need three closes')
- return min(stage(p,pivot,new_direction) for p in path[-3:])
+from r121.pivot_core import stage,sustained_stage
 def features_at(past,future,q,prior,h,pivot,stable_reference=True):
  d=sign(slope(past));target=-d; p=past[-1]; med=q[:h,10]
  dyn=features(past,q,prior,h,None)['alerts']['dynamic']
