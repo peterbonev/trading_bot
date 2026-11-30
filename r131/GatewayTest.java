@@ -57,6 +57,7 @@ public final class GatewayTest {
         IContext ctx=mock(IContext.class,(m,a)->switch(m){
             case "getEngine"->engine;case "getAccount"->account;
             case "getSubscribedInstruments"->Set.copyOf(subscribed);
+            case "subscribeToTicksFeed","unsubscribeFromTicksFeed"->null;
             case "setSubscribedInstruments"->{subscribed.addAll((Set<Instrument>)a[0]);yield null;}
             case "executeTask"->{var f=new CompletableFuture<>();try{f.complete(((Callable<?>)a[0]).call());}catch(Throwable t){f.completeExceptionally(t);}yield f;}
             default->throw new UnsupportedOperationException(m);
@@ -81,11 +82,11 @@ public final class GatewayTest {
         Fixture f=new Fixture();f.orders.add(new Order("manual","external",Instrument.XAUUSD,IOrder.State.FILLED,.000001));
         var ro=f.gateway(root.resolve("ro"),null);
         check(ro.snapshot().orders().size()==1);check(f.subscribed.contains(Instrument.XAUUSD));check(ro.executionBlocked());
-        ro.tick(7,Instrument.EURUSD,f.tick());
+        ro.recordTick(7,Instrument.EURUSD,f.tick());
         rejects(()->ro.submit(request("x","Test",.002)));check(f.submits==0);
         ro.disconnected();check(ro.snapshot().stale());rejects(ro::refresh);
         Fixture g=new Fixture();var live=g.gateway(root.resolve("demo"),permit);
-        check(!live.executionBlocked());live.tick(7,Instrument.EURUSD,g.tick());
+        check(!live.executionBlocked());live.recordTick(7,Instrument.EURUSD,g.tick());
         rejects(()->live.submit(request("bad","Bad",.0001)));
         check(live.submit(request("a","TestA",.002)).get().equals("B1"));check(live.executionBlocked());
         rejects(()->live.submit(request("b","TestB",.002)));check(g.submits==1);
@@ -104,7 +105,7 @@ public final class GatewayTest {
         live.submit(request("second","TestB",.002)).get();live.disconnected();check(live.executionBlocked());
         Fixture h=new Fixture();var restarted=h.gateway(root.resolve("demo"),permit);check(restarted.executionBlocked());
         check(h.submits==0);
-        Fixture z=new Fixture();var bad=z.gateway(root.resolve("ambiguous"),permit);bad.tick(7,Instrument.EURUSD,z.tick());z.failSubmit=true;
+        Fixture z=new Fixture();var bad=z.gateway(root.resolve("ambiguous"),permit);bad.recordTick(7,Instrument.EURUSD,z.tick());z.failSubmit=true;
         rejects(()->bad.submit(request("uncertain","TestZ",.002)));check(bad.executionBlocked());check(z.submits==1);
         rejects(()->bad.submit(request("retry","TestR",.002)));check(z.submits==1);
         System.out.println("GATEWAY_FIXTURE_PASS "+checks);

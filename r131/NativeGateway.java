@@ -1,4 +1,5 @@
 import com.dukascopy.api.*;
+import com.dukascopy.api.feed.ITickFeedListener;
 import java.nio.file.*;
 import java.nio.channels.FileChannel;
 import java.nio.ByteBuffer;
@@ -40,6 +41,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
     private final Map<Instrument,Quote> quotes=new HashMap<>();
     private final Map<String,IOrder> active=new LinkedHashMap<>();
     private Set<Instrument> subscriptions=Set.of();
+    private final Map<Instrument,ITickFeedListener> tickListeners=new HashMap<>();
     private volatile Supplier<SessionCore.Status> session;
     private volatile boolean uncertain;
     private Pending pending;
@@ -73,7 +75,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
     @Override public synchronized void start(long g,IContext ctx)throws Exception{
         SessionCore.Status s=session==null?null:session.get();
         if(s==null||s.token()!=g||(s.phase()!=SessionCore.Phase.VERIFY&&s.phase()!=SessionCore.Phase.READY))return;
-        binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();
+        binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();tickListeners.clear();
         inventory.set(new Inventory(g,true,System.currentTimeMillis(),inventory.get().orders));
     }
     @Override public void disconnected(){binding.set(null);inventory.updateAndGet(v->new Inventory(v.generation,true,v.updatedMs,v.orders));}
@@ -115,7 +117,22 @@ public final class NativeGateway implements JForexPersistent.Observer {
         active.clear();active.putAll(next);
         if(!subscriptions.equals(wanted)){
             Set<Instrument> all=new HashSet<>(b.ctx.getSubscribedInstruments());all.addAll(wanted);
-            b.ctx.setSubscribedInstruments(all,true);subscriptions=Set.copyOf(wanted);
+            b.ctx.setSubscribedInstruments(all,true);
+            for(Instrument i:wanted)if(!tickListeners.containsKey(i)){
+                // Explicit feed is the sole recorded tick source, to avoid duplicate onTick delivery.
+                ITickFeedListener listener=(symbol,tick)->{
+                    try{recordTick(b.generation,symbol,tick);}
+                    catch(Exception failure){
+                        if(checked(b.generation)!=null){stop(b.generation);b.ctx.stop();}
+                    }
+                };
+                tickListeners.put(i,listener);
+                b.ctx.subscribeToTicksFeed(i,listener);
+            }
+            for(Instrument i:new HashSet<>(tickListeners.keySet()))if(!wanted.contains(i)){
+                b.ctx.unsubscribeFromTicksFeed(tickListeners.remove(i));
+            }
+            subscriptions=Set.copyOf(wanted);
         }
         publish(b);
     }
@@ -130,7 +147,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
         acknowledge(b,m);
     }
     private static String safe(String s){return s==null?"":s.replaceAll("[\\r\\n\\t]","_");}
-    @Override public synchronized void tick(long g,Instrument i,ITick t)throws Exception{
+    synchronized void recordTick(long g,Instrument i,ITick t)throws Exception{
         Binding b=checked(g);if(b==null)return;
         Quote q=new Quote(t.getTime(),t.getBid(),t.getAsk(),t.getBidVolume(),t.getAskVolume());
         if(!positive(q.bid)||!positive(q.ask)||q.ask<q.bid||!Double.isFinite(q.bidVolume)||!Double.isFinite(q.askVolume)||q.bidVolume<0||q.askVolume<0)throw new IllegalStateException("BAD_QUOTE");
