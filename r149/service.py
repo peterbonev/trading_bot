@@ -6,9 +6,10 @@ sys.path[:0]=[str(ROOT/'r147'),str(ROOT/'r142')]
 from orchestrator import Orchestrator,Quote,timestamp,ExposureEvidence
 from r149.portfolio import Portfolio,integer
 class Consumer:
-    def __init__(self):
-        self.o=Orchestrator();self.active={};self.seen=set();self.high={};self.quotes=[];self.exposures={};self.trade_events=[];self.account_seen=False;self.ends=[];self.candles=0;self.held=False;self.portfolio=Portfolio();self.alerts=[];self.last_receipt=-1
+    def __init__(self,forecast_scheduler=None):
+        self.o=Orchestrator();self.active={};self.seen=set();self.high={};self.quotes=[];self.exposures={};self.trade_events=[];self.account_seen=False;self.ends=[];self.candles=0;self.held=False;self.portfolio=Portfolio();self.alerts=[];self.last_receipt=-1;self.forecast_scheduler=forecast_scheduler;self.forecast_failures=0
     def invalidate(self):
+        if self.forecast_scheduler is not None:self.forecast_scheduler.reset()
         for symbol in self.o.positions:
             self.alerts.append(dict(symbol=symbol,reason='HOLD_UNKNOWN',execution_enabled=False))
         self.exposures.clear();self.account_seen=False;self.o=Orchestrator();self.portfolio=Portfolio()
@@ -43,6 +44,9 @@ class Consumer:
                         evidence=ExposureEvidence(exp.amount,self.active['T'],True,True,0)
                     r=self.o.push(q,evidence);self.candles+=len(r['candles']);self.quotes.append(q)
                     self.alerts.extend(r['alerts'])
+                    if self.forecast_scheduler is not None:
+                        try:self.forecast_scheduler.push(ep,q.symbol,r['candles'])
+                        except Exception:self.forecast_failures+=1;self.forecast_scheduler.reset()
                 else:
                     if len(self.trade_events)>=100000:raise ValueError('trade observation cap')
                     event=self.portfolio.apply(kind,fields[3:])
