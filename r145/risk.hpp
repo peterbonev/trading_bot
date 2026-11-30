@@ -119,4 +119,28 @@ inline Result evaluate(const View& v,const Policy& p,const Proposal& q,const std
     out.blockers.push_back("execution disabled");
     return out;
 }
+struct SizeResult {I quantity=0;Result diagnostic;};
+// Maximal quantity on the configured grid under the monotone offline model.
+// Never rounds a minimum order up or grants permission to transmit.
+inline SizeResult size(const View& v,const Policy& p,Proposal q,const std::map<std::string,Protection>& protections,I now,I unresolved,I requested_cap){
+    SizeResult answer;
+    try{
+        policy(p);auto r=rule(p,q.pair);
+        auto cap=std::min(r.max_qty,requested_cap);
+        require(cap>=r.min_qty,"minimum quantity exceeds requested cap");
+        q.qty=r.min_qty;answer.diagnostic=evaluate(v,p,q,protections,now,unresolved);
+        if(!answer.diagnostic.math_pass)return answer;
+        I lo=0,hi=(cap-r.min_qty)/r.step;
+        while(lo<hi){
+            I mid=lo+(hi-lo)/2+(hi-lo)%2;
+            q.qty=fit(Wide(r.min_qty)+Wide(mid)*r.step);
+            if(evaluate(v,p,q,protections,now,unresolved).math_pass)lo=mid;
+            else hi=mid-1;
+        }
+        q.qty=fit(Wide(r.min_qty)+Wide(lo)*r.step);
+        answer.diagnostic=evaluate(v,p,q,protections,now,unresolved);
+        if(answer.diagnostic.math_pass)answer.quantity=q.qty;
+    }catch(const std::exception& e){answer.diagnostic.blockers.push_back(e.what());}
+    return answer;
+}
 }}
