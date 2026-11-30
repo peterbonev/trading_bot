@@ -15,13 +15,13 @@ public final class GatewayService {
         Properties v=new Properties();
         try(var in=Files.newInputStream(p)){v.load(in);}
         if(!"DEMO_ONLY_EXPLICIT".equals(v.getProperty("mode")))throw new IllegalArgumentException("DEMO_ONLY");
-        Set<String> allowed=Set.of("mode","maxActive","maxSlippagePips","quoteAgeMs","EURUSD","XAUUSD","XAGUSD");
+        Set<String> allowed=Set.of("mode","maxActive","maxSlippagePips","quoteAgeMs","maxStopRiskUsd","maxAggregateRiskUsd","EURUSD","XAUUSD","XAGUSD");
         if(!allowed.containsAll(v.stringPropertyNames()))throw new IllegalArgumentException("POLICY_KEY");
         Map<Instrument,Double> caps=new HashMap<>();
         for(Instrument i:List.of(Instrument.EURUSD,Instrument.XAUUSD,Instrument.XAGUSD))
             if(v.containsKey(i.name()))caps.put(i,Double.parseDouble(v.getProperty(i.name())));
         return new NativeGateway.Permit(caps,Integer.parseInt(v.getProperty("maxActive")),
-            Double.parseDouble(v.getProperty("maxSlippagePips")),Long.parseLong(v.getProperty("quoteAgeMs")));
+            Double.parseDouble(v.getProperty("maxSlippagePips")),Long.parseLong(v.getProperty("quoteAgeMs")),Double.parseDouble(v.getProperty("maxStopRiskUsd")),Double.parseDouble(v.getProperty("maxAggregateRiskUsd")));
     }
     public static void main(String[] args)throws Exception{
         if(args.length!=1&&args.length!=3)throw new IllegalArgumentException("root [--demo-policy file]");

@@ -1,5 +1,4 @@
 import com.dukascopy.api.*;
-import com.dukascopy.api.feed.ITickFeedListener;
 import java.nio.file.*;
 import java.nio.channels.FileChannel;
 import java.nio.ByteBuffer;
@@ -24,11 +23,11 @@ public final class NativeGateway implements JForexPersistent.Observer {
     public record Submit(String commandId,String label,Instrument instrument,IEngine.OrderCommand kind,
         double amountMillions,double price,double slippagePips,double stop,double target) {}
     /** Explicit demo operator caps, not proof of margin/risk qualification. Null policy = read-only. */
-    public record Permit(Map<Instrument,Double> caps,int maxActive,double maxSlippagePips,long quoteAgeMs) {
+    public record Permit(Map<Instrument,Double> caps,int maxActive,double maxSlippagePips,long quoteAgeMs,double maxStopRiskUsd,double maxAggregateRiskUsd) {
         public Permit{
             caps=Map.copyOf(caps);
             if(caps.isEmpty()||caps.values().stream().anyMatch(x->!positive(x))||maxActive<1||
-               !positive(maxSlippagePips)||quoteAgeMs<1)throw new IllegalArgumentException("invalid permit");
+               !positive(maxSlippagePips)||quoteAgeMs<1||!positive(maxStopRiskUsd)||!positive(maxAggregateRiskUsd)||maxStopRiskUsd>maxAggregateRiskUsd)throw new IllegalArgumentException("invalid permit");
         }
     }
     record Binding(long generation,IContext ctx){}
@@ -41,7 +40,6 @@ public final class NativeGateway implements JForexPersistent.Observer {
     private final Map<Instrument,Quote> quotes=new HashMap<>();
     private final Map<String,IOrder> active=new LinkedHashMap<>();
     private Set<Instrument> subscriptions=Set.of();
-    private final Map<Instrument,ITickFeedListener> tickListeners=new HashMap<>();
     private volatile Supplier<SessionCore.Status> session;
     private volatile boolean uncertain;
     private Pending pending;
@@ -75,7 +73,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
     @Override public synchronized void start(long g,IContext ctx)throws Exception{
         SessionCore.Status s=session==null?null:session.get();
         if(s==null||s.token()!=g||(s.phase()!=SessionCore.Phase.VERIFY&&s.phase()!=SessionCore.Phase.READY))return;
-        binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();tickListeners.clear();
+        binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();
         inventory.set(new Inventory(g,true,System.currentTimeMillis(),inventory.get().orders));
     }
     @Override public void disconnected(){binding.set(null);inventory.updateAndGet(v->new Inventory(v.generation,true,v.updatedMs,v.orders));}
@@ -117,22 +115,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
         active.clear();active.putAll(next);
         if(!subscriptions.equals(wanted)){
             Set<Instrument> all=new HashSet<>(b.ctx.getSubscribedInstruments());all.addAll(wanted);
-            b.ctx.setSubscribedInstruments(all,true);
-            for(Instrument i:wanted)if(!tickListeners.containsKey(i)){
-                // Explicit feed is the sole recorded tick source, to avoid duplicate onTick delivery.
-                ITickFeedListener listener=(symbol,tick)->{
-                    try{recordTick(b.generation,symbol,tick);}
-                    catch(Exception failure){
-                        if(checked(b.generation)!=null){stop(b.generation);b.ctx.stop();}
-                    }
-                };
-                tickListeners.put(i,listener);
-                b.ctx.subscribeToTicksFeed(i,listener);
-            }
-            for(Instrument i:new HashSet<>(tickListeners.keySet()))if(!wanted.contains(i)){
-                b.ctx.unsubscribeFromTicksFeed(tickListeners.remove(i));
-            }
-            subscriptions=Set.copyOf(wanted);
+            b.ctx.setSubscribedInstruments(all,true);subscriptions=Set.copyOf(wanted);
         }
         publish(b);
     }
@@ -147,7 +130,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
         acknowledge(b,m);
     }
     private static String safe(String s){return s==null?"":s.replaceAll("[\\r\\n\\t]","_");}
-    synchronized void recordTick(long g,Instrument i,ITick t)throws Exception{
+    @Override public synchronized void tick(long g,Instrument i,ITick t)throws Exception{
         Binding b=checked(g);if(b==null)return;
         Quote q=new Quote(t.getTime(),t.getBid(),t.getAsk(),t.getBidVolume(),t.getAskVolume());
         if(!positive(q.bid)||!positive(q.ask)||q.ask<q.bid||!Double.isFinite(q.bidVolume)||!Double.isFinite(q.askVolume)||q.bidVolume<0||q.askVolume<0)throw new IllegalStateException("BAD_QUOTE");
@@ -181,6 +164,19 @@ public final class NativeGateway implements JForexPersistent.Observer {
         if(!positive(price)||i.getTickScale()<0||i.getTickScale()>9)return false;
         return java.math.BigDecimal.valueOf(price).stripTrailingZeros().scale()<=i.getTickScale();
     }
+    private double existingRiskUsd(){
+        double sum=0;
+        for(IOrder o:active.values()){
+            Instrument i=o.getInstrument();
+            if(i==null||!Set.of(Instrument.EURUSD,Instrument.XAUUSD,Instrument.XAGUSD).contains(i))
+                throw new IllegalStateException("UNQUALIFIED_EXISTING_EXPOSURE");
+            double entry=o.getOpenPrice(),stop=o.getStopLossPrice(),amount=Math.max(o.getAmount(),o.getRequestedAmount());
+            if(!positive(entry)||!positive(stop)||!positive(amount))throw new IllegalStateException("UNPROTECTED_EXISTING_EXPOSURE");
+            sum+=Math.max(0,o.isLong()?entry-stop:stop-entry)*amount*1_000_000;
+        }
+        if(!Double.isFinite(sum))throw new IllegalStateException("INVALID_EXPOSURE");
+        return sum;
+    }
     private void allow(Binding b){identity(b);if(permit==null||uncertain)throw new IllegalStateException("EXECUTION_DISABLED_OR_UNRESOLVED");}
     static String digest(byte[] raw)throws Exception{return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(raw));}
     static void immutable(Path path,String content)throws Exception{
@@ -199,7 +195,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             Path done=intent.resolveSibling(intent.getFileName().toString().replace(".intent",".done"));
             if(!Files.isRegularFile(intent,LinkOption.NOFOLLOW_LINKS)||!Files.isRegularFile(done,LinkOption.NOFOLLOW_LINKS))return false;
             String[] lines=Files.readString(done).split("\n");
-            return lines.length==2&&lines[0].equals("R131DONE1 "+digest(Files.readAllBytes(intent)))&&!lines[1].isBlank();
+            return lines.length==2&&lines[0].equals("R131DONE1 "+digest(Files.readAllBytes(intent)))&&lines[1].matches("(ORDER_FILL_OK|ORDER_SUBMIT_OK|ORDER_SUBMIT_REJECTED|ORDER_FILL_REJECTED|ORDER_CLOSE_OK) (CREATED|OPENED|FILLED|CLOSED|CANCELED) [^\\r\\n\\t ]+");
         }catch(Exception e){return false;}
     }
     public String commandStatus(String id)throws Exception{
@@ -224,7 +220,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
         var type=m.getType();var state=o.getState();
         boolean terminal=false;
         if(submitting){
-            terminal=(type==IMessage.Type.ORDER_FILL_OK&&state==IOrder.State.FILLED)
+            terminal=(type==IMessage.Type.ORDER_FILL_OK&&state==IOrder.State.FILLED&&p.remainder!=null&&Math.abs(o.getAmount()-p.remainder)<1e-10)
                 ||(!p.market&&type==IMessage.Type.ORDER_SUBMIT_OK&&(state==IOrder.State.OPENED||state==IOrder.State.FILLED))
                 ||((type==IMessage.Type.ORDER_SUBMIT_REJECTED||type==IMessage.Type.ORDER_FILL_REJECTED)&&!active(state));
         }else{
@@ -258,11 +254,14 @@ public final class NativeGateway implements JForexPersistent.Observer {
             double entry=market?(r.kind.isLong()?q.ask:q.bid):r.price;
             if(!positive(entry)||!priceAligned(i,r.stop)||!priceAligned(i,r.target)||(!market&&!priceAligned(i,r.price))||(market&&r.price!=0)||!(r.kind.isLong()?r.stop<entry&&entry<r.target:r.target<entry&&entry<r.stop))throw new IllegalArgumentException("ORDER_GEOMETRY");
             if(!market && switch(r.kind){case BUYLIMIT->entry>=q.ask;case SELLLIMIT->entry<=q.bid;case BUYSTOP->entry<=q.ask;case SELLSTOP->entry>=q.bid;default->true;})throw new IllegalArgumentException("ENTRY_GEOMETRY");
+            double planned=(Math.abs(entry-r.stop)+r.slippagePips*i.getPipValue())*r.amountMillions*1_000_000;
+            if(!Double.isFinite(planned)||planned>permit.maxStopRiskUsd||existingRiskUsd()+planned>permit.maxAggregateRiskUsd)
+                throw new IllegalArgumentException("PLANNED_STOP_RISK");
             // Labels are never reused in this gateway, even after the broker drops closed orders.
             if(Files.exists(journal.resolve("label-"+r.label+".used")))throw new IllegalArgumentException("LABEL_USED");
             claim(r.commandId,"SUBMIT "+r.label+" "+i+" "+r.kind+" "+r.amountMillions+" "+r.price+" "+r.slippagePips+" "+r.stop+" "+r.target);
             immutable(journal.resolve("label-"+r.label+".used"),r.commandId+"\n");
-            pending=new Pending(r.commandId,b.generation,r.label,null,market,null);
+            pending=new Pending(r.commandId,b.generation,r.label,null,market,r.amountMillions);
             identity(b);
             IOrder o=e.submitOrder(r.label,i,r.kind,r.amountMillions,r.price,r.slippagePips,r.stop,r.target);
             if(o==null)throw new IllegalStateException("UNKNOWN_SUBMISSION");
