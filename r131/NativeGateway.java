@@ -61,7 +61,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
     }
     public Inventory snapshot(){
         Inventory v=inventory.get();Binding b=binding.get();
-        return ready(b)&&v.generation==b.generation?v:new Inventory(v.generation,true,v.updatedMs,v.orders);
+        return ready(b)&&v.generation==b.generation&&!v.stale?v:new Inventory(v.generation,true,v.updatedMs,v.orders);
     }
     @Override public synchronized void start(long g,IContext ctx)throws Exception{
         binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();
@@ -139,14 +139,22 @@ public final class NativeGateway implements JForexPersistent.Observer {
         }
     }
     static void validateAmount(Instrument i,double amount,double cap){
-        if(!positive(amount)||amount>cap||amount<i.getMinTradeAmount()||amount>i.getMaxTradeAmount())throw new IllegalArgumentException("AMOUNT_LIMIT");
-        double step=i.getTradeAmountIncrement();
-        if(!positive(step)||Math.abs(amount/step-Math.rint(amount/step))>1e-7)throw new IllegalArgumentException("AMOUNT_INCREMENT");
+        // submitOrder takes millions of units; Instrument metadata is in contracts.
+        if(!Set.of(Instrument.EURUSD,Instrument.XAUUSD,Instrument.XAGUSD).contains(i))
+            throw new IllegalArgumentException("CONTRACT_NOT_QUALIFIED");
+        double units=amount*1_000_000.0, per=i.getAmountPerContract();
+        double floor=i.equals(Instrument.EURUSD)?1000:i.equals(Instrument.XAGUSD)?50:1;
+        double minimum=Math.max(floor,i.getMinTradeAmount()*per), maximum=i.getMaxTradeAmount()*per;
+        double step=i.getTradeAmountIncrement()*per;
+        if(!positive(amount)||!positive(per)||!positive(minimum)||!positive(maximum)||!positive(step)||
+            amount>cap||units<minimum-1e-8||units>maximum+1e-8)throw new IllegalArgumentException("AMOUNT_LIMIT");
+        if(Math.abs(units/step-Math.rint(units/step))>1e-7)throw new IllegalArgumentException("AMOUNT_INCREMENT");
     }
     private void allow(Binding b){identity(b);if(permit==null||uncertain)throw new IllegalStateException("EXECUTION_DISABLED_OR_UNRESOLVED");}
     private void claim(String id,String detail)throws Exception{
         if(id==null||!id.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("command id");
         Path p=journal.resolve(id+".intent");
+        if(Files.exists(p,LinkOption.NOFOLLOW_LINKS))throw new IllegalArgumentException("COMMAND_ID_USED");
         uncertain=true;
         try(FileChannel f=FileChannel.open(p,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)){
             ByteBuffer bytes=StandardCharsets.UTF_8.encode(detail+"\n");while(bytes.hasRemaining())f.write(bytes);f.force(true);
@@ -204,6 +212,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             claim(r.commandId,"SUBMIT "+r.label);
             Files.createFile(journal.resolve("label-"+r.label+".used"));
             pending=new Pending(r.commandId,b.generation,r.label,null,market,null);
+            identity(b);
             IOrder o=e.submitOrder(r.label,i,r.kind,r.amountMillions,r.price,r.slippagePips,r.stop,r.target);
             if(o==null)throw new IllegalStateException("UNKNOWN_SUBMISSION");
             return o.getId(); // never clear ambiguity or auto-retry from synchronous return
@@ -221,6 +230,7 @@ public final class NativeGateway implements JForexPersistent.Observer {
             }
             claim(commandId,"CLOSE "+safe(orderId));
             pending=new Pending(commandId,b.generation,null,orderId,false,partialMillions==null?null:o.getAmount()-partialMillions);
+            identity(b);
             if(partialMillions==null)o.close();else o.close(partialMillions);
             return null;
         });
