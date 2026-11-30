@@ -1,0 +1,239 @@
+import com.dukascopy.api.*;
+import java.nio.file.*;
+import java.nio.channels.FileChannel;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Supplier;
+
+/** Native demo gateway. No signal generation, no automatic order retry. */
+public final class NativeGateway implements JForexPersistent.Observer {
+    public record Position(String id,String label,String symbol,String state,boolean isLong,
+        double amountMillions,double requestedMillions,double openPrice,double stop,double target,
+        double pnlAccount,double pnlUSD,double commission,long fillMs) {}
+    public record Quote(long timeMs,double bid,double ask,double bidVolume,double askVolume) {}
+    public record Inventory(long generation,boolean stale,long updatedMs,List<Position> orders) {
+        public Inventory {orders=List.copyOf(orders);}
+    }
+    public record Submit(String commandId,String label,Instrument instrument,IEngine.OrderCommand kind,
+        double amountMillions,double price,double slippagePips,double stop,double target) {}
+    /** Explicit demo operator caps, not proof of margin/risk qualification. Null policy = read-only. */
+    public record Permit(Map<Instrument,Double> caps,int maxActive,double maxSlippagePips,long quoteAgeMs) {
+        public Permit{
+            caps=Map.copyOf(caps);
+            if(caps.isEmpty()||caps.values().stream().anyMatch(x->!positive(x))||maxActive<1||
+               !positive(maxSlippagePips)||quoteAgeMs<1)throw new IllegalArgumentException("invalid permit");
+        }
+    }
+    record Binding(long generation,IContext ctx){}
+    private final Set<Instrument> requested;
+    private final Permit permit;
+    private final Path root, journal;
+    private final String username, accountId;
+    private final AtomicReference<Binding> binding=new AtomicReference<>();
+    private final AtomicReference<Inventory> inventory=new AtomicReference<>(new Inventory(-1,true,0,List.of()));
+    private final Map<Instrument,Quote> quotes=new HashMap<>();
+    private final Map<String,IOrder> active=new LinkedHashMap<>();
+    private Set<Instrument> subscriptions=Set.of();
+    private volatile Supplier<SessionCore.Status> session;
+    private volatile boolean uncertain;
+    private Pending pending;
+    private final String runId=UUID.randomUUID().toString();
+    record Pending(String id,long generation,String label,String orderId,boolean market,Double remainder) {}
+    public NativeGateway(Path root,String username,String accountId,Set<Instrument> instruments,Permit permit)throws Exception{
+        if(username==null||username.isBlank()||accountId==null||accountId.isBlank())throw new IllegalArgumentException("identity");
+        this.root=root.toAbsolutePath();this.username=username;this.accountId=accountId;this.requested=Set.copyOf(instruments);this.permit=permit;
+        Files.createDirectories(this.root);
+        if(Files.isSymbolicLink(this.root))throw new IllegalArgumentException("symlink");
+        this.journal=this.root.resolve("commands");Files.createDirectories(journal);
+        if(Files.isSymbolicLink(journal))throw new IllegalArgumentException("symlink");
+        try(var files=Files.list(journal)){uncertain=files.anyMatch(p->p.getFileName().toString().endsWith(".intent")&&!Files.isRegularFile(p.resolveSibling(p.getFileName().toString().replace(".intent",".done")),LinkOption.NOFOLLOW_LINKS));}
+    }
+    public void bind(Supplier<SessionCore.Status> supplier){if(session!=null)throw new IllegalStateException();session=Objects.requireNonNull(supplier);}
+    static boolean positive(double v){return Double.isFinite(v)&&v>0;}
+    private static boolean active(IOrder.State state){return state==IOrder.State.CREATED||state==IOrder.State.OPENED||state==IOrder.State.FILLED;}
+    private boolean ready(Binding b){
+        var s=session==null?null:session.get();
+        return b!=null && binding.get()==b && s!=null && s.phase()==SessionCore.Phase.READY && !s.stale() && s.token()==b.generation;
+    }
+    public Inventory snapshot(){
+        Inventory v=inventory.get();Binding b=binding.get();
+        return ready(b)&&v.generation==b.generation?v:new Inventory(v.generation,true,v.updatedMs,v.orders);
+    }
+    @Override public synchronized void start(long g,IContext ctx)throws Exception{
+        binding.set(new Binding(g,ctx));quotes.clear();active.clear();subscriptions=Set.of();
+        inventory.set(new Inventory(g,true,System.currentTimeMillis(),inventory.get().orders));
+    }
+    @Override public void disconnected(){binding.set(null);inventory.updateAndGet(v->new Inventory(v.generation,true,v.updatedMs,v.orders));}
+    @Override public void stop(long g){
+        Binding b=binding.get();if(b!=null&&b.generation==g&&binding.compareAndSet(b,null))
+            inventory.updateAndGet(v->new Inventory(v.generation,true,v.updatedMs,v.orders));
+    }
+    private Binding checked(long g){Binding b=binding.get();return b!=null&&b.generation==g&&ready(b)?b:null;}
+    private void identity(Binding b){
+        if(!ready(b))throw new IllegalStateException("SESSION_STALE");
+        IAccount a=b.ctx.getAccount();
+        if(a==null||!a.isConnected()||b.ctx.getEngine().getType()!=IEngine.Type.DEMO||
+           !username.equals(a.getUserName())||!accountId.equals(a.getAccountId()))throw new IllegalStateException("DEMO_IDENTITY_REQUIRED");
+    }
+    private static Position row(IOrder o){
+        return new Position(o.getId(),o.getLabel(),o.getInstrument()==null?String.valueOf(o.getFinancialInstrument()):o.getInstrument().toString(),
+          o.getState().name(),o.isLong(),o.getAmount(),o.getRequestedAmount(),o.getOpenPrice(),o.getStopLossPrice(),
+          o.getTakeProfitPrice(),o.getProfitLossInAccountCurrency(),o.getProfitLossInUSD(),o.getCommission(),o.getFillTime());
+    }
+    private void publish(Binding b)throws Exception{
+        if(!ready(b))return;
+        List<Position> rows=active.values().stream().filter(o->active(o.getState())).map(NativeGateway::row).toList();
+        Inventory v=new Inventory(b.generation,false,System.currentTimeMillis(),rows);
+        inventory.set(v);
+        // Private local snapshot; in-process snapshot() is the freshness authority.
+        StringBuilder text=new StringBuilder("run\t"+runId+"\ngeneration\t"+v.generation+"\t"+v.updatedMs+"\n");
+        for(Position r:rows)text.append(r).append('\n');
+        JForexPersistent.publishFile(root.resolve("positions.status"),text.toString());
+    }
+    private void reconcile(Binding b)throws Exception{
+        identity(b);Map<String,IOrder> next=new LinkedHashMap<>();
+        Set<Instrument> wanted=new HashSet<>(requested);
+        for(IOrder o:b.ctx.getEngine().getOrders()){
+            if(!active(o.getState()))continue;
+            if(o.getId()==null||o.getId().isBlank()||next.put(o.getId(),o)!=null)throw new IllegalStateException("ORDER_IDENTITY");
+            if(o.getInstrument()!=null)wanted.add(o.getInstrument());
+        }
+        active.clear();active.putAll(next);
+        if(!subscriptions.equals(wanted)){
+            Set<Instrument> all=new HashSet<>(b.ctx.getSubscribedInstruments());all.addAll(wanted);
+            b.ctx.setSubscribedInstruments(all);subscriptions=Set.copyOf(wanted);
+        }
+        publish(b);
+    }
+    @Override public synchronized void account(long g,IAccount a)throws Exception{
+        Binding b=checked(g);if(b!=null)reconcile(b);
+    }
+    @Override public synchronized void message(long g,IMessage m)throws Exception{
+        Binding b=checked(g);if(b==null)return;
+        IOrder o=m.getOrder();
+        if(o!=null)append(root.resolve("order-events.tsv"),g+"\t"+m.getCreationTime()+"\t"+m.getType()+"\t"+safe(o.getId())+"\t"+o.getState()+"\n");
+        reconcile(b);
+        acknowledge(b,m);
+    }
+    private static String safe(String s){return s==null?"":s.replaceAll("[\\r\\n\\t]","_");}
+    @Override public synchronized void tick(long g,Instrument i,ITick t)throws Exception{
+        Binding b=checked(g);if(b==null)return;
+        Quote q=new Quote(t.getTime(),t.getBid(),t.getAsk(),t.getBidVolume(),t.getAskVolume());
+        if(!positive(q.bid)||!positive(q.ask)||q.ask<q.bid||!Double.isFinite(q.bidVolume)||!Double.isFinite(q.askVolume)||q.bidVolume<0||q.askVolume<0)throw new IllegalStateException("BAD_QUOTE");
+        Quote previous=quotes.get(i);if(previous!=null&&q.timeMs<previous.timeMs)throw new IllegalStateException("OUT_OF_ORDER");
+        quotes.put(i,q);
+        append(root.resolve("ticks-"+runId+"-"+g+".tsv"),safe(i.toString())+"\t"+q.timeMs+"\t"+q.bid+"\t"+q.ask+"\t"+q.bidVolume+"\t"+q.askVolume+"\n");
+        if(active.values().stream().anyMatch(o->i.equals(o.getInstrument())))publish(b);
+    }
+    @Override public synchronized void bar(long g,Instrument i,Period p,IBar ask,IBar bid)throws Exception{
+        Binding b=checked(g);if(b==null)return;
+        append(root.resolve("bars-"+runId+"-"+g+".tsv"),safe(i.toString())+"\t"+safe(p.toString())+"\t"+bid.getTime()+"\t"+bid.getOpen()+"\t"+bid.getHigh()+"\t"+bid.getLow()+"\t"+bid.getClose()+"\t"+ask.getOpen()+"\t"+ask.getHigh()+"\t"+ask.getLow()+"\t"+ask.getClose()+"\n");
+    }
+    static void append(Path p,String data)throws Exception{
+        try(FileChannel f=FileChannel.open(p,StandardOpenOption.CREATE,StandardOpenOption.WRITE,StandardOpenOption.APPEND,LinkOption.NOFOLLOW_LINKS)){
+            ByteBuffer b=StandardCharsets.UTF_8.encode(data);while(b.hasRemaining())f.write(b);f.force(false);
+        }
+    }
+    static void validateAmount(Instrument i,double amount,double cap){
+        if(!positive(amount)||amount>cap||amount<i.getMinTradeAmount()||amount>i.getMaxTradeAmount())throw new IllegalArgumentException("AMOUNT_LIMIT");
+        double step=i.getTradeAmountIncrement();
+        if(!positive(step)||Math.abs(amount/step-Math.rint(amount/step))>1e-7)throw new IllegalArgumentException("AMOUNT_INCREMENT");
+    }
+    private void allow(Binding b){identity(b);if(permit==null||uncertain)throw new IllegalStateException("EXECUTION_DISABLED_OR_UNRESOLVED");}
+    private void claim(String id,String detail)throws Exception{
+        if(id==null||!id.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("command id");
+        Path p=journal.resolve(id+".intent");
+        uncertain=true;
+        try(FileChannel f=FileChannel.open(p,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)){
+            ByteBuffer bytes=StandardCharsets.UTF_8.encode(detail+"\n");while(bytes.hasRemaining())f.write(bytes);f.force(true);
+        }
+        try(FileChannel d=FileChannel.open(journal,StandardOpenOption.READ)){d.force(true);}
+    }
+    private void acknowledge(Binding b,IMessage m)throws Exception{
+        Pending p=pending;IOrder o=m.getOrder();
+        if(p==null||o==null||p.generation!=b.generation||!ready(b))return;
+        boolean submitting=p.orderId==null;
+        if(submitting?!Objects.equals(p.label,o.getLabel()):!Objects.equals(p.orderId,o.getId()))return;
+        var type=m.getType();var state=o.getState();
+        boolean terminal=false;
+        if(submitting){
+            terminal=(type==IMessage.Type.ORDER_FILL_OK&&state==IOrder.State.FILLED)
+                ||(!p.market&&type==IMessage.Type.ORDER_SUBMIT_OK&&(state==IOrder.State.OPENED||state==IOrder.State.FILLED))
+                ||((type==IMessage.Type.ORDER_SUBMIT_REJECTED||type==IMessage.Type.ORDER_FILL_REJECTED)&&!active(state));
+        }else{
+            terminal=(type==IMessage.Type.ORDER_CLOSE_OK&&(state==IOrder.State.CLOSED||state==IOrder.State.CANCELED
+                ||(p.remainder!=null&&state==IOrder.State.FILLED&&Math.abs(o.getAmount()-p.remainder)<1e-10)))
+                ||(type==IMessage.Type.ORDER_CLOSE_REJECTED&&active(state));
+        }
+        if(!terminal)return;
+        // The native event and state must match; durable receipt before reopening admission.
+        Path done=journal.resolve(p.id+".done");
+        try(FileChannel f=FileChannel.open(done,StandardOpenOption.CREATE_NEW,StandardOpenOption.WRITE,LinkOption.NOFOLLOW_LINKS)){
+            ByteBuffer bytes=StandardCharsets.UTF_8.encode(type+" "+state+" "+safe(o.getId())+"\n");
+            while(bytes.hasRemaining())f.write(bytes);f.force(true);
+        }
+        try(FileChannel d=FileChannel.open(journal,StandardOpenOption.READ)){d.force(true);}
+        pending=null;uncertain=false;
+    }
+    public boolean executionBlocked(){return permit==null||uncertain||snapshot().stale;}
+    public Future<Void> refresh(){return task(()->{reconcile(binding.get());return null;});}
+    private <T> Future<T> task(Callable<T> work){
+        Binding b=binding.get();if(!ready(b))throw new IllegalStateException("SESSION_STALE");
+        return b.ctx.executeTask(()->{synchronized(this){identity(b);return work.call();}});
+    }
+    /** One command at a time; receipt means SDK request returned, not a fill. */
+    public Future<String> submit(Submit r){
+        return task(()->{
+            Binding b=binding.get();allow(b);reconcile(b);
+            Instrument i=r.instrument;IEngine e=b.ctx.getEngine();
+            if(r.label==null||!r.label.matches("[A-Za-z][A-Za-z0-9_]{0,31}")||!permit.caps.containsKey(i)||!e.isTradable(i)||active.size()>=permit.maxActive||e.getOrder(r.label)!=null)throw new IllegalArgumentException("ORDER_ADMISSION");
+            validateAmount(i,r.amountMillions,permit.caps.get(i));
+            if(!Set.of(IEngine.OrderCommand.BUY,IEngine.OrderCommand.SELL,IEngine.OrderCommand.BUYLIMIT,IEngine.OrderCommand.SELLLIMIT,IEngine.OrderCommand.BUYSTOP,IEngine.OrderCommand.SELLSTOP).contains(r.kind))throw new IllegalArgumentException("ORDER_TYPE");
+            Quote q=quotes.get(i);long age=q==null?Long.MAX_VALUE:System.currentTimeMillis()-q.timeMs;
+            if(q==null||age<0||age>permit.quoteAgeMs||!positive(r.stop)||!positive(r.target)||!Double.isFinite(r.slippagePips)||r.slippagePips<0||r.slippagePips>permit.maxSlippagePips)throw new IllegalArgumentException("QUOTE_OR_PROTECTION");
+            boolean market=r.kind==IEngine.OrderCommand.BUY||r.kind==IEngine.OrderCommand.SELL;
+            double entry=market?(r.kind.isLong()?q.ask:q.bid):r.price;
+            if(!positive(entry)||(market&&r.price!=0)||!(r.kind.isLong()?r.stop<entry&&entry<r.target:r.target<entry&&entry<r.stop))throw new IllegalArgumentException("ORDER_GEOMETRY");
+            if(!market && switch(r.kind){case BUYLIMIT->entry>=q.ask;case SELLLIMIT->entry<=q.bid;case BUYSTOP->entry<=q.ask;case SELLSTOP->entry>=q.bid;default->true;})throw new IllegalArgumentException("ENTRY_GEOMETRY");
+            // Labels are never reused in this gateway, even after the broker drops closed orders.
+            if(Files.exists(journal.resolve("label-"+r.label+".used")))throw new IllegalArgumentException("LABEL_USED");
+            claim(r.commandId,"SUBMIT "+r.label);
+            Files.createFile(journal.resolve("label-"+r.label+".used"));
+            pending=new Pending(r.commandId,b.generation,r.label,null,market,null);
+            IOrder o=e.submitOrder(r.label,i,r.kind,r.amountMillions,r.price,r.slippagePips,r.stop,r.target);
+            if(o==null)throw new IllegalStateException("UNKNOWN_SUBMISSION");
+            return o.getId(); // never clear ambiguity or auto-retry from synchronous return
+        });
+    }
+    public Future<Void> close(String commandId,String orderId,Double partialMillions){
+        return task(()->{
+            Binding b=binding.get();allow(b);reconcile(b);
+            IOrder o=active.get(orderId);if(o==null||!orderId.equals(o.getId()))throw new IllegalArgumentException("ORDER_NOT_ACTIVE");
+            if(o.getState()!=IOrder.State.FILLED&&o.getState()!=IOrder.State.OPENED)throw new IllegalArgumentException("STATE");
+            if(partialMillions!=null){
+                if(o.getState()!=IOrder.State.FILLED||o.getInstrument()==null||partialMillions>=o.getAmount())throw new IllegalArgumentException("PARTIAL_CLOSE");
+                validateAmount(o.getInstrument(),partialMillions,o.getAmount());
+                validateAmount(o.getInstrument(),o.getAmount()-partialMillions,o.getAmount());
+            }
+            claim(commandId,"CLOSE "+safe(orderId));
+            pending=new Pending(commandId,b.generation,null,orderId,false,partialMillions==null?null:o.getAmount()-partialMillions);
+            if(partialMillions==null)o.close();else o.close(partialMillions);
+            return null;
+        });
+    }
+    /** Read-only bounded historical page. Do not mix blocking history with enabled execution. */
+    public Future<Integer> history(Instrument i,long start,long end,String dataset){
+        return task(()->{
+            if(permit!=null||!requested.contains(i)||start<0||end<=start||end-start>3600000||end>System.currentTimeMillis()||!dataset.matches("[A-Za-z0-9_-]{1,80}"))throw new IllegalArgumentException("HISTORY_POLICY");
+            Binding b=binding.get();String symbol=i.toString().replace("/","");
+            List<ITick> ticks=b.ctx.getHistory().getTicks(i,start,end-1);identity(b);
+            if(ticks==null||ticks.isEmpty())throw new IllegalStateException("EMPTY_UNQUALIFIED");
+            Path dir=root.resolve("history").resolve(symbol).resolve(dataset);Files.createDirectories(dir);
+            DukascopyHistory.export(dir.resolve(start+"-"+end+".csv"),symbol,dataset,start,end,ticks);return ticks.size();
+        });
+    }
+}

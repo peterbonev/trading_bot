@@ -15,15 +15,29 @@ public final class JForexPersistent implements SessionDriver.Port {
     private final String username;
     private final char[] password;
     private final SessionDriver driver;
+    public interface Observer {
+        default void start(long g,IContext c) throws Exception {}
+        default void account(long g,IAccount a) throws Exception {}
+        default void tick(long g,Instrument i,ITick t) throws Exception {}
+        default void bar(long g,Instrument i,Period p,IBar ask,IBar bid) throws Exception {}
+        default void message(long g,IMessage m) throws Exception {}
+        default void stop(long g) {}
+        default void disconnected() {}
+    }
+    private final Observer observer;
     private static final String DEMO="https://platform.dukascopy.com/demo_3/jforex_3.jnlp";
     public JForexPersistent(IClient client,String username,char[] password,String expectedId,long deadlineMs) {
+        this(client,username,password,expectedId,deadlineMs,new Observer(){});
+    }
+    public JForexPersistent(IClient client,String username,char[] password,String expectedId,long deadlineMs,Observer observer) {
+        this.observer=java.util.Objects.requireNonNull(observer);
         this.client=client;this.username=username;this.password=password.clone();
         driver=new SessionDriver(new SessionCore(username,expectedId),this,deadlineMs);
         client.setSystemListener(new ISystemListener(){
             public void onStart(long id){}
             public void onStop(long id){}
             public void onConnect(){driver.connected();}
-            public void onDisconnect(){driver.disconnected();}
+            public void onDisconnect(){driver.disconnected();observer.disconnected();}
         });
     }
     public SessionDriver driver(){return driver;}
@@ -45,7 +59,7 @@ public final class JForexPersistent implements SessionDriver.Port {
         private final long generation;
         private volatile IContext context;
         AccountOnly(long generation){this.generation=generation;}
-        public void onStart(IContext ctx){context=ctx;} // last-known context account is not a new account event
+        public void onStart(IContext ctx){context=ctx;try{observer.start(generation,ctx);}catch(Exception e){driver.strategyStopped(generation);}}
         public void onAccount(IAccount a){
             try {
                 if(a==null || context==null || !a.isConnected()){driver.strategyStopped(generation);return;}
@@ -53,12 +67,13 @@ public final class JForexPersistent implements SessionDriver.Port {
                     context.getEngine().getType()==IEngine.Type.DEMO,a.getUserName(),a.getAccountId(),
                     a.getAccountCurrency().getCurrencyCode(),a.getBalance(),a.getBaseEquity(),a.getEquity(),
                     a.getUsedMargin(),a.getUseOfLeverage()),Instant.now());
-            }catch(RuntimeException e){driver.strategyStopped(generation);}
+                observer.account(generation,a);
+            }catch(Exception e){driver.strategyStopped(generation);}
         }
-        public void onStop(){driver.strategyStopped(generation);}
-        public void onTick(Instrument i,ITick t){}
-        public void onBar(Instrument i,Period p,IBar a,IBar b){}
-        public void onMessage(IMessage m){}
+        public void onStop(){driver.strategyStopped(generation);observer.stop(generation);}
+        public void onTick(Instrument i,ITick t){try{observer.tick(generation,i,t);}catch(Exception e){driver.strategyStopped(generation);}}
+        public void onBar(Instrument i,Period p,IBar a,IBar b){try{observer.bar(generation,i,p,a,b);}catch(Exception e){driver.strategyStopped(generation);}}
+        public void onMessage(IMessage m){try{observer.message(generation,m);}catch(Exception e){driver.strategyStopped(generation);}}
     }
     public void clearCredentials(){Arrays.fill(password,'\0');}
     private static String readField(DataInputStream in) throws Exception {
