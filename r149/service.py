@@ -6,9 +6,10 @@ sys.path[:0]=[str(ROOT/'r147'),str(ROOT/'r142')]
 from orchestrator import Orchestrator,Quote,timestamp,ExposureEvidence
 from r149.portfolio import Portfolio,integer
 class Consumer:
-    def __init__(self,forecast_scheduler=None):
-        self.o=Orchestrator();self.active={};self.seen=set();self.high={};self.quotes=[];self.exposures={};self.trade_events=[];self.account_seen=False;self.ends=[];self.candles=0;self.held=False;self.portfolio=Portfolio();self.alerts=[];self.last_receipt=-1;self.forecast_scheduler=forecast_scheduler;self.forecast_failures=0
+    def __init__(self,forecast_scheduler=None,admission=None):
+        self.o=Orchestrator();self.active={};self.seen=set();self.high={};self.quotes=[];self.exposures={};self.trade_events=[];self.account_seen=False;self.ends=[];self.candles=0;self.held=False;self.portfolio=Portfolio();self.alerts=[];self.last_receipt=-1;self.forecast_scheduler=forecast_scheduler;self.forecast_failures=0;self.admission=admission;self.shadow_decisions=[];self.admission_failures=0
     def invalidate(self):
+        if self.admission is not None:self.admission.reset()
         if self.forecast_scheduler is not None:self.forecast_scheduler.reset()
         for symbol in self.o.positions:
             self.alerts.append(dict(symbol=symbol,reason='HOLD_UNKNOWN',execution_enabled=False))
@@ -47,6 +48,12 @@ class Consumer:
                     if self.forecast_scheduler is not None:
                         try:self.forecast_scheduler.push(ep,q.symbol,r['candles'])
                         except Exception:self.forecast_failures+=1;self.forecast_scheduler.reset()
+                    if self.admission is not None:
+                        try:
+                            decisions=self.admission.push(q,r['candles'],self.o.tech[q.symbol].candidates,receipt)
+                            self.shadow_decisions.extend(decisions)
+                            if len(self.shadow_decisions)>1000:del self.shadow_decisions[:-1000]
+                        except Exception:self.admission_failures+=1;self.admission.reset()
                 else:
                     if len(self.trade_events)>=100000:raise ValueError('trade observation cap')
                     event=self.portfolio.apply(kind,fields[3:])
@@ -68,8 +75,8 @@ class Consumer:
         self.active.clear();self.invalidate()
         return valid
 
-def run(binary,config,timeout=35,forecast_scheduler=None):
-    r,w=os.pipe();consumer=Consumer(forecast_scheduler);errors=[];clean=[False]
+def run(binary,config,timeout=35,forecast_scheduler=None,admission=None):
+    r,w=os.pipe();consumer=Consumer(forecast_scheduler,admission);errors=[];clean=[False]
     def reader():
         try:
             with os.fdopen(r,'rb') as f:

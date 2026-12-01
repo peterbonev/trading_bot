@@ -58,10 +58,10 @@ class Stream:
 class Technical:
     """Incremental original R97 features and H1 nominations, all diagnostic."""
     def __init__(self):
-        self.ind={f:Indicators(f) for f in TECH_FRAMES};self.features={f:{} for f in TECH_FRAMES};self.engine=Engine();self.last={};self.at=-1
+        self.ind={f:Indicators(f) for f in TECH_FRAMES};self.features={f:{} for f in TECH_FRAMES};self.engine=Engine();self.last={};self.at=-1;self.candidates=[]
     def push(self,rows):
         from itertools import groupby
-        out=[]
+        out=[];self.candidates=[]
         for at,group in groupby(rows,key=lambda r:r['available_at_ms']):
             if at<=self.at:raise ValueError('unordered candle completion')
             self.at=at;hour=None;observed_at=at
@@ -86,5 +86,6 @@ class Technical:
                     for event in self.engine.update(hour,x.atr):
                         e=evidence(at,self.features)
                         if e and (s:=admit(event,e)):
+                            self.candidates.append((event,s,x,e,observed_at))
                             out.append(dict(at=at,observed_at_ms=observed_at,sleeve=s,ratio=event.ratio,diagnostic_only=True,execution_enabled=False))
         return out
