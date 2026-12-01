@@ -67,6 +67,26 @@ class Tests(unittest.TestCase):
             _,status=os.waitpid(pid,0);self.assertEqual(status,0)
             l=Ledger(t);k,new=l.record(self.s,self.d)
             self.assertFalse(new);self.assertEqual(l.read(k)['decision'],self.d);l.close()
+    def test_snapshot_native_valuation(self):
+        import subprocess
+        binary=os.environ.get('R152_VALUATION')
+        if not binary:self.skipTest('native fixture unavailable')
+        self.c.push(b'U3 2 5 EUR/USD 100000000000 110000000 1004\n')
+        self.c.push(b'U3 2 6 GBP/USD -100000000000 125000000 1005\n')
+        self.c.push(b'W 1 5 GBP/USD 20261130-12:00:00.001 125000000 125002000 1006\n')
+        s=self.c.snapshot(1006)
+        def run(snapshot):
+            lines=[f"OBSERVED_ONLY {snapshot['captured_ms']} {len(snapshot['exposures'])}"]
+            for symbol,e in snapshot['exposures'].items():
+                b=snapshot['books'].get(symbol,{})
+                lines.append(' '.join(map(str,(symbol,e['amount'],b.get('bid',0),b.get('ask',0),b.get('receipt',-1),e['receipt']))))
+            return subprocess.run([binary],input='\n'.join(lines)+'\n',text=True,capture_output=True,timeout=5)
+        r=run(s);self.assertEqual(r.returncode,0,r.stdout)
+        self.assertIn('OBSERVED_GROSS_FIXED 235004000000',r.stdout)
+        self.assertIn('INVENTORY_COMPLETE false',r.stdout)
+        self.assertIn('EXECUTION_ENABLED false',r.stdout)
+        del s['books']['GBP/USD'];self.assertEqual(run(s).returncode,2)
+        print('OBSERVED_SNAPSHOT_TO_NATIVE_VALUATION_PASS',flush=True)
     def test_private(self):
         with tempfile.TemporaryDirectory() as t:
             os.chmod(t,0o755)
