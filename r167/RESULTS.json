@@ -55,7 +55,7 @@
   },
   "fixture_synchronous_predictor": {
     "admission": "HOLD",
-    "candle_sha256": "a04f27f86f1f383d89ae5c78e03e514cd4cd60e2e1be7c4d7e9e25cc2c29b1",
+    "candle_sha256": "a04f27f86f1f383d89ae5c78e03e514cd4cd60e2e2e1be7c4d7e9e25cc2c29b1",
     "candles": {
       "D1": 0,
       "H1": 16,
