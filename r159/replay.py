@@ -46,7 +46,7 @@ def exit_price(p,q):
     return q.bid-SLIP if p.side==1 else q.ask+SLIP
 
 
-def replay(events,*,binary,cap=5000*S,initial=INITIAL,leverage=100):
+def replay(events,*,binary,cap=5000*S,initial=INITIAL,leverage=100,trail=None):
     """Strictly ordered quote events with zero or one precomputed causal plan each.
 
     Plan schema: R146 shadow plan plus symbol, decision_available_ms, lower/upper
@@ -55,7 +55,7 @@ def replay(events,*,binary,cap=5000*S,initial=INITIAL,leverage=100):
     One position across portfolio, no forced final close or missing-quote fill.
     """
     integer(cap,1);integer(initial,1);integer(leverage,1,100)
-    cash=initial;peak=initial;max_dd=0;last=-1;position=None;trades=[];vetoes=[];marks=[];last_mark=None;count=0
+    cash=initial;peak=initial;max_dd=0;last=-1;position=None;trades=[];vetoes=[];marks=[];last_mark=None;count=0;trail_updates=0
     for q,plan in events:
         q.validate();require(q.at>last,'QUOTE_ORDER');last=q.at;count+=1
         closed=False
@@ -73,7 +73,15 @@ def replay(events,*,binary,cap=5000*S,initial=INITIAL,leverage=100):
                 trades.append(dict(symbol=p.symbol,sleeve=p.sleeve,opened=p.opened,closed=q.at,quantity=p.quantity,
                     entry=p.entry,exit=mark,reason=why,net_pnl=net,fee=FEE,margin=p.margin))
                 position=None;last_mark=None;closed=True
-            else:last_mark=mark
+            else:
+                last_mark=mark
+                if trail is not None:
+                    stop=trail(p,q)
+                    if stop is not None:
+                        integer(stop,1)
+                        require(p.sleeve.endswith('_B') and stop%TICK==0 and p.side*(stop-p.stop)>0
+                                and p.side*(raw-stop)>0 and p.side*(p.target-stop)>0,'TRAIL_CONTRACT')
+                        p.stop=stop;trail_updates+=1
         if plan is not None:
             why=None
             if position is not None or closed:why='PORTFOLIO_OCCUPIED_OR_SAME_EVENT_EXIT'
@@ -117,7 +125,7 @@ def replay(events,*,binary,cap=5000*S,initial=INITIAL,leverage=100):
                           mark_stale=position is not None and q.symbol!=position.symbol))
     # No claim of full mark-to-market during gaps. Missing terminal exit means unscoreable.
     return dict(kind='R159_OFFLINE_SIMULATION1',data_qualified=False,forecast_qualified=False,execution_enabled=False,
-        initial=initial,realized_cash=cash,realized_pnl=cash-initial,unresolved=position is not None,
+        trail_updates=trail_updates,initial=initial,realized_cash=cash,realized_pnl=cash-initial,unresolved=position is not None,
         scoreable_fixture=bool(count) and position is None,quote_events=count,trades=trades,vetoes=vetoes,
         max_observed_drawdown=max_dd,marks=marks,final_observed_equity=marks[-1]['equity'] if marks else initial,
         admission='HOLD')
