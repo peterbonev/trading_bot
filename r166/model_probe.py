@@ -31,6 +31,5 @@ def probe(path):
         return dict(out,reason='CPU_SMOKE_PASS',contexts=2,forward_calls=2,elapsed_ms=round((time.perf_counter()-t)*1000,3))
     except Exception as e:return dict(out,reason='MODEL_RUNTIME_HOLD',error_type=type(e).__name__)
 
-
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--model',required=True);a=p.parse_args();r=probe(a.model);print(json.dumps(r,sort_keys=True,indent=2));raise SystemExit(0 if r['reason']=='CPU_SMOKE_PASS' else 2)
