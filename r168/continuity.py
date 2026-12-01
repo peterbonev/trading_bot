@@ -65,7 +65,7 @@ class Technical:
         return out
 
 
-def scan(records,symbol,start,evaluate,end,calendar):
+def scan(records,symbol,start,evaluate,end,calendar,*,on_batch=None):
     interval(start,evaluate,end);require((calendar.symbol,calendar.start,calendar.end)==(symbol,start,end),'CALENDAR_BINDING')
     label=symbol[:3]+'/'+symbol[3:];tech=Technical();m=blank(start,start+MINUTE);m['minutes']=1
     acc={};counts=Counter();quality=Counter();h=hashlib.sha256();th=hashlib.sha256();last=None;seq=0;bad_run=False
@@ -106,6 +106,9 @@ def scan(records,symbol,start,evaluate,end,calendar):
                     f=r['frame'];x=tech.features.get(f,{}).get(r['end_ms'])
                     if x is not None:th.update(encoded(dict(frame=f,feature=asdict(x),observed_at=t)))
                 for n in noms:th.update(encoded(n))
+                if on_batch is not None:
+                    from copy import deepcopy
+                    on_batch(deepcopy(batch),Quote(1,seq,label,t,b,a),calendar.state(t)=='OPEN')
             at=m['end_ms'];m=blank(at,at+MINUTE);m['minutes']=1
         for key,p in (('bid',b),('ask',a),('mid2',b+a)):m[key]=add(m[key],p)
         for key in ('bid_updates','ask_updates','mid_samples'):m[key]+=1
@@ -117,10 +120,10 @@ def scan(records,symbol,start,evaluate,end,calendar):
                 calendar_independently_reviewed=False,data_qualified=False,forecast_qualified=False,execution_enabled=False,admission='HOLD')
 
 
-def run(directory,symbol,pins,start,evaluate,end,calendar_path,calendar_sha):
+def run(directory,symbol,pins,start,evaluate,end,calendar_path,calendar_sha,*,on_batch=None):
     cal=Calendar(Path(calendar_path).read_bytes(),calendar_sha,symbol,start,end)
     records,receipts=sources(directory,symbol,pins,start,evaluate,end)
-    out=scan(records,symbol,start,evaluate,end,cal);out['source_receipts_sha256']=hashlib.sha256(encoded(receipts)).hexdigest();return out
+    out=scan(records,symbol,start,evaluate,end,cal,on_batch=on_batch);out['source_receipts_sha256']=hashlib.sha256(encoded(receipts)).hexdigest();return out
 
 
 if __name__=='__main__':
