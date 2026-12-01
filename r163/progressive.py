@@ -55,11 +55,17 @@ def allocate(cash,net,q,p,base,direction,reference,tier):
     return capacity(cash,net,q,reduced,base,direction,cap)
 
 
-def replay(events,*,policy=Policy(),forecast_gate=False,max_units=5000):
+def replay(events,*,policy=Policy(),forecast_gate=False,max_units=5000,rules=None):
     p=policy
-    require(type(forecast_gate) is bool and type(max_units) is int and UNIT<=max_units<=5000 and max_units%UNIT==0,'CONFIG')
+    tx=transition if rules is None else rules.transition
+    mark=liquid if rules is None else rules.liquid
+    size=capacity if rules is None else rules.capacity
+    allocation=allocate if rules is None else rules.allocate
+    minimum=UNIT if rules is None else rules.minimum
+    step=UNIT if rules is None else rules.step
+    require(type(forecast_gate) is bool and type(max_units) is int and minimum<=max_units<=5000 and max_units%step==0,'CONFIG')
     require(all(type(v) is int and v>0 for v in vars(p).values()) and p.leverage<=100,'POLICY')
-    cash=p.initial;net=0;tier=0;direction=0;reference=0;start=None;base=None;last=-1;peak=cash;dd=0;turn=0
+    cash=p.initial;net=0;tier=0;direction=0;reference=0;start=None;base=None;last=-1;peak=cash;dd=0;turn=0;fees=0
     rows=[];exits=[];vetoes=[];max_margin=0
     for ev in events:
         q=ev.quote;s=ev.signal
@@ -69,7 +75,7 @@ def replay(events,*,policy=Policy(),forecast_gate=False,max_units=5000):
         if s is not None:validate(s,q)
         last=q.at;why=None;target=None;end=False
         if tier:
-            equity=liquid(cash,physical(net),q)
+            equity=mark(cash,physical(net),q)
             if net and base-equity>=p.risk*BPS[tier]//10000:why='TIER_STOP';end=True
             elif net and equity-ceiling(abs(net)*q.ask,p.leverage)<p.reserve:why='MARGIN_RESERVE';end=True
             elif q.at-start>=p.max_hold_ms:why='HOLD_TIMEOUT';end=True
@@ -81,25 +87,27 @@ def replay(events,*,policy=Policy(),forecast_gate=False,max_units=5000):
                 if not aligned(s):vetoes.append('TECHNICAL_VETO')
                 else:
                     direction=s.direction;start=q.at;base=cash;tier=1
-                    reference=capacity(cash,0,q,p,base,direction,max_units)
-                    target=direction*allocate(cash,net,q,p,base,direction,reference,tier);why='TIER1'
+                    reference=size(cash,0,q,p,base,direction,max_units)
+                    target=direction*allocation(cash,net,q,p,base,direction,reference,tier);why='TIER1'
                     if not target:vetoes.append('SUBLOT_OR_RISK')
             elif tier and s.direction==direction and s.tier==tier+1:
                 if not aligned(s):why='TECHNICAL_VETO';vetoes.append(why);end=True
                 elif forecast_gate and (s.m1!=direction or s.m5!=direction or q.at-s.forecast_at>300000):why='FORECAST_VETO';vetoes.append(why);end=True
                 else:
-                    tier=s.tier;target=direction*allocate(cash,net,q,p,base,direction,reference,tier);why='TIER'+str(tier)
+                    tier=s.tier;target=direction*allocation(cash,net,q,p,base,direction,reference,tier);why='TIER'+str(tier)
                     if not target:vetoes.append('SUBLOT_OR_RISK')
             elif not tier or s.tier>tier+1:vetoes.append('TIER_SEQUENCE')
         if end:target=0
         if target is not None:
-            cash,volume=transition(cash,physical(net),physical(target),q);turn+=volume;net=target
+            cash,volume=tx(cash,physical(net),physical(target),q);turn+=volume
+            fees+=volume//UNIT*FEE if rules is None else rules.fee(volume)
+            net=target
             if end:
                 exits.append(dict(at=q.at,reason=why,pnl=cash-base));tier=direction=reference=0;start=base=None
-        equity=liquid(cash,physical(net),q);margin=ceiling(abs(net)*q.ask,p.leverage)
+        equity=mark(cash,physical(net),q);margin=ceiling(abs(net)*q.ask,p.leverage)
         peak=max(peak,equity);dd=max(dd,peak-equity);max_margin=max(max_margin,margin)
         rows.append(dict(at=q.at,tier=tier,net=net,reference=reference,equity=equity,reason=why,margin=margin))
-    return dict(pnl=None if net else cash-p.initial,unresolved=bool(net),episode_open=bool(tier),rows=rows,exits=exits,vetoes=vetoes,turnover=turn,fees=turn//UNIT*FEE,max_drawdown=dd,max_margin=max_margin,data_qualified=False,forecast_qualified=False,execution_enabled=False,admission='HOLD')
+    return dict(pnl=None if net else cash-p.initial,unresolved=bool(net),episode_open=bool(tier),rows=rows,exits=exits,vetoes=vetoes,turnover=turn,fees=fees,max_drawdown=dd,max_margin=max_margin,data_qualified=False,forecast_qualified=False,execution_enabled=False,admission='HOLD')
 
 
 def adapt(events):
