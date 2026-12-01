@@ -51,11 +51,12 @@ def child(requests,results,mode,path):
 class Worker:
     def __init__(self,mode='model',path=None,deadline_ms=5000):
         if type(deadline_ms) is not int or not 1<=deadline_ms<=60000:raise ValueError('deadline')
-        self.clock=monotonic_ms;self.deadline=deadline_ms;self.epoch=None;self.pending=None;self.ready=False;self.held=False;self.completed=OrderedDict();self.dropped=0;self.failed=0
+        self.clock=monotonic_ms;self.deadline=deadline_ms;self.epoch=None;self.pending=None;self.pending_invalidated=False;self.ready=False;self.held=False;self.completed=OrderedDict();self.dropped=0;self.failed=0
         ctx=mp.get_context('spawn');self.requests=ctx.Queue(1);self.results=ctx.Queue(2)
         self.process=ctx.Process(target=child,args=(self.requests,self.results,mode,str(path or '')),daemon=True);self.process.start()
     def reset(self,epoch=None):
         self.epoch=epoch;self.completed.clear()
+        if self.pending is not None:self.pending_invalidated=True
         # Do not release pending slot until result arrives or worker is killed.
     def drain(self):
         if self.held:return
@@ -69,7 +70,7 @@ class Worker:
             self.pending=None
             if r[0]!='OK':self.failed+=1;continue
             _,_,q,start,finish=r;now=self.clock()
-            if j.epoch!=self.epoch or not j.submitted<=start<=finish<=now or now-j.submitted>self.deadline:self.dropped+=1;continue
+            if self.pending_invalidated or j.epoch!=self.epoch or not j.submitted<=start<=finish<=now or now-j.submitted>self.deadline:self.dropped+=1;continue
             try:q=output(q)
             except ValueError:self.failed+=1;continue
             key=(j.epoch,j.symbol,j.frame,j.origin)
@@ -86,7 +87,7 @@ class Worker:
         if (epoch,symbol,frame,origin) in self.completed:return False
         try:self.requests.put_nowait(j)
         except queue.Full:self.dropped+=1;return False
-        self.pending=j;return True
+        self.pending=j;self.pending_invalidated=False;return True
     def close(self):
         # Shutdown occurs outside market callbacks; do not wait indefinitely on a failed model.
         self.process.terminate() if self.process.is_alive() else None
