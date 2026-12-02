@@ -3,8 +3,8 @@ import {createHash} from 'node:crypto';
 export const MODEL='gpt-6-sol'; // Historical project model ID; live availability unverified.
 const SYMBOLS=['EUR/USD','GBP/USD','XAU/USD'];
 const FRAMES={M5:300000,M15:900000,H1:3600000,H4:14400000};
-const DECISIONS=['APPROVE','REDUCE','REJECT'];
-const REASONS=['CONFLUENCE','UNCERTAIN','CONTRADICTION','INSUFFICIENT_EVIDENCE'];
+const DECISIONS=Object.freeze(['APPROVE','REDUCE','REJECT']);
+const REASONS=Object.freeze(['CONFLUENCE','UNCERTAIN','CONTRADICTION','INSUFFICIENT_EVIDENCE']);
 const MAX_INPUT_BYTES=4096, MAX_OUTPUT=2048, TTL=15000;
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const int=x=>Number.isSafeInteger(x)&&x>=0;
