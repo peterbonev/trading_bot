@@ -53,3 +53,6 @@ test('late decisions, clock rollback and caller mutation cannot change original 
 test('configuration rejects unreasonable limits and mutable settings',()=>{
  for(const extra of [{maxCalls:101},{maxCalls:-1},{inputReserve:0},{timeoutMs:10001},{transport:null}])assert.throws(()=>fresh(b=>reply(b),extra),/CONFIG/);const s=fresh(b=>reply(b));assert.throws(()=>{s.maxCalls=99;},TypeError);
 });
+test('request schema cannot mutate global decision or reason allowlists',()=>{
+ const r=requestFor(candidate(),T);assert.throws(()=>r.body.text.format.schema.properties.decision.enum.push('EXECUTE'),TypeError);assert.throws(()=>r.body.text.format.schema.properties.reason.enum.push('OVERRIDE'),TypeError);
+});
