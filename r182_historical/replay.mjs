@@ -5,6 +5,7 @@ import {EvidenceBook} from '../r180_technical/indicators.mjs';
 import {technicalCandidate,geometry} from '../r180_technical/gate.mjs';
 import {riskPlan,SYMBOLS} from '../r178_fxcm/core.mjs';
 import {SequencedMinutes,quote,veto,cappedPlan,exitReason,H,GAP,TTL} from '../r182_offline/replay.mjs';
+import {preparePolicy,entryCap,exitCap,remaining} from '../r182_historical_g/policy.mjs';
 const check=(x,m)=>{if(!x)throw Error(m);};
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -46,15 +47,16 @@ export function entryQuote(q,k,d){const v={...q};if(d===1)v.ask+=k.entrySlip;els
 export function exitPrice(q,k,d){const v=d===1?q.bid-k.exitSlip:q.ask+k.exitSlip;check(pos(v),'EXIT_PRICE');return v;}
 export function netAt(p,q,k,at){const px=exitPrice(q,k,p.direction),financing=p.qty*financingPerQty(k.financing,p.direction,p.entryAt,at);return {price:px,financing,pnl:p.direction*(px-p.entry)*p.qty*p.usdPerPriceUnit-p.feeUsd-financing};}
 /** No assumption that the first observed quote is executable during a closed session. */
-export function runHistorical(manifest,streams,scenario){
+export function runHistorical(manifest,streams,scenario,executionPolicy){
  manifestCheck(manifest);scenario=structuredClone(scenario);const cfg=manifest.config;scenarioCheck(scenario,cfg);check(symMap(streams),'STREAMS');
+ const policy=preparePolicy(manifest,executionPolicy);
  const cs=new Map(manifest.candidates.map(c=>[c.id,c]));check(cs.size===manifest.candidates.length,'DUPLICATE_CANDIDATE');const seen=new Set(),pending=new Map(),positions=new Map(),logs=[],blockers=new Set(['COUNTERFACTUAL_ONLY','LATENCY_ASSUMED_NOT_MEASURED','SOURCE_AND_CONTRACT_UNVERIFIED']);
  const feeds={},iter={},heads={},latest={};let balance=cfg.account.equity,peakMargin=0,peakRisk=0,totalFinancing=0,totalFees=0,totalSlip=0,prev=-1;
  for(const s of SYMBOLS){feeds[s]=new Feed(cfg,s);iter[s]=streams[s][Symbol.iterator]();heads[s]=iter[s].next();}
  function log(type,data){logs.push({type,...data});check(logs.length<=100000,'LOG_LIMIT');}
  function mark(now){let e=balance,margin=0,risk=0;for(const [s,p] of positions){const l=latest[s];e+=netAt(p,l.q,scenario.costs[s],Math.max(p.entryAt,now-scenario.quoteDelayMs)).pnl;margin+=p.marginUsd;risk+=p.riskUsd;}return {e,margin,risk};}
  function reject(s,p,reason,now){pending.delete(s);log('VETO',{id:p.c.id,symbol:s,reason,simulatedAt:now});}
- function close(s,p,q,t,now){const k=scenario.costs[s],v=netAt(p,q,k,t.at);balance+=v.pnl;totalFinancing+=v.financing;totalFees+=p.feeUsd;totalSlip+=p.qty*p.usdPerPriceUnit*(k.entrySlip+k.exitSlip);positions.delete(s);log('EXIT',{id:p.id,symbol:s,sourceAt:t.at,simulatedAt:now,seq:t.seq,trigger:p.trigger,price:v.price,financingUsd:v.financing,feeUsd:p.feeUsd,pnl:v.pnl});}
+ function close(s,p,q,t,now){const original=p; if(policy){p=exitCap(p,policy.p.liquidity[s].exitQty,cfg.instruments[s]);if(!p){blockers.add('EXIT_LIQUIDITY_BLOCKED');return;}}const k=scenario.costs[s],v=netAt(p,q,k,t.at);balance+=v.pnl;totalFinancing+=v.financing;totalFees+=p.feeUsd;totalSlip+=p.qty*p.usdPerPriceUnit*(k.entrySlip+k.exitSlip);const rest=remaining(original,p);if(rest){positions.set(s,rest);blockers.add('PARTIAL_EXIT_ASSUMED');}else positions.delete(s);log(rest?'PARTIAL_EXIT':'EXIT',{qty:p.qty,remainingQty:rest?.qty??0,id:p.id,symbol:s,sourceAt:t.at,simulatedAt:now,seq:t.seq,trigger:p.trigger,price:v.price,financingUsd:v.financing,feeUsd:p.feeUsd,pnl:v.pnl});}
  try{while(SYMBOLS.some(s=>!heads[s].done)){
   let s=null;for(const k of SYMBOLS)if(!heads[k].done){check(safe(heads[k].value.at),'SOURCE_TIME');if(s===null||heads[k].value.at<heads[s].value.at)s=k;}
   const t=heads[s].value;heads[s]=iter[s].next();const now=t.at+scenario.quoteDelayMs;check(safe(now)&&now>=prev,'SIMULATED_CLOCK');prev=now;
@@ -68,14 +70,15 @@ export function runHistorical(manifest,streams,scenario){
    if(reason)reject(s,w,reason,now);
    else if(now>w.ready&&t.seq>c.seq){const {e,margin,risk}=mark(now),limit=Math.min(e,cfg.virtualEquity),available=Math.min(cfg.account.usableMargin-margin,e-margin,limit*.25-margin),riskLeft=limit*.0025-risk,otherStale=[...positions.keys()].some(a=>latest[a].session===null||now-latest[a].t.at>GAP);
     const i=cfg.instruments[s],d=c.plan.direction,fill=entryQuote(q,k,d),reserveFin=financingPerQty(k.financing,d,t.at,Math.min(cfg.sources[s].end,c.at+H+scenario.exitDelayMs+scenario.quoteDelayMs+GAP)),effective={...i,roundTripFeeUsdPerQty:i.roundTripFeeUsdPerQty+k.exitSlip*i.usdPerPriceUnit+reserveFin};
-    const plan=!otherStale&&!positions.has(s)&&pos(e)&&pos(available)&&pos(riskLeft)?cappedPlan(c,fill,{currency:'USD',equity:e,usableMargin:available},effective,cfg.virtualEquity,'APPROVE',available,riskLeft):null;
-    if(!plan)reject(s,w,'PORTFOLIO_RISK_OR_COST',now);else{positions.set(s,{...plan,feeUsd:plan.qty*i.roundTripFeeUsdPerQty,id:c.id,entryAt:t.at,horizon:c.at+H,trigger:null});pending.delete(s);const v=mark(now);peakMargin=Math.max(peakMargin,v.margin);peakRisk=Math.max(peakRisk,v.risk);log('ENTRY',{id:c.id,symbol:s,sourceAt:t.at,simulatedAt:now,seq:t.seq,price:plan.entry,qty:plan.qty,riskUsd:plan.riskUsd,marginUsd:plan.marginUsd,reservedFinancingUsd:plan.qty*reserveFin});}
+    let plan=!otherStale&&!positions.has(s)&&pos(e)&&pos(available)&&pos(riskLeft)?cappedPlan(c,fill,{currency:'USD',equity:e,usableMargin:available},effective,cfg.virtualEquity,w.verdict??'APPROVE',available,riskLeft):null;
+    const requestedQty=plan?.qty??0;if(policy)plan=entryCap(plan,policy.p.liquidity[s].entryQty,i);
+    if(!plan)reject(s,w,requestedQty>0?'ENTRY_LIQUIDITY_BLOCKED':'PORTFOLIO_RISK_OR_COST',now);else{positions.set(s,{...plan,feeUsd:plan.qty*i.roundTripFeeUsdPerQty,id:c.id,entryAt:t.at,horizon:c.at+H,trigger:null});pending.delete(s);const v=mark(now);peakMargin=Math.max(peakMargin,v.margin);peakRisk=Math.max(peakRisk,v.risk);log('ENTRY',{requestedQty,id:c.id,symbol:s,sourceAt:t.at,simulatedAt:now,seq:t.seq,price:plan.entry,qty:plan.qty,riskUsd:plan.riskUsd,marginUsd:plan.marginUsd,reservedFinancingUsd:plan.qty*reserveFin});}
    }
   }
-  if(x.candidate){const c=cs.get(x.candidate.id);check(c&&!seen.has(c.id),'CANDIDATE_CHANGED');seen.add(c.id);const ready=now+scenario.decisionDelayMs+scenario.entryDelayMs;if(stale||gap||ready>=c.at+TTL||positions.has(s)||pending.has(s)||veto(c,q))log('VETO',{id:c.id,symbol:s,reason:'INITIAL_HOLD',simulatedAt:now});else pending.set(s,{c,ready});}
+  if(x.candidate){const c=cs.get(x.candidate.id);check(c&&!seen.has(c.id),'CANDIDATE_CHANGED');seen.add(c.id);const verdict=policy?.decisions.get(c.id)?.verdict??'APPROVE';const ready=now+scenario.decisionDelayMs+scenario.entryDelayMs;if(verdict==='REJECT'||verdict==='HOLD')log('VETO',{id:c.id,symbol:s,reason:verdict,simulatedAt:now});else if(stale||gap||ready>=c.at+TTL||positions.has(s)||pending.has(s)||veto(c,q))log('VETO',{id:c.id,symbol:s,reason:'INITIAL_HOLD',simulatedAt:now});else pending.set(s,{c,ready,verdict});}
  }
  for(const s of SYMBOLS){const a=feeds[s].finish();check(hash(a)===hash(manifest.audits[s]),'SOURCE_CHANGED');for(const b of a.blockers)blockers.add(s+':'+b);}check(seen.size===cs.size,'MISSING_CANDIDATE');
  for(const [s,p] of pending){blockers.add('UNRESOLVED_ENTRY');reject(s,p,'END_OF_INPUT',prev);}if(positions.size)blockers.add('UNRESOLVED_POSITION');
- return {version:'R182H2F',manifestId:manifest.id,source:cfg.sources[SYMBOLS[0]].source,scenario,scenarioSha256:hash(scenario),latencyBasis:'ASSUMED',status:'HOLD',initialEquity:cfg.account.equity,realizedBalance:balance,realizedNetUsd:balance-cfg.account.equity,financingUsd:totalFinancing,feeUsd:totalFees,adverseSlippageUsd:totalSlip,peakMargin,peakRisk,candidates:cs.size,entries:logs.filter(x=>x.type==='ENTRY').length,exits:logs.filter(x=>x.type==='EXIT').length,openPositions:[...positions.values()],logs,blockers:[...blockers],qualified:false,ordersAuthorized:false};
+ return {version:policy?'R182H2G':'R182H2F',...(policy?{executionPolicySha256:policy.digest,liquidityBasis:'ASSUMED_PER_QUOTE',arm:policy.p.decisions?'MOCK_GATED':'DETERMINISTIC',reservedInferenceUsd:policy.cost/1e9,realizedNetAfterReservedInference:balance-cfg.account.equity-policy.cost/1e9,partialExits:logs.filter(x=>x.type==='PARTIAL_EXIT').length}:{}),manifestId:manifest.id,source:cfg.sources[SYMBOLS[0]].source,scenario,scenarioSha256:hash(scenario),latencyBasis:'ASSUMED',status:'HOLD',initialEquity:cfg.account.equity,realizedBalance:balance,realizedNetUsd:balance-cfg.account.equity,financingUsd:totalFinancing,feeUsd:totalFees,adverseSlippageUsd:totalSlip,peakMargin,peakRisk,candidates:cs.size,entries:logs.filter(x=>x.type==='ENTRY').length,exits:logs.filter(x=>x.type==='EXIT').length,openPositions:[...positions.values()],logs,blockers:[...blockers],qualified:false,ordersAuthorized:false};
  }finally{for(const s of SYMBOLS)iter[s]?.return?.();}
 }
