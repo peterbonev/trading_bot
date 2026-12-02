@@ -6,6 +6,7 @@ import {technicalCandidate,geometry} from '../r180_technical/gate.mjs';
 import {riskPlan,SYMBOLS} from '../r178_fxcm/core.mjs';
 import {SequencedMinutes,quote,veto,cappedPlan,exitReason,H,GAP,TTL} from '../r182_offline/replay.mjs';
 import {preparePolicy,entryCap,exitCap,remaining} from '../r182_historical_g/policy.mjs';
+import {prepareEventPolicy,PortfolioEvents,entryAllowed,protection} from '../r182_candle_portfolio/policy.mjs';
 const check=(x,m)=>{if(!x)throw Error(m);};
 const exact=(x,ks)=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===ks.length&&ks.every(k=>Object.hasOwn(x,k));
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
@@ -19,15 +20,15 @@ function configCheck(c){
  for(const s of SYMBOLS){const a=c.sources[s],i=c.instruments[s];check(a.symbol===s&&a.source===first.source&&['SYNTHETIC','ICM_DEMO_CLAIMED'].includes(a.source)&&a.start===first.start&&a.end===first.end&&a.maxGapMs===GAP,'SOURCE_CONFIG');new SourceQuality(a);check(exact(i,['symbol','minQty','stepQty','maxQty','usdPerPriceUnit','marginUsdPerQty','roundTripFeeUsdPerQty'])&&i.symbol===s&&[i.minQty,i.stepQty,i.maxQty,i.usdPerPriceUnit,i.marginUsdPerQty].every(pos)&&i.minQty<=i.maxQty&&nonneg(i.roundTripFeeUsdPerQty),'INSTRUMENT');}
 }
 class Feed{
- #quality;#minute=new SequencedMinutes();#book=new EvidenceBook();#prefix=createHash('sha256');#index=0;
- constructor(cfg,s){this.c=cfg.sources[s];this.i=cfg.instruments[s];this.account=cfg.account;this.virtual=cfg.virtualEquity;this.#quality=new SourceQuality(this.c);}
+ #quality;#minute=new SequencedMinutes();#book=new EvidenceBook();#prefix=createHash('sha256');#index=0;#events;
+ constructor(cfg,s,events=false){this.#events=events?new PortfolioEvents(s):null;this.c=cfg.sources[s];this.i=cfg.instruments[s];this.account=cfg.account;this.virtual=cfg.virtualEquity;this.#quality=new SourceQuality(this.c);}
  push(t){
   check(t?.receivedAt===null,'HISTORICAL_RECEIPT_MUST_BE_NULL');this.#quality.push(t);this.#prefix.update(canonicalTick(t)+'\n');
   const c=this.c;while(this.#index<c.sessions.length&&t.at>=c.sessions[this.#index].end)this.#index++;const s=c.sessions[this.#index],session=s&&t.at>=s.start?this.#index:null;
-  const q=quote(c.symbol,t),bar=this.#minute.push(t,session);let m1=null,candidate=null;
-  if(bar){this.#book.push(bar,t.at);m1=this.#book.snapshot(bar.at).M1;}
+  const q=quote(c.symbol,t),bar=this.#minute.push(t,session);let m1=null,candidate=null,event=null;
+  if(bar){this.#book.push(bar,t.at);m1=this.#book.snapshot(bar.at).M1;if(this.#events)event=this.#events.push(bar,t.at,session);}
   if(bar&&bar.at===t.at&&t.at%H===0&&t.at+H<c.end&&s.end>t.at+H){const e=this.#book.snapshot(t.at),p=technicalCandidate(e),g=geometry(e,p,q);if(g){const plan=riskPlan({account:this.account,instrument:this.i,quote:q,direction:p.direction,stop:g.stop,target:g.target,now:q.at,virtualEquity:this.virtual});if(plan.admitted){const body={symbol:c.symbol,source:c.source,seq:t.seq,at:t.at,receivedAt:null,prefix:this.#prefix.copy().digest('hex'),evidence:e,proposed:p,quote:q,plan};candidate={id:hash(body),...body};}}}
-  return {q,bar,m1,candidate,session};
+  return {q,bar,m1,candidate,session,event};
  }
  finish(){return this.#quality.finish();}
 }
@@ -47,12 +48,12 @@ export function entryQuote(q,k,d){const v={...q};if(d===1)v.ask+=k.entrySlip;els
 export function exitPrice(q,k,d){const v=d===1?q.bid-k.exitSlip:q.ask+k.exitSlip;check(pos(v),'EXIT_PRICE');return v;}
 export function netAt(p,q,k,at){const px=exitPrice(q,k,p.direction),financing=p.qty*financingPerQty(k.financing,p.direction,p.entryAt,at);return {price:px,financing,pnl:p.direction*(px-p.entry)*p.qty*p.usdPerPriceUnit-p.feeUsd-financing};}
 /** No assumption that the first observed quote is executable during a closed session. */
-export function runHistorical(manifest,streams,scenario,executionPolicy){
+export function runHistorical(manifest,streams,scenario,executionPolicy,eventPolicy){
  manifestCheck(manifest);scenario=structuredClone(scenario);const cfg=manifest.config;scenarioCheck(scenario,cfg);check(symMap(streams),'STREAMS');
- const policy=preparePolicy(manifest,executionPolicy);
+ const policy=preparePolicy(manifest,executionPolicy),eventRule=prepareEventPolicy(eventPolicy);check(!eventRule||!policy?.p.decisions,'EVENT_DETERMINISTIC_ONLY');
  const cs=new Map(manifest.candidates.map(c=>[c.id,c]));check(cs.size===manifest.candidates.length,'DUPLICATE_CANDIDATE');const seen=new Set(),pending=new Map(),positions=new Map(),logs=[],blockers=new Set(['COUNTERFACTUAL_ONLY','LATENCY_ASSUMED_NOT_MEASURED','SOURCE_AND_CONTRACT_UNVERIFIED']);
  const feeds={},iter={},heads={},latest={};let balance=cfg.account.equity,peakMargin=0,peakRisk=0,totalFinancing=0,totalFees=0,totalSlip=0,prev=-1;
- for(const s of SYMBOLS){feeds[s]=new Feed(cfg,s);iter[s]=streams[s][Symbol.iterator]();heads[s]=iter[s].next();}
+ for(const s of SYMBOLS){feeds[s]=new Feed(cfg,s,!!eventRule&&eventRule.rule!=='BASELINE');iter[s]=streams[s][Symbol.iterator]();heads[s]=iter[s].next();}
  function log(type,data){logs.push({type,...data});check(logs.length<=100000,'LOG_LIMIT');}
  function mark(now){let e=balance,margin=0,risk=0;for(const [s,p] of positions){const l=latest[s];e+=netAt(p,l.q,scenario.costs[s],Math.max(p.entryAt,now-scenario.quoteDelayMs)).pnl;margin+=p.marginUsd;risk+=p.riskUsd;}return {e,margin,risk};}
  function reject(s,p,reason,now){pending.delete(s);log('VETO',{id:p.c.id,symbol:s,reason,simulatedAt:now});}
@@ -63,7 +64,7 @@ export function runHistorical(manifest,streams,scenario,executionPolicy){
   const prior=latest[s],x=feeds[s].push(t),k=scenario.costs[s],q=stressedQuote(x.q,k);latest[s]={q,t,session:x.session};const gap=!!prior&&(t.at-prior.t.at>GAP||prior.session!==x.session),stale=scenario.quoteDelayMs>GAP;
   const p=positions.get(s);if(p){
    if(gap||x.session===null){blockers.add('POSITION_DATA_GAP');if(!p.trigger)p.trigger={reason:'DATA_GAP',simulatedAt:now,seq:t.seq};}
-   if(!p.trigger){const reason=exitReason(p,q,t,x,false,stale);if(reason){p.trigger={reason,simulatedAt:now,seq:t.seq};if(reason==='M1_UNAVAILABLE'||reason==='DATA_GAP')blockers.add(reason);}}
+   if(!p.trigger){const reason=exitReason(p,q,t,x,false,stale);if(reason){p.trigger={reason,simulatedAt:now,seq:t.seq};if(reason==='M1_UNAVAILABLE'||reason==='DATA_GAP')blockers.add(reason);}else{const warning=protection(eventRule,p,x);if(warning)p.trigger={...warning,simulatedAt:now,seq:t.seq};}}
    if(p.trigger&&x.session!==null&&now>=p.trigger.simulatedAt+scenario.exitDelayMs&&(scenario.exitDelayMs===0||t.seq>p.trigger.seq))close(s,p,q,t,now);
   }
   const w=pending.get(s);if(w){const c=w.c;const reason=gap||stale||x.session===null?'DATA_GAP':x.bar?'NEW_BAR':now>=c.at+TTL?'EXPIRED':veto(c,q);
@@ -75,10 +76,10 @@ export function runHistorical(manifest,streams,scenario,executionPolicy){
     if(!plan)reject(s,w,requestedQty>0?'ENTRY_LIQUIDITY_BLOCKED':'PORTFOLIO_RISK_OR_COST',now);else{positions.set(s,{...plan,feeUsd:plan.qty*i.roundTripFeeUsdPerQty,id:c.id,entryAt:t.at,horizon:c.at+H,trigger:null});pending.delete(s);const v=mark(now);peakMargin=Math.max(peakMargin,v.margin);peakRisk=Math.max(peakRisk,v.risk);log('ENTRY',{requestedQty,id:c.id,symbol:s,sourceAt:t.at,simulatedAt:now,seq:t.seq,price:plan.entry,qty:plan.qty,riskUsd:plan.riskUsd,marginUsd:plan.marginUsd,reservedFinancingUsd:plan.qty*reserveFin});}
    }
   }
-  if(x.candidate){const c=cs.get(x.candidate.id);check(c&&!seen.has(c.id),'CANDIDATE_CHANGED');seen.add(c.id);const verdict=policy?.decisions.get(c.id)?.verdict??'APPROVE';const ready=now+scenario.decisionDelayMs+scenario.entryDelayMs;if(verdict==='REJECT'||verdict==='HOLD')log('VETO',{id:c.id,symbol:s,reason:verdict,simulatedAt:now});else if(stale||gap||ready>=c.at+TTL||positions.has(s)||pending.has(s)||veto(c,q))log('VETO',{id:c.id,symbol:s,reason:'INITIAL_HOLD',simulatedAt:now});else pending.set(s,{c,ready,verdict});}
+  if(x.candidate){const c=cs.get(x.candidate.id);check(c&&!seen.has(c.id),'CANDIDATE_CHANGED');seen.add(c.id);const verdict=policy?.decisions.get(c.id)?.verdict??'APPROVE';const ready=now+scenario.decisionDelayMs+scenario.entryDelayMs;if(verdict==='REJECT'||verdict==='HOLD')log('VETO',{id:c.id,symbol:s,reason:verdict,simulatedAt:now});else if(eventRule&&eventRule.rule!=='BASELINE'&&!entryAllowed(eventRule,c.plan.direction,x.event?.evidence??[]))log('VETO',{id:c.id,symbol:s,reason:'CANDLE_ENTRY_FILTER',simulatedAt:now});else if(stale||gap||ready>=c.at+TTL||positions.has(s)||pending.has(s)||veto(c,q))log('VETO',{id:c.id,symbol:s,reason:'INITIAL_HOLD',simulatedAt:now});else pending.set(s,{c,ready,verdict});}
  }
  for(const s of SYMBOLS){const a=feeds[s].finish();check(hash(a)===hash(manifest.audits[s]),'SOURCE_CHANGED');for(const b of a.blockers)blockers.add(s+':'+b);}check(seen.size===cs.size,'MISSING_CANDIDATE');
  for(const [s,p] of pending){blockers.add('UNRESOLVED_ENTRY');reject(s,p,'END_OF_INPUT',prev);}if(positions.size)blockers.add('UNRESOLVED_POSITION');
- return {version:policy?'R182H2G':'R182H2F',...(policy?{executionPolicySha256:policy.digest,liquidityBasis:'ASSUMED_PER_QUOTE',arm:policy.p.decisions?'MOCK_GATED':'DETERMINISTIC',reservedInferenceUsd:policy.cost/1e9,realizedNetAfterReservedInference:balance-cfg.account.equity-policy.cost/1e9,partialExits:logs.filter(x=>x.type==='PARTIAL_EXIT').length}:{}),manifestId:manifest.id,source:cfg.sources[SYMBOLS[0]].source,scenario,scenarioSha256:hash(scenario),latencyBasis:'ASSUMED',status:'HOLD',initialEquity:cfg.account.equity,realizedBalance:balance,realizedNetUsd:balance-cfg.account.equity,financingUsd:totalFinancing,feeUsd:totalFees,adverseSlippageUsd:totalSlip,peakMargin,peakRisk,candidates:cs.size,entries:logs.filter(x=>x.type==='ENTRY').length,exits:logs.filter(x=>x.type==='EXIT').length,openPositions:[...positions.values()],logs,blockers:[...blockers],qualified:false,ordersAuthorized:false};
+ return {version:eventRule?'R182-CANDLE-PORTFOLIO-1':policy?'R182H2G':'R182H2F',...(eventRule?{eventPolicy:eventRule}:{}),...(policy?{executionPolicySha256:policy.digest,liquidityBasis:'ASSUMED_PER_QUOTE',arm:policy.p.decisions?'MOCK_GATED':'DETERMINISTIC',reservedInferenceUsd:policy.cost/1e9,realizedNetAfterReservedInference:balance-cfg.account.equity-policy.cost/1e9,partialExits:logs.filter(x=>x.type==='PARTIAL_EXIT').length}:{}),manifestId:manifest.id,source:cfg.sources[SYMBOLS[0]].source,scenario,scenarioSha256:hash(scenario),latencyBasis:'ASSUMED',status:'HOLD',initialEquity:cfg.account.equity,realizedBalance:balance,realizedNetUsd:balance-cfg.account.equity,financingUsd:totalFinancing,feeUsd:totalFees,adverseSlippageUsd:totalSlip,peakMargin,peakRisk,candidates:cs.size,entries:logs.filter(x=>x.type==='ENTRY').length,exits:logs.filter(x=>x.type==='EXIT').length,openPositions:[...positions.values()],logs,blockers:[...blockers],qualified:false,ordersAuthorized:false};
  }finally{for(const s of SYMBOLS)iter[s]?.return?.();}
 }
