@@ -7,8 +7,8 @@ import {exhaustion} from '../r182_candle_portfolio/policy.mjs';
 import {FRAMES,M} from '../r180_technical/indicators.mjs';
 import {EventSequence,VERSION,POLICY} from './sequence.mjs';
 export class SequenceObserver{
- #book;#machine;#symbol;#session=null;#last=null;#previous={};#runs={};#ends={};#stopped=false;
- constructor(symbol){this.#symbol=symbol;this.#book=new ContextBook(symbol);this.#machine=new EventSequence(symbol);}
+ #book;#machine;#symbol;#session=null;#last=null;#previous={};#runs={};#ends={};#stopped=false;#onBatch;
+ constructor(symbol,onBatch=null){if(onBatch!==null&&typeof onBatch!=='function')throw Error('BATCH_OBSERVER');this.#onBatch=onBatch;this.#symbol=symbol;this.#book=new ContextBook(symbol);this.#machine=new EventSequence(symbol);}
  push(b,observedAt,session){if(this.#stopped)throw Error('STOPPED');try{
   // Reset formations across adjacent declared sessions; otherwise ContextBook handles gaps,
   // retaining historical indicator state while consecutive readiness restarts.
@@ -20,7 +20,7 @@ export class SequenceObserver{
    for(const event of r.events.filter(z=>z.frame===f)){const z=exhaustion(event,x,prev,this.#runs[f]);if(z)extra.push(z);}this.#previous[f]=x;
   }
   const anchors=Object.fromEntries(['H1','H4'].map(f=>{const x=e[f];return [f,x&&x.at===this.#ends[f]?{frame:f,at:x.at,regime:x.regime,count:x.count,continuous:this.#runs[f]}:null];}));
-  const transition=this.#machine.push({at:b.at,observedAt,session,anchors,signals:[...r.signals,...extra]});this.#last=b.at;this.#session=session;
+  const batch={at:b.at,observedAt,session,anchors,signals:[...r.signals,...extra]};const transition=this.#machine.push(batch);if(this.#onBatch)this.#onBatch(structuredClone(batch));this.#last=b.at;this.#session=session;
   return {transition,state:this.#machine.snapshot(),signals:r.signals,exhaustion:extra};
  }catch(e){this.#stopped=true;throw e;}}
  snapshot(){return this.#machine.snapshot();}
