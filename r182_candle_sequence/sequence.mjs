@@ -20,17 +20,18 @@ function validateSignals(xs,at,observedAt){
 function anchor(x,f,at){if(x===null||x===undefined)return null;check(x.frame===f&&time(x.at)&&x.at===Math.floor(at/(FRAMES[f]*M))*FRAMES[f]*M&&[-1,0,1].includes(x.regime)&&time(x.count)&&time(x.continuous),'ANCHOR');return x.count>=POLICY.minAnchorCount&&x.continuous>=POLICY.minAnchorContinuous?{frame:f,at:x.at,regime:x.regime,count:x.count,continuous:x.continuous}:null;}
 export class EventSequence{
  #state=initial();#last=null;#observed=null;#session=null;#previousId=null;#stopped=false;
- constructor(symbol){check(SYMBOLS.includes(symbol),'SYMBOL');this.symbol=symbol;Object.freeze(this);}
+ constructor(symbol,mode='FIXED'){check(SYMBOLS.includes(symbol)&&['FIXED','ADAPTIVE'].includes(mode),'SYMBOL_OR_MODE');this.symbol=symbol;this.mode=mode;Object.freeze(this);}
  snapshot(){return {...this.#state};}
  /** Internal observer input: one batch per completed M1 close, only freshly generated signals. */
- push({at,observedAt,session,anchors,signals}){check(!this.#stopped,'STOPPED');try{
+ push({at,observedAt,session,anchors,signals,volatilityRegime=null}){check(!this.#stopped,'STOPPED');try{
   check(time(at)&&at>0&&at%M===0&&time(observedAt)&&observedAt>=at&&(this.#last===null||at>this.#last&&observedAt>=this.#observed)&&time(session),'CLOCK_OR_SESSION');
+  check([null,'LOW','NORMAL','HIGH'].includes(volatilityRegime),'VOLATILITY_REGIME');
   check(anchors&&Object.keys(anchors).length===2&&Object.hasOwn(anchors,'H1')&&Object.hasOwn(anchors,'H4'),'ANCHORS');
   const h1=anchor(anchors.H1,'H1',at),h4=anchor(anchors.H4,'H4',at),xs=validateSignals(signals,at,observedAt),a=h1&&h4&&h1.regime===h4.regime&&dir(h1.regime)?h1.regime:0;
   const prev=this.#state,discontinuous=this.#last!==null&&(at!==this.#last+M||session!==this.#session),stale=observedAt-at>POLICY.maxObservationLagMs;
   this.#last=at;this.#observed=observedAt;this.#session=session;
   let next=null,reason=null,evidence=[];
-  const set=(phase,d,why,ms=null,signals=[])=>{next={phase,direction:d,since:at,expiresAt:ms===null?null:at+ms};reason=why;evidence=signals.map(s=>s.id).sort();};
+  const set=(phase,d,why,ms=null,signals=[])=>{const factor=this.mode==='ADAPTIVE'&&['CORRECTION','EXHAUSTION'].includes(phase)?volatilityRegime==='LOW'?2:volatilityRegime==='HIGH'?.5:1:1;next={phase,direction:d,since:at,expiresAt:ms===null?null:at+ms*factor};reason=why;evidence=signals.map(s=>s.id).sort();};
   const opposing=(d,frames,kinds)=>xs.filter(s=>frames.includes(s.frame)&&s.direction===-d&&kinds(s));
   const aligned=(d,frames,kinds)=>opposing(-d,frames,kinds);
   const isConfirmed=s=>confirmed.has(s.kind),isWarn=s=>s.kind==='EARLY_WARNING'||isConfirmed(s),isExhaust=s=>s.kind==='TREND_EXHAUSTION';
@@ -58,6 +59,6 @@ export class EventSequence{
    }
   }
   if(!next)return null;
-  const record={version:VERSION,symbol:this.symbol,session,at,observedAt,previousId:this.#previousId,from:prev,to:next,reason,anchor:{H1:h1,H4:h4},evidence,ordersAuthorized:false};const id=hash(record);this.#state=next;this.#previousId=id;return structuredClone({id,...record});
+  const record={version:VERSION,...(this.mode==='ADAPTIVE'?{deadlineMode:this.mode,volatilityRegime}:{}),symbol:this.symbol,session,at,observedAt,previousId:this.#previousId,from:prev,to:next,reason,anchor:{H1:h1,H4:h4},evidence,ordersAuthorized:false};const id=hash(record);this.#state=next;this.#previousId=id;return structuredClone({id,...record});
  }catch(e){this.#stopped=true;throw e;}}
 }
