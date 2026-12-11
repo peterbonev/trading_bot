@@ -190,3 +190,20 @@ if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
   target_compile_options(test_ratio_node_store PRIVATE -UNDEBUG)
   add_test(NAME ratio_native_node_recovery COMMAND test_ratio_node_store)
 endif()
+
+# A169A.4: attached-membership mathematical matching, explicit native dependency.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_ratio_match tests/integration/ratio_match_test.c
+    src/memory/ratio_match.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_ratio_match PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_ratio_match PRIVATE tb_ratio_wire)
+  target_compile_options(test_ratio_match PRIVATE -UNDEBUG)
+  add_test(NAME ratio_attached_lookup COMMAND test_ratio_match)
+endif()
