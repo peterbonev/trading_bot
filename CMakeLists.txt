@@ -174,3 +174,19 @@ if(TB_BUILD_SHADOW)
     endif()
   endif()
 endif()
+
+# A169A.3b.2: native allocation/reconstruction integration against explicit pinned checkout.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_ratio_node_store tests/integration/ratio_node_store_test.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_ratio_node_store PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_ratio_node_store PRIVATE tb_ratio_wire)
+  target_compile_options(test_ratio_node_store PRIVATE -UNDEBUG)
+  add_test(NAME ratio_native_node_recovery COMMAND test_ratio_node_store)
+endif()
