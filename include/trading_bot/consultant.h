@@ -16,4 +16,9 @@ typedef struct {uint64_t origin,generation,quote_ms,valid_until_ms,deadline_ms;u
 /* On failure zero the entire output. Valid HOLD is distinct from failure.
  * No sizing, order authority, or HF-X mutation. All buffers immutable. */
 int tb_tc_propose(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_packet *p,const tb_tc_market *market,const tb_tc_policy *policy,tb_tc_proposal *out);
+/* Optional side-path trace: stage 0=no expert bank result, 1=experts ready,
+ * 2=raw consultant outputs ready. Failed protection checks preserve trace,
+ * but never publish a partial trade proposal. No teacher input. */
+typedef struct {unsigned stage;tb_me_result experts;double logits[TB_TC_OUTPUT];} tb_tc_trace;
+int tb_tc_propose_trace(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_packet *p,const tb_tc_market *market,const tb_tc_policy *policy,tb_tc_proposal *out,tb_tc_trace *trace);
 #endif

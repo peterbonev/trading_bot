@@ -255,3 +255,21 @@ if(TB_BUILD_SHADOW)
     add_test(NAME atomic_trading_consultant COMMAND test_consultant)
   endif()
 endif()
+
+# A169A.8: parallel observation/label contract, native committed HF-X first.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_adaptive_observer tests/integration/adaptive_observer_test.c
+    src/nn/adaptive_observer.c src/memory/ratio_match.c src/memory/ratio_forest.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_forest.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_adaptive_observer PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_adaptive_observer PRIVATE tb_consultant)
+  target_compile_options(test_adaptive_observer PRIVATE -UNDEBUG)
+  add_test(NAME parallel_adaptive_observation COMMAND test_adaptive_observer)
+endif()

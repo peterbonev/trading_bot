@@ -14,7 +14,8 @@ static int run(const double *x,const double *w,double y[TB_TC_OUTPUT]){
  memcpy(y,x,TB_TC_OUTPUT*sizeof *y);return 1;
 }
 static double grid(double x,double tick,int up){double n=x/tick;if(!pos(n)||n>0x1p52)return NAN;return (up?ceil(n):floor(n))*tick;}
-int tb_tc_propose(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_packet *p,const tb_tc_market *q,const tb_tc_policy *k,tb_tc_proposal *out){
+int tb_tc_propose_trace(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_packet *p,const tb_tc_market *q,const tb_tc_policy *k,tb_tc_proposal *out,tb_tc_trace *trace){
+ if(trace)memset(trace,0,sizeof *trace);
  if(!out)return 0;
  memset(out,0,sizeof *out);
  if(!m||!bank||!p||!q||!policy_ok(k)||!m->weights||m->n!=TB_TC_WEIGHTS||m->abi!=TB_TC_ABI||!m->generation||m->generation!=bank->generation||m->fit_end<bank->normalizer.fit_end||!m->fit_end||m->fit_end>=p->origin)return 0;
@@ -22,11 +23,13 @@ int tb_tc_propose(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_pac
  double mid=q->quote.bid+(q->quote.ask-q->quote.bid)*.5,scale=mid*p->frame[4].v[TB_R_ATR],spread=q->quote.ask-q->quote.bid,cost=(q->fee_bps+q->slip_bps)/10000;
  if(!pos(mid)||!pos(scale)||!nonneg(cost)||!nonneg(spread/scale)||spread/scale>k->max_spread_ratio)return 0;
  double x[TB_TC_INPUT];tb_me_result r;if(!tb_me_prepare(p,&bank->normalizer,bank->required,x)||!tb_me_infer(bank,p,&r))return 0;
+ if(trace){trace->experts=r;trace->stage=1;}
  unsigned j=TB_ME_INPUT;for(unsigned e=0;e<TB_ME_EXPERTS;e++)for(unsigned i=0;i<TB_ME_OUTPUT;i++)x[j++]=r.expert[e].v[i];
  for(unsigned e=0;e<TB_ME_EXPERTS;e++)for(unsigned i=0;i<TB_ME_OUTPUT;i++)x[j++]=(r.expert[e].valid>>i)&1;
  x[j++]=spread/scale;x[j++]=cost;x[j++]=q->min_distance/scale;x[j++]=fmin(1,(double)(q->session_end_ms-q->now_ms)/3600000);
  for(unsigned i=TB_ME_INPUT;i<TB_TC_INPUT;i++)if(!isfinite(x[i]))return 0;
  double y[TB_TC_OUTPUT];if(!run(x,m->weights,y))return 0;
+ if(trace){memcpy(trace->logits,y,sizeof y);trace->stage=2;}
  tb_tc_proposal z={.origin=p->origin,.generation=m->generation,.quote_ms=q->quote.timestamp_ms,.shadow_only=1};
  unsigned action=y[1]>y[0]&&y[1]>y[2]?TB_TC_BUY:y[2]>y[0]&&y[2]>y[1]?TB_TC_SELL:TB_TC_HOLD;
  if(action==TB_TC_HOLD){*out=z;return 1;}
@@ -46,4 +49,7 @@ int tb_tc_propose(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_pac
  if(!ttl)return 0;
  z.action=action;z.horizon=horizon;z.valid_until_ms=q->now_ms+ttl;z.deadline_ms=q->now_ms+duration;z.entry=entry;z.sl=sl;z.tp=tp;z.stop_ratio=risk/scale;z.target_ratio=gain/scale;z.profit_p=prob;z.expected_net_bps=net;z.net_rr=rr;
  *out=z;return 1;
+}
+int tb_tc_propose(const tb_tc_model *m,const tb_me_bank *bank,const tb_ratio_packet *p,const tb_tc_market *q,const tb_tc_policy *k,tb_tc_proposal *out){
+ return tb_tc_propose_trace(m,bank,p,q,k,out,NULL);
 }
