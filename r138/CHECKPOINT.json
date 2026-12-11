@@ -1,9 +1,0 @@
-{
-  "release": "R138",
-  "baseline": "36061b7",
-  "jforex": {"development": "FROZEN", "execution": "DISABLED", "preserve": "R90-R137 evidence and source", "reason": "authenticated feed freeze reproduced on Java 8 and 17"},
-  "active_broker_workstream": "DUKASCOPY_FIX44",
-  "fix": {"stage": "DESIGN_ONLY", "demo_activation": "PENDING", "endpoint": "UNPROVISIONED", "execution": "DISABLED", "live": "HOLD"},
-  "history": {"source": "DUKASCOPY_HISTORICAL_EXPORT", "stage": "DESIGN_ONLY", "coverage": "HOLD"},
-  "gates": ["separate demo account and broker-provisioned connection parameters", "static approved egress and durable session store", "broker dictionary validation", "live price snapshot qualification", "complete order and exposure reconciliation", "protective order semantics", "micro-account eligibility and risk", "authorized demo execution tests", "native reconnect and endurance"]
-}

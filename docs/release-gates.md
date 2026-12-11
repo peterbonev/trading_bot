@@ -1,0 +1,3 @@
+# Release qualification — HOLD
+
+Current stable branch is a structural baseline, not a production-ready bot. No live authorization. Before promotion of trading execution: implement and validate native indicator and deterministic strategy parity, model bank publication and SIMD decision boundaries, durable HyperROOT settlement and recovery, authentic chronological broker data and trained/qualified models, portfolio reservation and protection, broker contract/lot/margin constraints, demo reconciliation, restart and emergency flatten confirmation. Market tests must use independently frozen data, transaction costs, adequate coverage and the project's XAU/USD directional accuracy and profitability gates. Approval is separate from build success.
