@@ -1,0 +1,58 @@
+{
+  "stage": "A4.13A.144",
+  "status": "HOLD",
+  "live_enabled": false,
+  "training_only": [
+    "ARIMA",
+    "3D tensor",
+    "Argmax"
+  ],
+  "instruments": [
+    "XAUUSD",
+    "XAGUSD",
+    "EURUSD",
+    "GBPUSD"
+  ],
+  "regimes": [
+    "LOW",
+    "MID",
+    "HIGH"
+  ],
+  "directions": [
+    "LONG",
+    "SHORT"
+  ],
+  "teacher_weights": [
+    0,
+    0.1,
+    0.2,
+    0.35,
+    0.5
+  ],
+  "horizons_minutes": [
+    5,
+    15,
+    30,
+    60
+  ],
+  "models": [
+    "log-HAR-RV",
+    "GARCH(1,1)",
+    "forward HMM",
+    "local-linear Kalman",
+    "linear quantiles"
+  ],
+  "qualified_parameters": [],
+  "qualification": {
+    "minimum_days": 120,
+    "margin_ceiling": 0.35,
+    "leverage_forex": 100,
+    "leverage_metals": 20,
+    "live_activation": false
+  },
+  "blockers": [
+    "production NN and training artifacts not present on accessible GitHub branches",
+    "original pinned market dataset unavailable",
+    "ProductOS execution credits exhausted"
+  ]
+}
