@@ -1,0 +1,70 @@
+{
+  "stage": "A4.13A.152",
+  "status": "HOLD",
+  "live_enabled": false,
+  "scope": "offline reference contract",
+  "tensor": {
+    "shape": [
+      5,
+      60,
+      6
+    ],
+    "frames_minutes": [
+      1,
+      5,
+      15,
+      30,
+      60
+    ],
+    "valid_slots": [
+      60,
+      12,
+      4,
+      2,
+      1
+    ],
+    "features": [
+      "close_to_prior_close_log_bps",
+      "body_log_bps",
+      "range_log_bps",
+      "upper_wick_log_bps",
+      "lower_wick_log_bps",
+      "mean_m1_squared_log_bps"
+    ],
+    "mask_required": true,
+    "origin": "UTC H1 close"
+  },
+  "teacher_ids": [
+    "ARIMA",
+    "HAR",
+    "GARCH",
+    "GJR",
+    "EGARCH",
+    "HMM",
+    "KALMAN",
+    "QUANTILE",
+    "VAR",
+    "PCA",
+    "GBDT"
+  ],
+  "teachers_runtime_inputs": false,
+  "argmax": {
+    "abstain_id": 0,
+    "max_candidate_id": 63,
+    "margin_ceiling": 0.35
+  },
+  "validation": {
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "valid_slots": 79,
+    "arima_pairs": 297,
+    "market_qualified": false
+  },
+  "pending": [
+    "model adapters",
+    "portable corpus export",
+    "original NN schema integration",
+    "SIMD",
+    "market qualification"
+  ]
+}
