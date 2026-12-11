@@ -1,0 +1,23 @@
+{
+  "stage": "A4.13A.151",
+  "status": "HOLD",
+  "live_enabled": false,
+  "model": "depth-two logistic Newton GBDT",
+  "max_trees": 64,
+  "max_features": 32,
+  "qualified_parameters": [],
+  "validation": {
+    "synthetic_rows": 3000,
+    "train": 1800,
+    "validation": 600,
+    "holdout": 600,
+    "correct": 597,
+    "accepted": 309,
+    "accepted_net": 606.020042,
+    "all_net": 317.062762,
+    "logloss": 0.048682,
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "market_qualified": false
+  }
+}
