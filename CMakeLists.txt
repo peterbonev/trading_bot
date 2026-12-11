@@ -207,3 +207,21 @@ if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
   target_compile_options(test_ratio_match PRIVATE -UNDEBUG)
   add_test(NAME ratio_attached_lookup COMMAND test_ratio_match)
 endif()
+
+# A169A.5: native committed membership and settlement integration.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_ratio_forest tests/integration/ratio_forest_test.c
+    src/memory/ratio_match.c src/memory/ratio_forest.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_forest.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_ratio_forest PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_ratio_forest PRIVATE tb_ratio_wire)
+  target_compile_options(test_ratio_forest PRIVATE -UNDEBUG)
+  add_test(NAME ratio_native_profitable_membership COMMAND test_ratio_forest)
+endif()
