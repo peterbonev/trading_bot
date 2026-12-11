@@ -1,0 +1,200 @@
+[
+  {
+    "id": "r179-flow",
+    "type": "tab",
+    "label": "R179 FXCM shadow only",
+    "disabled": false,
+    "info": "HyperROOT deferred. No broker orders."
+  },
+  {
+    "id": "in",
+    "type": "http in",
+    "z": "r179-flow",
+    "name": "Candidate event",
+    "url": "/candidate",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 120,
+    "y": 100,
+    "wires": [
+      [
+        "validate"
+      ]
+    ]
+  },
+  {
+    "id": "validate",
+    "type": "function",
+    "z": "r179-flow",
+    "name": "Validate and authorize event",
+    "func": "const t=env.get('R179_INTERNAL_TOKEN'); const h=msg.req.headers.authorization;\nif(!t||h!=='Bearer '+t){msg.statusCode=401;msg.payload={error:'UNAUTHORIZED'};return [null,msg];}\nconst id=msg.payload?.id;\nif(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)){msg.statusCode=400;msg.payload={error:'ID_REQUIRED'};return [null,msg];}\nmsg.candidateId=id;msg.headers={Authorization:'Bearer '+t,'Content-Type':'application/json'};msg.payload={id};msg.url='http://127.0.0.1:'+(env.get('R179_PORT')||17901)+'/candidate/claim';return [msg,null];",
+    "outputs": 2,
+    "x": 340,
+    "y": 100,
+    "wires": [
+      [
+        "claim"
+      ],
+      [
+        "reply"
+      ]
+    ]
+  },
+  {
+    "id": "claim",
+    "type": "http request",
+    "z": "r179-flow",
+    "name": "Claim once",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 550,
+    "y": 100,
+    "wires": [
+      [
+        "evalprep"
+      ]
+    ]
+  },
+  {
+    "id": "evalprep",
+    "type": "function",
+    "z": "r179-flow",
+    "name": "Evaluate admitted candidate",
+    "func": "if(msg.statusCode!==200)return [null,msg];msg.headers={Authorization:'Bearer '+env.get('R179_INTERNAL_TOKEN'),'Content-Type':'application/json'};msg.payload={id:msg.candidateId};msg.url='http://127.0.0.1:'+(env.get('R179_PORT')||17901)+'/candidate/evaluate';return [msg,null];",
+    "outputs": 2,
+    "x": 740,
+    "y": 100,
+    "wires": [
+      [
+        "eval"
+      ],
+      [
+        "reply"
+      ]
+    ]
+  },
+  {
+    "id": "eval",
+    "type": "http request",
+    "z": "r179-flow",
+    "name": "Sol adapter (fixture only)",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 920,
+    "y": 100,
+    "wires": [
+      [
+        "decisionprep"
+      ]
+    ]
+  },
+  {
+    "id": "decisionprep",
+    "type": "function",
+    "z": "r179-flow",
+    "name": "Apply server-owned decision",
+    "func": "if(msg.statusCode!==200)return [null,msg];msg.headers={Authorization:'Bearer '+env.get('R179_INTERNAL_TOKEN'),'Content-Type':'application/json'};msg.payload={id:msg.candidateId};msg.url='http://127.0.0.1:'+(env.get('R179_PORT')||17901)+'/decision';return [msg,null];",
+    "outputs": 2,
+    "x": 1120,
+    "y": 100,
+    "wires": [
+      [
+        "decision"
+      ],
+      [
+        "reply"
+      ]
+    ]
+  },
+  {
+    "id": "decision",
+    "type": "http request",
+    "z": "r179-flow",
+    "name": "Risk and shadow admission",
+    "method": "POST",
+    "ret": "obj",
+    "paytoqs": "ignore",
+    "url": "",
+    "tls": "",
+    "persist": false,
+    "proxy": "",
+    "insecureHTTPParser": false,
+    "authType": "",
+    "senderr": false,
+    "headers": [],
+    "x": 1320,
+    "y": 100,
+    "wires": [
+      [
+        "reply"
+      ]
+    ]
+  },
+  {
+    "id": "reply",
+    "type": "http response",
+    "z": "r179-flow",
+    "name": "Return status",
+    "statusCode": "",
+    "headers": {},
+    "x": 1320,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "catch",
+    "type": "catch",
+    "z": "r179-flow",
+    "name": "Fail closed",
+    "scope": [
+      "validate",
+      "claim",
+      "evalprep",
+      "eval",
+      "decisionprep",
+      "decision"
+    ],
+    "uncaught": false,
+    "x": 120,
+    "y": 260,
+    "wires": [
+      [
+        "error"
+      ]
+    ]
+  },
+  {
+    "id": "error",
+    "type": "function",
+    "z": "r179-flow",
+    "name": "Sanitize failure",
+    "func": "msg.statusCode=503;msg.payload={error:'PIPELINE_FAILED'};return msg;",
+    "outputs": 1,
+    "x": 330,
+    "y": 260,
+    "wires": [
+      [
+        "reply"
+      ]
+    ]
+  }
+]

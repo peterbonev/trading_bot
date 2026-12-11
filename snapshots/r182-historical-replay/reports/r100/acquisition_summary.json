@@ -1,0 +1,59 @@
+{
+  "acquisitions": {
+    "dukascopy_XAGUSD": {
+      "authenticated_session": false,
+      "bid_ask_spread": null,
+      "crossed_quotes": null,
+      "duplicate_timestamps": null,
+      "duration_ms": null,
+      "missing_observations": null,
+      "stale_quotes": null,
+      "status": "BLOCKED_NOT_ATTEMPTED",
+      "ticks": null
+    },
+    "dukascopy_XAUUSD": {
+      "authenticated_session": false,
+      "bid_ask_spread": null,
+      "crossed_quotes": null,
+      "duplicate_timestamps": null,
+      "duration_ms": null,
+      "missing_observations": null,
+      "stale_quotes": null,
+      "status": "BLOCKED_NOT_ATTEMPTED",
+      "ticks": null
+    },
+    "pepperstone_XAGUSD": {
+      "authenticated_session": false,
+      "bid_ask_spread": null,
+      "crossed_quotes": null,
+      "duplicate_timestamps": null,
+      "duration_ms": null,
+      "missing_observations": null,
+      "stale_quotes": null,
+      "status": "BLOCKED_NOT_ATTEMPTED",
+      "ticks": null
+    },
+    "pepperstone_XAUUSD": {
+      "authenticated_session": false,
+      "bid_ask_spread": null,
+      "crossed_quotes": null,
+      "duplicate_timestamps": null,
+      "duration_ms": null,
+      "missing_observations": null,
+      "stale_quotes": null,
+      "status": "BLOCKED_NOT_ATTEMPTED",
+      "ticks": null
+    }
+  },
+  "frozen_evaluation_interval_utc": [
+    "2026-07-31T00:00:00Z",
+    "2026-11-28T00:00:00Z exclusive"
+  ],
+  "native_dataset_count": 0,
+  "provenance": "No broker-specific historical data was acquired; no generic or synthetic data substituted.",
+  "sample_interval_utc": [
+    "2026-11-27T12:00:00Z",
+    "2026-11-27T12:10:00Z"
+  ],
+  "warmup_interval": null
+}

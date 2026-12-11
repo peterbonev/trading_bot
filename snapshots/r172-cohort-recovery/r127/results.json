@@ -1,0 +1,5891 @@
+[
+  {
+    "symbol": "eurusd",
+    "archive_sha256": "b7c23d20b9577588a8b13508d58fedbe487e569b7b8b5dd368bd1d2b61115de0",
+    "stream": {
+      "3": {
+        "counts": {
+          "DATA_UNREADY": 16371,
+          "NORMAL": 14230,
+          "FRESH_SHOCK": 534,
+          "UNSTABLE_ABNORMALITY": 3080,
+          "DIRECTIONAL_BREAKOUT": 345
+        },
+        "outcomes": {
+          "development": {
+            "FRESH_SHOCK": {
+              "n": 313,
+              "terminal_positive": 0.46645367412140576,
+              "terminal_mean_bps": -0.5548359783849793,
+              "terminal_median_bps": -0.5178082902256453,
+              "positive_without_2bp_adverse": 0.3194888178913738,
+              "nonoverlap": {
+                "n": 68,
+                "terminal_positive": 0.5441176470588235,
+                "terminal_mean_bps": 0.5822032319636057,
+                "terminal_median_bps": 0.6833203806728512
+              }
+            },
+            "UNSTABLE_ABNORMALITY": {
+              "n": 1669,
+              "terminal_positive": 0.49670461354104256,
+              "terminal_mean_bps": 0.15845648441859966,
+              "terminal_median_bps": 0.0,
+              "positive_without_2bp_adverse": 0.39005392450569204,
+              "nonoverlap": {
+                "n": 333,
+                "terminal_positive": 0.4894894894894895,
+                "terminal_mean_bps": 0.26593936853812933,
+                "terminal_median_bps": -0.1721259273333851
+              }
+            },
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 187,
+              "terminal_positive": 0.40106951871657753,
+              "terminal_mean_bps": -0.9552720271515768,
+              "terminal_median_bps": -1.119150823959271,
+              "positive_without_2bp_adverse": 0.3048128342245989,
+              "nonoverlap": {
+                "n": 29,
+                "terminal_positive": 0.3793103448275862,
+                "terminal_mean_bps": -1.5067794732730073,
+                "terminal_median_bps": -1.8115551387730067
+              }
+            }
+          },
+          "holdout": {
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 158,
+              "terminal_positive": 0.43037974683544306,
+              "terminal_mean_bps": -1.0978737362300344,
+              "terminal_median_bps": -0.9767290828271828,
+              "positive_without_2bp_adverse": 0.33544303797468356,
+              "nonoverlap": {
+                "n": 26,
+                "terminal_positive": 0.5384615384615384,
+                "terminal_mean_bps": -0.33295559848054346,
+                "terminal_median_bps": 0.38847227104781024
+              }
+            },
+            "UNSTABLE_ABNORMALITY": {
+              "n": 1389,
+              "terminal_positive": 0.4953203743700504,
+              "terminal_mean_bps": -0.14341734698744163,
+              "terminal_median_bps": 0.0,
+              "positive_without_2bp_adverse": 0.40532757379409645,
+              "nonoverlap": {
+                "n": 282,
+                "terminal_positive": 0.5283687943262412,
+                "terminal_mean_bps": 0.013487642166128964,
+                "terminal_median_bps": 0.30023066128580456
+              }
+            },
+            "FRESH_SHOCK": {
+              "n": 215,
+              "terminal_positive": 0.4372093023255814,
+              "terminal_mean_bps": -0.6696768067844968,
+              "terminal_median_bps": -0.7774941367897528,
+              "positive_without_2bp_adverse": 0.3302325581395349,
+              "nonoverlap": {
+                "n": 48,
+                "terminal_positive": 0.4166666666666667,
+                "terminal_mean_bps": 0.22334259726469874,
+                "terminal_median_bps": -0.5610193363774314
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "counts": {
+          "DATA_UNREADY": 16405,
+          "NORMAL": 12811,
+          "FRESH_SHOCK": 531,
+          "UNSTABLE_ABNORMALITY": 4379,
+          "DIRECTIONAL_BREAKOUT": 434
+        },
+        "outcomes": {
+          "development": {
+            "FRESH_SHOCK": {
+              "n": 310,
+              "terminal_positive": 0.4645161290322581,
+              "terminal_mean_bps": -0.5505312071825661,
+              "terminal_median_bps": -0.5563726879025359,
+              "positive_without_2bp_adverse": 0.3193548387096774,
+              "nonoverlap": {
+                "n": 68,
+                "terminal_positive": 0.5441176470588235,
+                "terminal_mean_bps": 0.5822032319636057,
+                "terminal_median_bps": 0.6833203806728512
+              }
+            },
+            "UNSTABLE_ABNORMALITY": {
+              "n": 2302,
+              "terminal_positive": 0.4965247610773241,
+              "terminal_mean_bps": 0.16466341954389063,
+              "terminal_median_bps": 0.0,
+              "positive_without_2bp_adverse": 0.4009556907037359,
+              "nonoverlap": {
+                "n": 459,
+                "terminal_positive": 0.48148148148148145,
+                "terminal_mean_bps": 0.18626313428062327,
+                "terminal_median_bps": -0.17299391926811244
+              }
+            },
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 234,
+              "terminal_positive": 0.41025641025641024,
+              "terminal_mean_bps": -0.8393285641016736,
+              "terminal_median_bps": -0.8992027410663557,
+              "positive_without_2bp_adverse": 0.31196581196581197,
+              "nonoverlap": {
+                "n": 40,
+                "terminal_positive": 0.375,
+                "terminal_mean_bps": -1.2026815896034484,
+                "terminal_median_bps": -0.5120691284201369
+              }
+            }
+          },
+          "holdout": {
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 200,
+              "terminal_positive": 0.41,
+              "terminal_mean_bps": -1.1457718294565447,
+              "terminal_median_bps": -1.0633892648408683,
+              "positive_without_2bp_adverse": 0.335,
+              "nonoverlap": {
+                "n": 34,
+                "terminal_positive": 0.5,
+                "terminal_mean_bps": -0.3612933175650577,
+                "terminal_median_bps": -0.042918900754909964
+              }
+            },
+            "UNSTABLE_ABNORMALITY": {
+              "n": 2027,
+              "terminal_positive": 0.4958066107548101,
+              "terminal_mean_bps": -0.037741399328253836,
+              "terminal_median_bps": 0.0,
+              "positive_without_2bp_adverse": 0.41736556487419835,
+              "nonoverlap": {
+                "n": 412,
+                "terminal_positive": 0.5218446601941747,
+                "terminal_mean_bps": 0.13390874817780452,
+                "terminal_median_bps": 0.2603421115229513
+              }
+            },
+            "FRESH_SHOCK": {
+              "n": 215,
+              "terminal_positive": 0.4372093023255814,
+              "terminal_mean_bps": -0.6696768067844968,
+              "terminal_median_bps": -0.7774941367897528,
+              "positive_without_2bp_adverse": 0.3302325581395349,
+              "nonoverlap": {
+                "n": 48,
+                "terminal_positive": 0.4166666666666667,
+                "terminal_mean_bps": 0.22334259726469874,
+                "terminal_median_bps": -0.5610193363774314
+              }
+            }
+          }
+        }
+      }
+    },
+    "costs": {
+      "0": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 15,
+              "win": 7,
+              "net_bps_per_trade": 0.8635386655912273,
+              "weighted_bps": 6.476539991934205,
+              "profit_factor": 1.634767805300518,
+              "weighted_bps_drawdown": 6.997803432686744,
+              "rejections": {
+                "VETO": 44,
+                "BUSY": 17
+              },
+              "selected": [
+                20,
+                33,
+                36,
+                61,
+                74,
+                78,
+                97,
+                110,
+                113,
+                123,
+                148,
+                169,
+                173,
+                174,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.3007373979171404509",
+                "closed_drawdown_usd": "0.1828448634428595491"
+              }
+            },
+            "recovery_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": 0.8094074075181023,
+              "weighted_bps": 1.2263936094003558,
+              "profit_factor": 1.107963431598852,
+              "weighted_bps_drawdown": 8.398314964022102,
+              "rejections": {
+                "VETO": 55,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0279935039357222289",
+                "closed_drawdown_usd": "0.4231525255042777711"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": 0.8094074075181023,
+              "weighted_bps": 1.2263936094003558,
+              "profit_factor": 1.107963431598852,
+              "weighted_bps_drawdown": 8.398314964022102,
+              "rejections": {
+                "VETO": 55,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0279935039357222289",
+                "closed_drawdown_usd": "0.4231525255042777711"
+              }
+            },
+            "strict_exception_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": 0.8094074075181023,
+              "weighted_bps": 1.2263936094003558,
+              "profit_factor": 1.107963431598852,
+              "weighted_bps_drawdown": 8.398314964022102,
+              "rejections": {
+                "VETO": 55,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0279935039357222289",
+                "closed_drawdown_usd": "0.4231525255042777711"
+              }
+            },
+            "recovery_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": 0.8094074075181023,
+              "weighted_bps": 1.2263936094003558,
+              "profit_factor": 1.107963431598852,
+              "weighted_bps_drawdown": 8.398314964022102,
+              "rejections": {
+                "VETO": 55,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0279935039357222289",
+                "closed_drawdown_usd": "0.4231525255042777711"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": 0.8094074075181023,
+              "weighted_bps": 1.2263936094003558,
+              "profit_factor": 1.107963431598852,
+              "weighted_bps_drawdown": 8.398314964022102,
+              "rejections": {
+                "VETO": 55,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0279935039357222289",
+                "closed_drawdown_usd": "0.4231525255042777711"
+              }
+            },
+            "strict_exception_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": 0.8094074075181023,
+              "weighted_bps": 1.2263936094003558,
+              "profit_factor": 1.107963431598852,
+              "weighted_bps_drawdown": 8.398314964022102,
+              "rejections": {
+                "VETO": 55,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0279935039357222289",
+                "closed_drawdown_usd": "0.4231525255042777711"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 7,
+              "win": 5,
+              "net_bps_per_trade": 3.0720535214160245,
+              "weighted_bps": 10.752187324956086,
+              "profit_factor": 4.354604176868644,
+              "weighted_bps_drawdown": 2.225570816705158,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 6
+              },
+              "selected": [
+                20,
+                33,
+                36,
+                61,
+                74,
+                78,
+                97
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": 0.8317033632027071,
+              "weighted_bps": 1.6634067264054142,
+              "profit_factor": 1.3024190110533163,
+              "weighted_bps_drawdown": 5.500337828008295,
+              "rejections": {
+                "VETO": 32,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": 0.8317033632027071,
+              "weighted_bps": 1.6634067264054142,
+              "profit_factor": 1.3024190110533163,
+              "weighted_bps_drawdown": 5.500337828008295,
+              "rejections": {
+                "VETO": 32,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": 0.8317033632027071,
+              "weighted_bps": 1.6634067264054142,
+              "profit_factor": 1.3024190110533163,
+              "weighted_bps_drawdown": 5.500337828008295,
+              "rejections": {
+                "VETO": 32,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": 0.8317033632027071,
+              "weighted_bps": 1.6634067264054142,
+              "profit_factor": 1.3024190110533163,
+              "weighted_bps_drawdown": 5.500337828008295,
+              "rejections": {
+                "VETO": 32,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": 0.8317033632027071,
+              "weighted_bps": 1.6634067264054142,
+              "profit_factor": 1.3024190110533163,
+              "weighted_bps_drawdown": 5.500337828008295,
+              "rejections": {
+                "VETO": 32,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": 0.8317033632027071,
+              "weighted_bps": 1.6634067264054142,
+              "profit_factor": 1.3024190110533163,
+              "weighted_bps_drawdown": 5.500337828008295,
+              "rejections": {
+                "VETO": 32,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 8,
+              "win": 2,
+              "net_bps_per_trade": -1.0689118332554703,
+              "weighted_bps": -4.275647333021881,
+              "profit_factor": 0.3890015096665434,
+              "weighted_bps_drawdown": 6.997803432686744,
+              "rejections": {
+                "BUSY": 11,
+                "VETO": 18
+              },
+              "selected": [
+                110,
+                113,
+                123,
+                148,
+                169,
+                173,
+                174,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": 0.7915706429704183,
+              "weighted_bps": -0.4370131170050584,
+              "profit_factor": 0.9254117153154392,
+              "weighted_bps_drawdown": 5.859004786786803,
+              "rejections": {
+                "VETO": 23,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": 0.7915706429704183,
+              "weighted_bps": -0.4370131170050584,
+              "profit_factor": 0.9254117153154392,
+              "weighted_bps_drawdown": 5.859004786786803,
+              "rejections": {
+                "VETO": 23,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": 0.7915706429704183,
+              "weighted_bps": -0.4370131170050584,
+              "profit_factor": 0.9254117153154392,
+              "weighted_bps_drawdown": 5.859004786786803,
+              "rejections": {
+                "VETO": 23,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": 0.7915706429704183,
+              "weighted_bps": -0.4370131170050584,
+              "profit_factor": 0.9254117153154392,
+              "weighted_bps_drawdown": 5.859004786786803,
+              "rejections": {
+                "VETO": 23,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": 0.7915706429704183,
+              "weighted_bps": -0.4370131170050584,
+              "profit_factor": 0.9254117153154392,
+              "weighted_bps_drawdown": 5.859004786786803,
+              "rejections": {
+                "VETO": 23,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": 0.7915706429704183,
+              "weighted_bps": -0.4370131170050584,
+              "profit_factor": 0.9254117153154392,
+              "weighted_bps_drawdown": 5.859004786786803,
+              "rejections": {
+                "VETO": 23,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "34": "PASS",
+            "35": "PASS",
+            "36": "PASS",
+            "61": "BLOCK",
+            "62": "PASS",
+            "63": "PASS",
+            "74": "BLOCK",
+            "75": "BLOCK",
+            "76": "BLOCK",
+            "78": "PASS",
+            "97": "BLOCK",
+            "110": "BLOCK",
+            "111": "PASS",
+            "113": "BLOCK",
+            "114": "BLOCK",
+            "115": "PASS",
+            "123": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "173": "BLOCK",
+            "174": "BLOCK",
+            "178": "PASS",
+            "179": "PASS",
+            "180": "PASS"
+          },
+          "relaxed_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "97": "REGIME_BLOCK",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "97": "REGIME_BLOCK",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "34": "PASS",
+            "35": "PASS",
+            "36": "PASS",
+            "61": "BLOCK",
+            "62": "PASS",
+            "63": "PASS",
+            "74": "BLOCK",
+            "75": "BLOCK",
+            "76": "BLOCK",
+            "78": "PASS",
+            "97": "BLOCK",
+            "110": "BLOCK",
+            "111": "PASS",
+            "113": "BLOCK",
+            "114": "BLOCK",
+            "115": "PASS",
+            "123": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "173": "BLOCK",
+            "174": "BLOCK",
+            "178": "PASS",
+            "179": "PASS",
+            "180": "PASS"
+          },
+          "relaxed_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "97": "REGIME_BLOCK",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "97": "REGIME_BLOCK",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          }
+        }
+      },
+      "1": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 14,
+              "win": 5,
+              "net_bps_per_trade": -0.5086675899863549,
+              "weighted_bps": -3.560673129904484,
+              "profit_factor": 0.7534469668054184,
+              "weighted_bps_drawdown": 12.962182168735788,
+              "rejections": {
+                "VETO": 28,
+                "BUSY": 17
+              },
+              "selected": [
+                20,
+                33,
+                36,
+                61,
+                74,
+                78,
+                110,
+                113,
+                123,
+                148,
+                169,
+                173,
+                174,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0209313870851232198",
+                "closed_drawdown_usd": "0.2892331665648767802"
+              }
+            },
+            "recovery_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -0.19059259248189775,
+              "weighted_bps": -3.773606390599644,
+              "profit_factor": 0.7372020090452106,
+              "weighted_bps_drawdown": 11.898314964022102,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8594870810359801191",
+                "closed_drawdown_usd": "0.4559933546140198809"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -0.19059259248189775,
+              "weighted_bps": -3.773606390599644,
+              "profit_factor": 0.7372020090452106,
+              "weighted_bps_drawdown": 11.898314964022102,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8594870810359801191",
+                "closed_drawdown_usd": "0.4559933546140198809"
+              }
+            },
+            "strict_exception_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -0.19059259248189775,
+              "weighted_bps": -3.773606390599644,
+              "profit_factor": 0.7372020090452106,
+              "weighted_bps_drawdown": 11.898314964022102,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8594870810359801191",
+                "closed_drawdown_usd": "0.4559933546140198809"
+              }
+            },
+            "recovery_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -0.19059259248189775,
+              "weighted_bps": -3.773606390599644,
+              "profit_factor": 0.7372020090452106,
+              "weighted_bps_drawdown": 11.898314964022102,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8594870810359801191",
+                "closed_drawdown_usd": "0.4559933546140198809"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -0.19059259248189775,
+              "weighted_bps": -3.773606390599644,
+              "profit_factor": 0.7372020090452106,
+              "weighted_bps_drawdown": 11.898314964022102,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8594870810359801191",
+                "closed_drawdown_usd": "0.4559933546140198809"
+              }
+            },
+            "strict_exception_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -0.19059259248189775,
+              "weighted_bps": -3.773606390599644,
+              "profit_factor": 0.7372020090452106,
+              "weighted_bps_drawdown": 11.898314964022102,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 12
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8594870810359801191",
+                "closed_drawdown_usd": "0.4559933546140198809"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 6,
+              "win": 4,
+              "net_bps_per_trade": 1.5716580677057992,
+              "weighted_bps": 4.714974203117397,
+              "profit_factor": 2.121223926330775,
+              "weighted_bps_drawdown": 2.725570816705158,
+              "rejections": {
+                "VETO": 14,
+                "BUSY": 6
+              },
+              "selected": [
+                20,
+                33,
+                36,
+                61,
+                74,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -0.1682966367972929,
+              "weighted_bps": -0.3365932735945858,
+              "profit_factor": 0.9482191106830954,
+              "weighted_bps_drawdown": 6.500337828008295,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -0.1682966367972929,
+              "weighted_bps": -0.3365932735945858,
+              "profit_factor": 0.9482191106830954,
+              "weighted_bps_drawdown": 6.500337828008295,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -0.1682966367972929,
+              "weighted_bps": -0.3365932735945858,
+              "profit_factor": 0.9482191106830954,
+              "weighted_bps_drawdown": 6.500337828008295,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -0.1682966367972929,
+              "weighted_bps": -0.3365932735945858,
+              "profit_factor": 0.9482191106830954,
+              "weighted_bps_drawdown": 6.500337828008295,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -0.1682966367972929,
+              "weighted_bps": -0.3365932735945858,
+              "profit_factor": 0.9482191106830954,
+              "weighted_bps_drawdown": 6.500337828008295,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -0.1682966367972929,
+              "weighted_bps": -0.3365932735945858,
+              "profit_factor": 0.9482191106830954,
+              "weighted_bps_drawdown": 6.500337828008295,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 3
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 8,
+              "win": 1,
+              "net_bps_per_trade": -2.0689118332554703,
+              "weighted_bps": -8.275647333021881,
+              "profit_factor": 0.19156378527741544,
+              "weighted_bps_drawdown": 10.23661135203063,
+              "rejections": {
+                "BUSY": 11,
+                "VETO": 14
+              },
+              "selected": [
+                110,
+                113,
+                123,
+                148,
+                169,
+                173,
+                174,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -0.20842935702958165,
+              "weighted_bps": -3.4370131170050584,
+              "profit_factor": 0.5626656033110397,
+              "weighted_bps_drawdown": 7.859004786786803,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -0.20842935702958165,
+              "weighted_bps": -3.4370131170050584,
+              "profit_factor": 0.5626656033110397,
+              "weighted_bps_drawdown": 7.859004786786803,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -0.20842935702958165,
+              "weighted_bps": -3.4370131170050584,
+              "profit_factor": 0.5626656033110397,
+              "weighted_bps_drawdown": 7.859004786786803,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -0.20842935702958165,
+              "weighted_bps": -3.4370131170050584,
+              "profit_factor": 0.5626656033110397,
+              "weighted_bps_drawdown": 7.859004786786803,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -0.20842935702958165,
+              "weighted_bps": -3.4370131170050584,
+              "profit_factor": 0.5626656033110397,
+              "weighted_bps_drawdown": 7.859004786786803,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -0.20842935702958165,
+              "weighted_bps": -3.4370131170050584,
+              "profit_factor": 0.5626656033110397,
+              "weighted_bps_drawdown": 7.859004786786803,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 9
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "34": "PASS",
+            "35": "PASS",
+            "36": "PASS",
+            "61": "BLOCK",
+            "62": "PASS",
+            "63": "PASS",
+            "74": "BLOCK",
+            "75": "BLOCK",
+            "76": "BLOCK",
+            "78": "PASS",
+            "110": "BLOCK",
+            "111": "PASS",
+            "113": "BLOCK",
+            "114": "BLOCK",
+            "115": "PASS",
+            "123": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "173": "BLOCK",
+            "174": "BLOCK",
+            "178": "PASS",
+            "179": "PASS",
+            "180": "PASS"
+          },
+          "relaxed_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "34": "PASS",
+            "35": "PASS",
+            "36": "PASS",
+            "61": "BLOCK",
+            "62": "PASS",
+            "63": "PASS",
+            "74": "BLOCK",
+            "75": "BLOCK",
+            "76": "BLOCK",
+            "78": "PASS",
+            "110": "BLOCK",
+            "111": "PASS",
+            "113": "BLOCK",
+            "114": "BLOCK",
+            "115": "PASS",
+            "123": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "173": "BLOCK",
+            "174": "BLOCK",
+            "178": "PASS",
+            "179": "PASS",
+            "180": "PASS"
+          },
+          "relaxed_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "63": "NORMAL_ADMISSION",
+            "74": "REGIME_BLOCK",
+            "75": "REGIME_BLOCK",
+            "76": "ABNORMAL_BLOCK",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "115": "NORMAL_ADMISSION",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          }
+        }
+      },
+      "2": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 13,
+              "win": 4,
+              "net_bps_per_trade": -1.6498793030642338,
+              "weighted_bps": -10.724215469917521,
+              "profit_factor": 0.43383377756391084,
+              "weighted_bps_drawdown": 16.96218216873579,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 13
+              },
+              "selected": [
+                20,
+                33,
+                36,
+                61,
+                78,
+                110,
+                113,
+                123,
+                148,
+                169,
+                173,
+                174,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8630454948689990465",
+                "closed_drawdown_usd": "0.3183689268910009535"
+              }
+            },
+            "recovery_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -1.1905925924818979,
+              "weighted_bps": -8.773606390599644,
+              "profit_factor": 0.49458878799234973,
+              "weighted_bps_drawdown": 15.398314964022102,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 10
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7483535542831762847",
+                "closed_drawdown_usd": "0.4739084566968237153"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -1.1905925924818979,
+              "weighted_bps": -8.773606390599644,
+              "profit_factor": 0.49458878799234973,
+              "weighted_bps_drawdown": 15.398314964022102,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 10
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7483535542831762847",
+                "closed_drawdown_usd": "0.4739084566968237153"
+              }
+            },
+            "strict_exception_3": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -1.1905925924818979,
+              "weighted_bps": -8.773606390599644,
+              "profit_factor": 0.49458878799234973,
+              "weighted_bps_drawdown": 15.398314964022102,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 10
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7483535542831762847",
+                "closed_drawdown_usd": "0.4739084566968237153"
+              }
+            },
+            "recovery_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -1.1905925924818979,
+              "weighted_bps": -8.773606390599644,
+              "profit_factor": 0.49458878799234973,
+              "weighted_bps_drawdown": 15.398314964022102,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 10
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7483535542831762847",
+                "closed_drawdown_usd": "0.4739084566968237153"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -1.1905925924818979,
+              "weighted_bps": -8.773606390599644,
+              "profit_factor": 0.49458878799234973,
+              "weighted_bps_drawdown": 15.398314964022102,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 10
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7483535542831762847",
+                "closed_drawdown_usd": "0.4739084566968237153"
+              }
+            },
+            "strict_exception_5": {
+              "n": 9,
+              "win": 4,
+              "net_bps_per_trade": -1.1905925924818979,
+              "weighted_bps": -8.773606390599644,
+              "profit_factor": 0.49458878799234973,
+              "weighted_bps_drawdown": 15.398314964022102,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 10
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78,
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7483535542831762847",
+                "closed_drawdown_usd": "0.4739084566968237153"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": 0.6205727452417449,
+              "weighted_bps": 1.5514318631043622,
+              "profit_factor": 1.2980540561512801,
+              "weighted_bps_drawdown": 3.225570816705158,
+              "rejections": {
+                "VETO": 9,
+                "BUSY": 3
+              },
+              "selected": [
+                20,
+                33,
+                36,
+                61,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -1.168296636797293,
+              "weighted_bps": -2.336593273594586,
+              "profit_factor": 0.6884682627402311,
+              "weighted_bps_drawdown": 7.500337828008295,
+              "rejections": {
+                "VETO": 11,
+                "BUSY": 2
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -1.168296636797293,
+              "weighted_bps": -2.336593273594586,
+              "profit_factor": 0.6884682627402311,
+              "weighted_bps_drawdown": 7.500337828008295,
+              "rejections": {
+                "VETO": 11,
+                "BUSY": 2
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -1.168296636797293,
+              "weighted_bps": -2.336593273594586,
+              "profit_factor": 0.6884682627402311,
+              "weighted_bps_drawdown": 7.500337828008295,
+              "rejections": {
+                "VETO": 11,
+                "BUSY": 2
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -1.168296636797293,
+              "weighted_bps": -2.336593273594586,
+              "profit_factor": 0.6884682627402311,
+              "weighted_bps_drawdown": 7.500337828008295,
+              "rejections": {
+                "VETO": 11,
+                "BUSY": 2
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -1.168296636797293,
+              "weighted_bps": -2.336593273594586,
+              "profit_factor": 0.6884682627402311,
+              "weighted_bps_drawdown": 7.500337828008295,
+              "rejections": {
+                "VETO": 11,
+                "BUSY": 2
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -1.168296636797293,
+              "weighted_bps": -2.336593273594586,
+              "profit_factor": 0.6884682627402311,
+              "weighted_bps_drawdown": 7.500337828008295,
+              "rejections": {
+                "VETO": 11,
+                "BUSY": 2
+              },
+              "selected": [
+                33,
+                36,
+                62,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 8,
+              "win": 1,
+              "net_bps_per_trade": -3.0689118332554703,
+              "weighted_bps": -12.275647333021883,
+              "profit_factor": 0.10635548910632753,
+              "weighted_bps_drawdown": 13.736611352030632,
+              "rejections": {
+                "BUSY": 10,
+                "VETO": 10
+              },
+              "selected": [
+                110,
+                113,
+                123,
+                148,
+                169,
+                173,
+                174,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -1.2084293570295817,
+              "weighted_bps": -6.437013117005058,
+              "profit_factor": 0.3470930123056592,
+              "weighted_bps_drawdown": 9.859004786786803,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 8
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -1.2084293570295817,
+              "weighted_bps": -6.437013117005058,
+              "profit_factor": 0.3470930123056592,
+              "weighted_bps_drawdown": 9.859004786786803,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 8
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -1.2084293570295817,
+              "weighted_bps": -6.437013117005058,
+              "profit_factor": 0.3470930123056592,
+              "weighted_bps_drawdown": 9.859004786786803,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 8
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -1.2084293570295817,
+              "weighted_bps": -6.437013117005058,
+              "profit_factor": 0.3470930123056592,
+              "weighted_bps_drawdown": 9.859004786786803,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 8
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -1.2084293570295817,
+              "weighted_bps": -6.437013117005058,
+              "profit_factor": 0.3470930123056592,
+              "weighted_bps_drawdown": 9.859004786786803,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 8
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -1.2084293570295817,
+              "weighted_bps": -6.437013117005058,
+              "profit_factor": 0.3470930123056592,
+              "weighted_bps_drawdown": 9.859004786786803,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 8
+              },
+              "selected": [
+                111,
+                123,
+                149,
+                170,
+                178
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "34": "PASS",
+            "35": "PASS",
+            "36": "PASS",
+            "61": "BLOCK",
+            "62": "PASS",
+            "78": "PASS",
+            "110": "BLOCK",
+            "111": "PASS",
+            "113": "BLOCK",
+            "114": "BLOCK",
+            "123": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "173": "BLOCK",
+            "174": "BLOCK",
+            "178": "PASS",
+            "179": "PASS",
+            "180": "PASS"
+          },
+          "relaxed_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "34": "PASS",
+            "35": "PASS",
+            "36": "PASS",
+            "61": "BLOCK",
+            "62": "PASS",
+            "78": "PASS",
+            "110": "BLOCK",
+            "111": "PASS",
+            "113": "BLOCK",
+            "114": "BLOCK",
+            "123": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "173": "BLOCK",
+            "174": "BLOCK",
+            "178": "PASS",
+            "179": "PASS",
+            "180": "PASS"
+          },
+          "relaxed_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "34": "NORMAL_ADMISSION",
+            "35": "NORMAL_ADMISSION",
+            "36": "NORMAL_ADMISSION",
+            "61": "REGIME_BLOCK",
+            "62": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "110": "REGIME_BLOCK",
+            "111": "NORMAL_ADMISSION",
+            "113": "REGIME_BLOCK",
+            "114": "REGIME_BLOCK",
+            "123": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "173": "REGIME_BLOCK",
+            "174": "REGIME_BLOCK",
+            "178": "NORMAL_ADMISSION",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION"
+          }
+        }
+      },
+      "5": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 6,
+              "win": 0,
+              "net_bps_per_trade": -6.600848559223933,
+              "weighted_bps": -19.802545677671798,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 19.802545677671798,
+              "rejections": {
+                "VETO": 6,
+                "BUSY": 6
+              },
+              "selected": [
+                20,
+                33,
+                78,
+                148,
+                169,
+                174
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72381630555807078753376",
+                "closed_drawdown_usd": "0.27618369444192921246624"
+              }
+            },
+            "recovery_3": {
+              "n": 4,
+              "win": 0,
+              "net_bps_per_trade": -6.627309146907397,
+              "weighted_bps": -18.1705580182459,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 18.1705580182459,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 4
+              },
+              "selected": [
+                33,
+                78,
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72175765806496831545952",
+                "closed_drawdown_usd": "0.27824234193503168454048"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 4,
+              "win": 0,
+              "net_bps_per_trade": -6.627309146907397,
+              "weighted_bps": -18.1705580182459,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 18.1705580182459,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 4
+              },
+              "selected": [
+                33,
+                78,
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72175765806496831545952",
+                "closed_drawdown_usd": "0.27824234193503168454048"
+              }
+            },
+            "strict_exception_3": {
+              "n": 4,
+              "win": 0,
+              "net_bps_per_trade": -6.627309146907397,
+              "weighted_bps": -18.1705580182459,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 18.1705580182459,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 4
+              },
+              "selected": [
+                33,
+                78,
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72175765806496831545952",
+                "closed_drawdown_usd": "0.27824234193503168454048"
+              }
+            },
+            "recovery_5": {
+              "n": 4,
+              "win": 0,
+              "net_bps_per_trade": -6.627309146907397,
+              "weighted_bps": -18.1705580182459,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 18.1705580182459,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 4
+              },
+              "selected": [
+                33,
+                78,
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72175765806496831545952",
+                "closed_drawdown_usd": "0.27824234193503168454048"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 4,
+              "win": 0,
+              "net_bps_per_trade": -6.627309146907397,
+              "weighted_bps": -18.1705580182459,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 18.1705580182459,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 4
+              },
+              "selected": [
+                33,
+                78,
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72175765806496831545952",
+                "closed_drawdown_usd": "0.27824234193503168454048"
+              }
+            },
+            "strict_exception_5": {
+              "n": 4,
+              "win": 0,
+              "net_bps_per_trade": -6.627309146907397,
+              "weighted_bps": -18.1705580182459,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 18.1705580182459,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 4
+              },
+              "selected": [
+                33,
+                78,
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.72175765806496831545952",
+                "closed_drawdown_usd": "0.27824234193503168454048"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 3,
+              "win": 0,
+              "net_bps_per_trade": -5.729904818047948,
+              "weighted_bps": -8.594857227071921,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 8.594857227071921,
+              "rejections": {
+                "VETO": 2
+              },
+              "selected": [
+                20,
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -5.115225057655266,
+              "weighted_bps": -5.115225057655266,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 5.115225057655266,
+              "rejections": {
+                "VETO": 3
+              },
+              "selected": [
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -5.115225057655266,
+              "weighted_bps": -5.115225057655266,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 5.115225057655266,
+              "rejections": {
+                "VETO": 3
+              },
+              "selected": [
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -5.115225057655266,
+              "weighted_bps": -5.115225057655266,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 5.115225057655266,
+              "rejections": {
+                "VETO": 3
+              },
+              "selected": [
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -5.115225057655266,
+              "weighted_bps": -5.115225057655266,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 5.115225057655266,
+              "rejections": {
+                "VETO": 3
+              },
+              "selected": [
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -5.115225057655266,
+              "weighted_bps": -5.115225057655266,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 5.115225057655266,
+              "rejections": {
+                "VETO": 3
+              },
+              "selected": [
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -5.115225057655266,
+              "weighted_bps": -5.115225057655266,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 5.115225057655266,
+              "rejections": {
+                "VETO": 3
+              },
+              "selected": [
+                33,
+                78
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 3,
+              "win": 0,
+              "net_bps_per_trade": -7.471792300399918,
+              "weighted_bps": -11.207688450599878,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 11.207688450599878,
+              "rejections": {
+                "VETO": 4,
+                "BUSY": 6
+              },
+              "selected": [
+                148,
+                169,
+                174
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -8.139393236159528,
+              "weighted_bps": -13.055332960590631,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 13.055332960590631,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 4
+              },
+              "selected": [
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -8.139393236159528,
+              "weighted_bps": -13.055332960590631,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 13.055332960590631,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 4
+              },
+              "selected": [
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -8.139393236159528,
+              "weighted_bps": -13.055332960590631,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 13.055332960590631,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 4
+              },
+              "selected": [
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -8.139393236159528,
+              "weighted_bps": -13.055332960590631,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 13.055332960590631,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 4
+              },
+              "selected": [
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -8.139393236159528,
+              "weighted_bps": -13.055332960590631,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 13.055332960590631,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 4
+              },
+              "selected": [
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 2,
+              "win": 0,
+              "net_bps_per_trade": -8.139393236159528,
+              "weighted_bps": -13.055332960590631,
+              "profit_factor": 0.0,
+              "weighted_bps_drawdown": 13.055332960590631,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 4
+              },
+              "selected": [
+                149,
+                170
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "78": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "174": "BLOCK"
+          },
+          "relaxed_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "174": "REGIME_BLOCK"
+          },
+          "strict_exception_3": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "174": "REGIME_BLOCK"
+          },
+          "recovery_5": {
+            "20": "BLOCK",
+            "33": "PASS",
+            "78": "PASS",
+            "148": "BLOCK",
+            "149": "PASS",
+            "150": "PASS",
+            "151": "PASS",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "169": "BLOCK",
+            "170": "PASS",
+            "174": "BLOCK"
+          },
+          "relaxed_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "174": "REGIME_BLOCK"
+          },
+          "strict_exception_5": {
+            "20": "REGIME_BLOCK",
+            "33": "NORMAL_ADMISSION",
+            "78": "NORMAL_ADMISSION",
+            "148": "REGIME_BLOCK",
+            "149": "NORMAL_ADMISSION",
+            "150": "NORMAL_ADMISSION",
+            "151": "NORMAL_ADMISSION",
+            "152": "ABNORMAL_BLOCK",
+            "153": "ABNORMAL_BLOCK",
+            "169": "REGIME_BLOCK",
+            "170": "NORMAL_ADMISSION",
+            "174": "REGIME_BLOCK"
+          }
+        }
+      }
+    }
+  },
+  {
+    "symbol": "xauusd",
+    "archive_sha256": "dd0b4dc6983c07fafd89ba83b0c7f514aa16977654eaeb4c9fc8884ed359d98e",
+    "stream": {
+      "3": {
+        "counts": {
+          "DATA_UNREADY": 15338,
+          "NORMAL": 13476,
+          "FRESH_SHOCK": 907,
+          "UNSTABLE_ABNORMALITY": 4285,
+          "DIRECTIONAL_BREAKOUT": 554
+        },
+        "outcomes": {
+          "development": {
+            "FRESH_SHOCK": {
+              "n": 493,
+              "terminal_positive": 0.4949290060851927,
+              "terminal_mean_bps": 0.41863725666975193,
+              "terminal_median_bps": -0.2933607136877209,
+              "positive_without_2bp_adverse": 0.30628803245436104,
+              "nonoverlap": {
+                "n": 112,
+                "terminal_positive": 0.5089285714285714,
+                "terminal_mean_bps": -0.4065549689181844,
+                "terminal_median_bps": 1.631216595810944
+              }
+            },
+            "UNSTABLE_ABNORMALITY": {
+              "n": 2175,
+              "terminal_positive": 0.526896551724138,
+              "terminal_mean_bps": 1.485003670718647,
+              "terminal_median_bps": 0.8799593153899815,
+              "positive_without_2bp_adverse": 0.3273563218390805,
+              "nonoverlap": {
+                "n": 417,
+                "terminal_positive": 0.5635491606714629,
+                "terminal_mean_bps": 3.0686116918370248,
+                "terminal_median_bps": 1.7704598815774937
+              }
+            },
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 286,
+              "terminal_positive": 0.45454545454545453,
+              "terminal_mean_bps": -1.1514676039657088,
+              "terminal_median_bps": -2.363421952565881,
+              "positive_without_2bp_adverse": 0.25874125874125875,
+              "nonoverlap": {
+                "n": 62,
+                "terminal_positive": 0.46774193548387094,
+                "terminal_mean_bps": 1.1962364938491978,
+                "terminal_median_bps": -1.2726196465724582
+              }
+            }
+          },
+          "holdout": {
+            "UNSTABLE_ABNORMALITY": {
+              "n": 2069,
+              "terminal_positive": 0.49202513291445144,
+              "terminal_mean_bps": 0.8664723657224774,
+              "terminal_median_bps": -0.20856603896821893,
+              "positive_without_2bp_adverse": 0.30111164813919766,
+              "nonoverlap": {
+                "n": 403,
+                "terminal_positive": 0.49379652605459057,
+                "terminal_mean_bps": 0.7479686326883215,
+                "terminal_median_bps": -0.14289337653723624
+              }
+            },
+            "FRESH_SHOCK": {
+              "n": 407,
+              "terminal_positive": 0.4742014742014742,
+              "terminal_mean_bps": 0.07715019585597306,
+              "terminal_median_bps": -1.0409173035293784,
+              "positive_without_2bp_adverse": 0.26044226044226043,
+              "nonoverlap": {
+                "n": 77,
+                "terminal_positive": 0.4935064935064935,
+                "terminal_mean_bps": 1.4629464270583517,
+                "terminal_median_bps": -0.06918117165096775
+              }
+            },
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 267,
+              "terminal_positive": 0.4794007490636704,
+              "terminal_mean_bps": 2.094340821527494,
+              "terminal_median_bps": -0.7358866149218077,
+              "positive_without_2bp_adverse": 0.24719101123595505,
+              "nonoverlap": {
+                "n": 63,
+                "terminal_positive": 0.47619047619047616,
+                "terminal_mean_bps": 0.9890923853319135,
+                "terminal_median_bps": -1.062403204262208
+              }
+            }
+          }
+        }
+      },
+      "5": {
+        "counts": {
+          "DATA_UNREADY": 15375,
+          "NORMAL": 11659,
+          "FRESH_SHOCK": 907,
+          "UNSTABLE_ABNORMALITY": 5947,
+          "DIRECTIONAL_BREAKOUT": 672
+        },
+        "outcomes": {
+          "development": {
+            "FRESH_SHOCK": {
+              "n": 493,
+              "terminal_positive": 0.4949290060851927,
+              "terminal_mean_bps": 0.41863725666975193,
+              "terminal_median_bps": -0.2933607136877209,
+              "positive_without_2bp_adverse": 0.30628803245436104,
+              "nonoverlap": {
+                "n": 112,
+                "terminal_positive": 0.5089285714285714,
+                "terminal_mean_bps": -0.4065549689181844,
+                "terminal_median_bps": 1.631216595810944
+              }
+            },
+            "UNSTABLE_ABNORMALITY": {
+              "n": 3007,
+              "terminal_positive": 0.5141336880611905,
+              "terminal_mean_bps": 0.9231517427266686,
+              "terminal_median_bps": 0.5192718170486474,
+              "positive_without_2bp_adverse": 0.3202527435982707,
+              "nonoverlap": {
+                "n": 582,
+                "terminal_positive": 0.5395189003436426,
+                "terminal_mean_bps": 2.4808418668962777,
+                "terminal_median_bps": 1.0905092185732363
+              }
+            },
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 354,
+              "terminal_positive": 0.4858757062146893,
+              "terminal_mean_bps": -0.37444817642190614,
+              "terminal_median_bps": -0.5148287030883651,
+              "positive_without_2bp_adverse": 0.2937853107344633,
+              "nonoverlap": {
+                "n": 79,
+                "terminal_positive": 0.4936708860759494,
+                "terminal_mean_bps": 0.7375653750223857,
+                "terminal_median_bps": -0.33562088479371
+              }
+            }
+          },
+          "holdout": {
+            "UNSTABLE_ABNORMALITY": {
+              "n": 2879,
+              "terminal_positive": 0.49426884334838483,
+              "terminal_mean_bps": 1.0290912944865724,
+              "terminal_median_bps": -0.20300315034684221,
+              "positive_without_2bp_adverse": 0.3077457450503647,
+              "nonoverlap": {
+                "n": 568,
+                "terminal_positive": 0.5070422535211268,
+                "terminal_mean_bps": 1.3851615396320238,
+                "terminal_median_bps": 0.2345214854184561
+              }
+            },
+            "FRESH_SHOCK": {
+              "n": 407,
+              "terminal_positive": 0.4742014742014742,
+              "terminal_mean_bps": 0.07715019585597306,
+              "terminal_median_bps": -1.0409173035293784,
+              "positive_without_2bp_adverse": 0.26044226044226043,
+              "nonoverlap": {
+                "n": 77,
+                "terminal_positive": 0.4935064935064935,
+                "terminal_mean_bps": 1.4629464270583517,
+                "terminal_median_bps": -0.06918117165096775
+              }
+            },
+            "DIRECTIONAL_BREAKOUT": {
+              "n": 317,
+              "terminal_positive": 0.4605678233438486,
+              "terminal_mean_bps": 0.6176265503492696,
+              "terminal_median_bps": -1.1498280152007945,
+              "positive_without_2bp_adverse": 0.24290220820189273,
+              "nonoverlap": {
+                "n": 70,
+                "terminal_positive": 0.45714285714285713,
+                "terminal_mean_bps": 0.47707874424074187,
+                "terminal_median_bps": -1.3004392334159462
+              }
+            }
+          }
+        }
+      }
+    },
+    "costs": {
+      "0": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 21,
+              "win": 11,
+              "net_bps_per_trade": 0.8171023345814374,
+              "weighted_bps": 8.04426960483773,
+              "profit_factor": 1.1089542385349658,
+              "weighted_bps_drawdown": 28.447985004071416,
+              "rejections": {
+                "VETO": 47,
+                "BUSY": 9
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                33,
+                1,
+                66,
+                67,
+                82,
+                94,
+                98,
+                102,
+                131,
+                145,
+                149,
+                152,
+                153,
+                179,
+                184,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.9709230350388806",
+                "closed_drawdown_usd": "0.4097641349876337"
+              }
+            },
+            "recovery_3": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": 0.935812966500101,
+              "weighted_bps": 5.079572890733242,
+              "profit_factor": 1.1641991524574145,
+              "weighted_bps_drawdown": 20.805464279802788,
+              "rejections": {
+                "VETO": 61,
+                "BUSY": 4
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8905244584459469",
+                "closed_drawdown_usd": "0.3051139014262657"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": 0.935812966500101,
+              "weighted_bps": 5.079572890733242,
+              "profit_factor": 1.1641991524574145,
+              "weighted_bps_drawdown": 20.805464279802788,
+              "rejections": {
+                "VETO": 61,
+                "BUSY": 4
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8905244584459469",
+                "closed_drawdown_usd": "0.3051139014262657"
+              }
+            },
+            "strict_exception_3": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": 0.935812966500101,
+              "weighted_bps": 5.079572890733242,
+              "profit_factor": 1.1641991524574145,
+              "weighted_bps_drawdown": 20.805464279802788,
+              "rejections": {
+                "VETO": 61,
+                "BUSY": 4
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8905244584459469",
+                "closed_drawdown_usd": "0.3051139014262657"
+              }
+            },
+            "recovery_5": {
+              "n": 11,
+              "win": 7,
+              "net_bps_per_trade": 2.2538684212729128,
+              "weighted_bps": 11.860971408733661,
+              "profit_factor": 1.4910553718625987,
+              "weighted_bps_drawdown": 20.805464279802788,
+              "rejections": {
+                "VETO": 62,
+                "BUSY": 4
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0694252638277044",
+                "closed_drawdown_usd": "0.2741710960445082"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": 0.935812966500101,
+              "weighted_bps": 8.47027214973345,
+              "profit_factor": 1.3075096073014372,
+              "weighted_bps_drawdown": 20.805464279802788,
+              "rejections": {
+                "VETO": 61,
+                "BUSY": 4
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.9531827972444608",
+                "closed_drawdown_usd": "0.2741710960445082"
+              }
+            },
+            "strict_exception_5": {
+              "n": 11,
+              "win": 7,
+              "net_bps_per_trade": 2.2538684212729128,
+              "weighted_bps": 11.860971408733661,
+              "profit_factor": 1.4910553718625987,
+              "weighted_bps_drawdown": 20.805464279802788,
+              "rejections": {
+                "VETO": 62,
+                "BUSY": 4
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.0694252638277044",
+                "closed_drawdown_usd": "0.2741710960445082"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 11,
+              "win": 6,
+              "net_bps_per_trade": 3.2554189221368666,
+              "weighted_bps": 17.369499163485404,
+              "profit_factor": 1.5878515511066937,
+              "weighted_bps_drawdown": 18.292123815110692,
+              "rejections": {
+                "VETO": 30,
+                "BUSY": 8
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                33,
+                1,
+                66,
+                67,
+                82,
+                94,
+                98,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 2.0850247523941854,
+              "weighted_bps": 6.7622817251122855,
+              "profit_factor": 1.4308740590487992,
+              "weighted_bps_drawdown": 7.852008334535143,
+              "rejections": {
+                "VETO": 39,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 2.0850247523941854,
+              "weighted_bps": 6.7622817251122855,
+              "profit_factor": 1.4308740590487992,
+              "weighted_bps_drawdown": 7.852008334535143,
+              "rejections": {
+                "VETO": 39,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 2.0850247523941854,
+              "weighted_bps": 6.7622817251122855,
+              "profit_factor": 1.4308740590487992,
+              "weighted_bps_drawdown": 7.852008334535143,
+              "rejections": {
+                "VETO": 39,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 6,
+              "win": 4,
+              "net_bps_per_trade": 4.692995050460021,
+              "weighted_bps": 13.543680243112703,
+              "profit_factor": 2.5195531376866094,
+              "weighted_bps_drawdown": 7.842326432428436,
+              "rejections": {
+                "VETO": 40,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 2.0850247523941854,
+              "weighted_bps": 10.152980984112492,
+              "profit_factor": 1.825201703800564,
+              "weighted_bps_drawdown": 7.842326432428436,
+              "rejections": {
+                "VETO": 39,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1
+            },
+            "strict_exception_5": {
+              "n": 6,
+              "win": 4,
+              "net_bps_per_trade": 4.692995050460021,
+              "weighted_bps": 13.543680243112703,
+              "profit_factor": 2.5195531376866094,
+              "weighted_bps_drawdown": 7.842326432428436,
+              "rejections": {
+                "VETO": 40,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 10,
+              "win": 5,
+              "net_bps_per_trade": -1.8650459117295346,
+              "weighted_bps": -9.325229558647672,
+              "profit_factor": 0.7894231526079407,
+              "weighted_bps_drawdown": 22.295787854461622,
+              "rejections": {
+                "VETO": 17,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                145,
+                149,
+                152,
+                153,
+                179,
+                184,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -0.6730835337516172,
+              "weighted_bps": -1.682708834379044,
+              "profit_factor": 0.8895940352388771,
+              "weighted_bps_drawdown": 15.241104391595096,
+              "rejections": {
+                "VETO": 22,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -0.6730835337516172,
+              "weighted_bps": -1.682708834379044,
+              "profit_factor": 0.8895940352388771,
+              "weighted_bps_drawdown": 15.241104391595096,
+              "rejections": {
+                "VETO": 22,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -0.6730835337516172,
+              "weighted_bps": -1.682708834379044,
+              "profit_factor": 0.8895940352388771,
+              "weighted_bps_drawdown": 15.241104391595096,
+              "rejections": {
+                "VETO": 22,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -0.6730835337516172,
+              "weighted_bps": -1.682708834379044,
+              "profit_factor": 0.8895940352388771,
+              "weighted_bps_drawdown": 15.241104391595096,
+              "rejections": {
+                "VETO": 22,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -0.6730835337516172,
+              "weighted_bps": -1.682708834379044,
+              "profit_factor": 0.8895940352388771,
+              "weighted_bps_drawdown": 15.241104391595096,
+              "rejections": {
+                "VETO": 22,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -0.6730835337516172,
+              "weighted_bps": -1.682708834379044,
+              "profit_factor": 0.8895940352388771,
+              "weighted_bps_drawdown": 15.241104391595096,
+              "rejections": {
+                "VETO": 22,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "0": "BLOCK",
+            "1": "BLOCK",
+            "9": "PASS",
+            "12": "PASS",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "67": "PASS",
+            "68": "PASS",
+            "82": "BLOCK",
+            "83": "PASS",
+            "84": "BLOCK",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "102": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "184": "BLOCK",
+            "189": "PASS",
+            "190": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_3": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "68": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "68": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "0": "BLOCK",
+            "1": "BLOCK",
+            "9": "PASS",
+            "12": "BLOCK",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "67": "PASS",
+            "68": "PASS",
+            "82": "BLOCK",
+            "83": "PASS",
+            "84": "BLOCK",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "102": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "184": "BLOCK",
+            "189": "PASS",
+            "190": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_5": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "BREAKOUT_EXCEPTION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "68": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "CONFIRMATION_BLOCK",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "68": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          }
+        }
+      },
+      "1": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 21,
+              "win": 11,
+              "net_bps_per_trade": -0.1828976654185625,
+              "weighted_bps": -2.9557303951622718,
+              "profit_factor": 0.9627420967226356,
+              "weighted_bps_drawdown": 33.44798500407141,
+              "rejections": {
+                "VETO": 38,
+                "BUSY": 8
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                33,
+                1,
+                66,
+                67,
+                82,
+                94,
+                98,
+                102,
+                131,
+                145,
+                149,
+                152,
+                153,
+                179,
+                184,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8763148963326940",
+                "closed_drawdown_usd": "0.4190583598025154"
+              }
+            },
+            "recovery_3": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": -0.06418703349989885,
+              "weighted_bps": -1.4204271092667557,
+              "profit_factor": 0.9581432524674278,
+              "weighted_bps_drawdown": 23.305464279802784,
+              "rejections": {
+                "VETO": 52,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8343306492370698",
+                "closed_drawdown_usd": "0.3396526254691936"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": -0.06418703349989885,
+              "weighted_bps": -1.4204271092667557,
+              "profit_factor": 0.9581432524674278,
+              "weighted_bps_drawdown": 23.305464279802784,
+              "rejections": {
+                "VETO": 52,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8343306492370698",
+                "closed_drawdown_usd": "0.3396526254691936"
+              }
+            },
+            "strict_exception_3": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": -0.06418703349989885,
+              "weighted_bps": -1.4204271092667557,
+              "profit_factor": 0.9581432524674278,
+              "weighted_bps_drawdown": 23.305464279802784,
+              "rejections": {
+                "VETO": 52,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8343306492370698",
+                "closed_drawdown_usd": "0.3396526254691936"
+              }
+            },
+            "recovery_5": {
+              "n": 11,
+              "win": 7,
+              "net_bps_per_trade": 1.253868421272913,
+              "weighted_bps": 5.860971408733657,
+              "profit_factor": 1.2198905407165652,
+              "weighted_bps_drawdown": 23.305464279802788,
+              "rejections": {
+                "VETO": 53,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.9997055856035570",
+                "closed_drawdown_usd": "0.2824682075027064"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 12,
+              "win": 7,
+              "net_bps_per_trade": -0.06418703349989885,
+              "weighted_bps": 2.2202721497334483,
+              "profit_factor": 1.07328903159739,
+              "weighted_bps_drawdown": 23.305464279802788,
+              "rejections": {
+                "VETO": 52,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8964036134203134",
+                "closed_drawdown_usd": "0.2824682075027064"
+              }
+            },
+            "strict_exception_5": {
+              "n": 11,
+              "win": 7,
+              "net_bps_per_trade": 1.253868421272913,
+              "weighted_bps": 5.860971408733657,
+              "profit_factor": 1.2198905407165652,
+              "weighted_bps_drawdown": 23.305464279802788,
+              "rejections": {
+                "VETO": 53,
+                "BUSY": 3
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.9997055856035570",
+                "closed_drawdown_usd": "0.2824682075027064"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 11,
+              "win": 6,
+              "net_bps_per_trade": 2.2554189221368666,
+              "weighted_bps": 11.3694991634854,
+              "profit_factor": 1.3493210118235621,
+              "weighted_bps_drawdown": 21.292123815110696,
+              "rejections": {
+                "VETO": 24,
+                "BUSY": 7
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                33,
+                1,
+                66,
+                67,
+                82,
+                94,
+                98,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 1.0850247523941856,
+              "weighted_bps": 2.7622817251122864,
+              "profit_factor": 1.1561110808341684,
+              "weighted_bps_drawdown": 9.352008334535142,
+              "rejections": {
+                "VETO": 33,
+                "BUSY": 2
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 1.0850247523941856,
+              "weighted_bps": 2.7622817251122864,
+              "profit_factor": 1.1561110808341684,
+              "weighted_bps_drawdown": 9.352008334535142,
+              "rejections": {
+                "VETO": 33,
+                "BUSY": 2
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 1.0850247523941856,
+              "weighted_bps": 2.7622817251122864,
+              "profit_factor": 1.1561110808341684,
+              "weighted_bps_drawdown": 9.352008334535142,
+              "rejections": {
+                "VETO": 33,
+                "BUSY": 2
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 6,
+              "win": 4,
+              "net_bps_per_trade": 3.6929950504600213,
+              "weighted_bps": 10.0436802431127,
+              "profit_factor": 1.96453872404268,
+              "weighted_bps_drawdown": 8.342326432428436,
+              "rejections": {
+                "VETO": 34,
+                "BUSY": 2
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 7,
+              "win": 4,
+              "net_bps_per_trade": 1.0850247523941856,
+              "weighted_bps": 6.402980984112492,
+              "profit_factor": 1.455610292474449,
+              "weighted_bps_drawdown": 8.342326432428436,
+              "rejections": {
+                "VETO": 33,
+                "BUSY": 2
+              },
+              "selected": [
+                9,
+                12,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1
+            },
+            "strict_exception_5": {
+              "n": 6,
+              "win": 4,
+              "net_bps_per_trade": 3.6929950504600213,
+              "weighted_bps": 10.0436802431127,
+              "profit_factor": 1.96453872404268,
+              "weighted_bps_drawdown": 8.342326432428436,
+              "rejections": {
+                "VETO": 34,
+                "BUSY": 2
+              },
+              "selected": [
+                9,
+                15,
+                67,
+                83,
+                99,
+                102
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 10,
+              "win": 5,
+              "net_bps_per_trade": -2.865045911729535,
+              "weighted_bps": -14.325229558647676,
+              "profit_factor": 0.693802049287637,
+              "weighted_bps_drawdown": 26.295787854461626,
+              "rejections": {
+                "VETO": 14,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                145,
+                149,
+                152,
+                153,
+                179,
+                184,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -1.6730835337516172,
+              "weighted_bps": -4.182708834379044,
+              "profit_factor": 0.742461551041835,
+              "weighted_bps_drawdown": 16.241104391595094,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -1.6730835337516172,
+              "weighted_bps": -4.182708834379044,
+              "profit_factor": 0.742461551041835,
+              "weighted_bps_drawdown": 16.241104391595094,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -1.6730835337516172,
+              "weighted_bps": -4.182708834379044,
+              "profit_factor": 0.742461551041835,
+              "weighted_bps_drawdown": 16.241104391595094,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -1.6730835337516172,
+              "weighted_bps": -4.182708834379044,
+              "profit_factor": 0.742461551041835,
+              "weighted_bps_drawdown": 16.241104391595094,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -1.6730835337516172,
+              "weighted_bps": -4.182708834379044,
+              "profit_factor": 0.742461551041835,
+              "weighted_bps_drawdown": 16.241104391595094,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": -1.6730835337516172,
+              "weighted_bps": -4.182708834379044,
+              "profit_factor": 0.742461551041835,
+              "weighted_bps_drawdown": 16.241104391595094,
+              "rejections": {
+                "VETO": 19,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "0": "BLOCK",
+            "1": "BLOCK",
+            "9": "PASS",
+            "12": "PASS",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "67": "PASS",
+            "82": "BLOCK",
+            "83": "PASS",
+            "84": "BLOCK",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "102": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "184": "BLOCK",
+            "189": "PASS",
+            "190": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_3": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "0": "BLOCK",
+            "1": "BLOCK",
+            "9": "PASS",
+            "12": "BLOCK",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "67": "PASS",
+            "82": "BLOCK",
+            "83": "PASS",
+            "84": "BLOCK",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "102": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "184": "BLOCK",
+            "189": "PASS",
+            "190": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_5": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "BREAKOUT_EXCEPTION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "9": "NORMAL_ADMISSION",
+            "12": "CONFIRMATION_BLOCK",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "102": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "184": "ABNORMAL_BLOCK",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          }
+        }
+      },
+      "2": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 18,
+              "win": 8,
+              "net_bps_per_trade": -1.9976439141474098,
+              "weighted_bps": -19.51410013559405,
+              "profit_factor": 0.7445847609586287,
+              "weighted_bps_drawdown": 38.633416813250385,
+              "rejections": {
+                "VETO": 29,
+                "BUSY": 8
+              },
+              "selected": [
+                12,
+                15,
+                33,
+                1,
+                66,
+                67,
+                82,
+                94,
+                98,
+                131,
+                145,
+                149,
+                152,
+                153,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8879980875362039",
+                "closed_drawdown_usd": "0.2500897117597790"
+              }
+            },
+            "recovery_3": {
+              "n": 10,
+              "win": 5,
+              "net_bps_per_trade": -0.7211725965284836,
+              "weighted_bps": -5.141167890909783,
+              "profit_factor": 0.8196415292575803,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 42,
+                "BUSY": 3
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8869429554813594",
+                "closed_drawdown_usd": "0.1507140461186406"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 10,
+              "win": 5,
+              "net_bps_per_trade": -0.7211725965284836,
+              "weighted_bps": -5.141167890909783,
+              "profit_factor": 0.8196415292575803,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 42,
+                "BUSY": 3
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8869429554813594",
+                "closed_drawdown_usd": "0.1507140461186406"
+              }
+            },
+            "strict_exception_3": {
+              "n": 10,
+              "win": 5,
+              "net_bps_per_trade": -0.7211725965284836,
+              "weighted_bps": -5.141167890909783,
+              "profit_factor": 0.8196415292575803,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 42,
+                "BUSY": 3
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8869429554813594",
+                "closed_drawdown_usd": "0.1507140461186406"
+              }
+            },
+            "recovery_5": {
+              "n": 9,
+              "win": 5,
+              "net_bps_per_trade": 0.9278967856351102,
+              "weighted_bps": 2.6402306270906317,
+              "profit_factor": 1.1274004200023742,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 43,
+                "BUSY": 3
+              },
+              "selected": [
+                15,
+                67,
+                83,
+                99,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.032409150617306",
+                "closed_drawdown_usd": "0.085563391782694"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 10,
+              "win": 5,
+              "net_bps_per_trade": -0.7211725965284836,
+              "weighted_bps": -1.250468631909575,
+              "profit_factor": 0.9491980434089866,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 42,
+                "BUSY": 3
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.9477247954493327",
+                "closed_drawdown_usd": "0.0899322061506673"
+              }
+            },
+            "strict_exception_5": {
+              "n": 9,
+              "win": 5,
+              "net_bps_per_trade": 0.9278967856351102,
+              "weighted_bps": 2.6402306270906317,
+              "profit_factor": 1.1274004200023742,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 43,
+                "BUSY": 3
+              },
+              "selected": [
+                15,
+                67,
+                83,
+                99,
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "100.032409150617306",
+                "closed_drawdown_usd": "0.085563391782694"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 9,
+              "win": 5,
+              "net_bps_per_trade": 2.1520140644688315,
+              "weighted_bps": 8.148758381842383,
+              "profit_factor": 1.305138683419183,
+              "weighted_bps_drawdown": 24.292123815110692,
+              "rejections": {
+                "VETO": 17,
+                "BUSY": 7
+              },
+              "selected": [
+                12,
+                15,
+                33,
+                1,
+                66,
+                67,
+                82,
+                94,
+                98
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": 1.23073834069465,
+              "weighted_bps": 1.5415409434692613,
+              "profit_factor": 1.1420512126371578,
+              "weighted_bps_drawdown": 10.852008334535142,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": 1.23073834069465,
+              "weighted_bps": 1.5415409434692613,
+              "profit_factor": 1.1420512126371578,
+              "weighted_bps_drawdown": 10.852008334535142,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": 1.23073834069465,
+              "weighted_bps": 1.5415409434692613,
+              "profit_factor": 1.1420512126371578,
+              "weighted_bps_drawdown": 10.852008334535142,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 4,
+              "win": 3,
+              "net_bps_per_trade": 5.42912218486852,
+              "weighted_bps": 9.322939461469675,
+              "profit_factor": 4.036184998584704,
+              "weighted_bps_drawdown": 3.070609816534729,
+              "rejections": {
+                "VETO": 27,
+                "BUSY": 2
+              },
+              "selected": [
+                15,
+                67,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 3,
+              "net_bps_per_trade": 1.23073834069465,
+              "weighted_bps": 5.432240202469467,
+              "profit_factor": 1.780347509861431,
+              "weighted_bps_drawdown": 6.9613090755349365,
+              "rejections": {
+                "VETO": 26,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                67,
+                83,
+                99
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1
+            },
+            "strict_exception_5": {
+              "n": 4,
+              "win": 3,
+              "net_bps_per_trade": 5.42912218486852,
+              "weighted_bps": 9.322939461469675,
+              "profit_factor": 4.036184998584704,
+              "weighted_bps_drawdown": 3.070609816534729,
+              "rejections": {
+                "VETO": 27,
+                "BUSY": 2
+              },
+              "selected": [
+                15,
+                67,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 9,
+              "win": 3,
+              "net_bps_per_trade": -6.147301892763651,
+              "weighted_bps": -27.662858517436433,
+              "profit_factor": 0.4433626361161814,
+              "weighted_bps_drawdown": 38.63341681325038,
+              "rejections": {
+                "VETO": 12,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                145,
+                149,
+                152,
+                153,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -2.6730835337516172,
+              "weighted_bps": -6.682708834379044,
+              "profit_factor": 0.6214463427594444,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 16,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -2.6730835337516172,
+              "weighted_bps": -6.682708834379044,
+              "profit_factor": 0.6214463427594444,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 16,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -2.6730835337516172,
+              "weighted_bps": -6.682708834379044,
+              "profit_factor": 0.6214463427594444,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 16,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -2.6730835337516172,
+              "weighted_bps": -6.682708834379044,
+              "profit_factor": 0.6214463427594444,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 16,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -2.6730835337516172,
+              "weighted_bps": -6.682708834379044,
+              "profit_factor": 0.6214463427594444,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 16,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 5,
+              "win": 2,
+              "net_bps_per_trade": -2.6730835337516172,
+              "weighted_bps": -6.682708834379044,
+              "profit_factor": 0.6214463427594444,
+              "weighted_bps_drawdown": 17.653267130192994,
+              "rejections": {
+                "VETO": 16,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                190,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "0": "BLOCK",
+            "1": "BLOCK",
+            "12": "PASS",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "67": "PASS",
+            "82": "BLOCK",
+            "83": "PASS",
+            "84": "BLOCK",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "189": "PASS",
+            "190": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_3": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "0": "BLOCK",
+            "1": "BLOCK",
+            "12": "BLOCK",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "67": "PASS",
+            "82": "BLOCK",
+            "83": "PASS",
+            "84": "BLOCK",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "152": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "189": "PASS",
+            "190": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_5": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "12": "BREAKOUT_EXCEPTION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "0": "REGIME_BLOCK",
+            "1": "REGIME_BLOCK",
+            "12": "CONFIRMATION_BLOCK",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "67": "NORMAL_ADMISSION",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "84": "ABNORMAL_BLOCK",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "152": "ABNORMAL_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "190": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          }
+        }
+      },
+      "5": {
+        "parts": {
+          "all": {
+            "baseline": {
+              "n": 15,
+              "win": 5,
+              "net_bps_per_trade": -6.490589909575475,
+              "weighted_bps": -51.714729230083435,
+              "profit_factor": 0.39000349248730126,
+              "weighted_bps_drawdown": 60.49515824307874,
+              "rejections": {
+                "VETO": 13,
+                "BUSY": 6
+              },
+              "selected": [
+                12,
+                15,
+                33,
+                1,
+                66,
+                82,
+                94,
+                98,
+                131,
+                145,
+                149,
+                153,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.7397179254104174",
+                "closed_drawdown_usd": "0.2853489525895826"
+              }
+            },
+            "recovery_3": {
+              "n": 8,
+              "win": 3,
+              "net_bps_per_trade": -3.185883767736204,
+              "weighted_bps": -15.778839979212181,
+              "profit_factor": 0.4629857301179379,
+              "weighted_bps_drawdown": 24.55926899220749,
+              "rejections": {
+                "VETO": 24,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99,
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8385198242754086",
+                "closed_drawdown_usd": "0.1865470537245914"
+              }
+            },
+            "relaxed_exception_3": {
+              "n": 8,
+              "win": 3,
+              "net_bps_per_trade": -3.185883767736204,
+              "weighted_bps": -15.778839979212181,
+              "profit_factor": 0.4629857301179379,
+              "weighted_bps_drawdown": 24.55926899220749,
+              "rejections": {
+                "VETO": 24,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99,
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8385198242754086",
+                "closed_drawdown_usd": "0.1865470537245914"
+              }
+            },
+            "strict_exception_3": {
+              "n": 8,
+              "win": 3,
+              "net_bps_per_trade": -3.185883767736204,
+              "weighted_bps": -15.778839979212181,
+              "profit_factor": 0.4629857301179379,
+              "weighted_bps_drawdown": 24.55926899220749,
+              "rejections": {
+                "VETO": 24,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99,
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8385198242754086",
+                "closed_drawdown_usd": "0.1865470537245914"
+              }
+            },
+            "recovery_5": {
+              "n": 7,
+              "win": 3,
+              "net_bps_per_trade": -0.989181872269829,
+              "weighted_bps": -6.497441461211766,
+              "profit_factor": 0.6767624642099163,
+              "weighted_bps_drawdown": 15.277870474207074,
+              "rejections": {
+                "VETO": 25,
+                "BUSY": 2
+              },
+              "selected": [
+                15,
+                83,
+                99,
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.929418410150274",
+                "closed_drawdown_usd": "0.095648467849726"
+              }
+            },
+            "relaxed_exception_5": {
+              "n": 8,
+              "win": 3,
+              "net_bps_per_trade": -3.185883767736204,
+              "weighted_bps": -11.138140720211974,
+              "profit_factor": 0.549825593351213,
+              "weighted_bps_drawdown": 19.91856973320728,
+              "rejections": {
+                "VETO": 24,
+                "BUSY": 2
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99,
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.8977780402128413",
+                "closed_drawdown_usd": "0.1272888377871587"
+              }
+            },
+            "strict_exception_5": {
+              "n": 7,
+              "win": 3,
+              "net_bps_per_trade": -0.989181872269829,
+              "weighted_bps": -6.497441461211766,
+              "profit_factor": 0.6767624642099163,
+              "weighted_bps_drawdown": 15.277870474207074,
+              "rejections": {
+                "VETO": 25,
+                "BUSY": 2
+              },
+              "selected": [
+                15,
+                83,
+                99,
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0,
+              "account": {
+                "initial_usd": "100",
+                "final_usd": "99.929418410150274",
+                "closed_drawdown_usd": "0.095648467849726"
+              }
+            }
+          },
+          "development": {
+            "baseline": {
+              "n": 8,
+              "win": 4,
+              "net_bps_per_trade": -1.7215552748583953,
+              "weighted_bps": -9.921526007700951,
+              "profit_factor": 0.7099401362021421,
+              "weighted_bps_drawdown": 33.2921238151107,
+              "rejections": {
+                "VETO": 6,
+                "BUSY": 5
+              },
+              "selected": [
+                12,
+                15,
+                33,
+                1,
+                66,
+                82,
+                94,
+                98
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -3.7467192689033495,
+              "weighted_bps": -10.528743446074063,
+              "profit_factor": 0.3141781051284928,
+              "weighted_bps_drawdown": 15.352008334535144,
+              "rejections": {
+                "VETO": 14,
+                "BUSY": 1
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -3.7467192689033495,
+              "weighted_bps": -10.528743446074063,
+              "profit_factor": 0.3141781051284928,
+              "weighted_bps_drawdown": 15.352008334535144,
+              "rejections": {
+                "VETO": 14,
+                "BUSY": 1
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -3.7467192689033495,
+              "weighted_bps": -10.528743446074063,
+              "profit_factor": 0.3141781051284928,
+              "weighted_bps_drawdown": 15.352008334535144,
+              "rejections": {
+                "VETO": 14,
+                "BUSY": 1
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 3,
+              "win": 2,
+              "net_bps_per_trade": 1.1919733201291443,
+              "weighted_bps": -1.2473449280736482,
+              "profit_factor": 0.7945272442520994,
+              "weighted_bps_drawdown": 6.070609816534729,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 1
+              },
+              "selected": [
+                15,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 4,
+              "win": 2,
+              "net_bps_per_trade": -3.7467192689033495,
+              "weighted_bps": -5.888044187073856,
+              "profit_factor": 0.4502964907881907,
+              "weighted_bps_drawdown": 10.711309075534936,
+              "rejections": {
+                "VETO": 14,
+                "BUSY": 1
+              },
+              "selected": [
+                12,
+                15,
+                83,
+                99
+              ],
+              "allowed_exceptions": 1,
+              "selected_exceptions": 1
+            },
+            "strict_exception_5": {
+              "n": 3,
+              "win": 2,
+              "net_bps_per_trade": 1.1919733201291443,
+              "weighted_bps": -1.2473449280736482,
+              "profit_factor": 0.7945272442520994,
+              "weighted_bps_drawdown": 6.070609816534729,
+              "rejections": {
+                "VETO": 15,
+                "BUSY": 1
+              },
+              "selected": [
+                15,
+                83,
+                99
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          },
+          "holdout": {
+            "baseline": {
+              "n": 7,
+              "win": 1,
+              "net_bps_per_trade": -11.940915206394996,
+              "weighted_bps": -41.79320322238249,
+              "profit_factor": 0.1736167371196473,
+              "weighted_bps_drawdown": 50.573632235377794,
+              "rejections": {
+                "VETO": 7,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                145,
+                149,
+                153,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_3": {
+              "n": 4,
+              "win": 1,
+              "net_bps_per_trade": -2.625048266569059,
+              "weighted_bps": -5.250096533138118,
+              "profit_factor": 0.625808989415585,
+              "weighted_bps_drawdown": 14.030525546133426,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_3": {
+              "n": 4,
+              "win": 1,
+              "net_bps_per_trade": -2.625048266569059,
+              "weighted_bps": -5.250096533138118,
+              "profit_factor": 0.625808989415585,
+              "weighted_bps_drawdown": 14.030525546133426,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_3": {
+              "n": 4,
+              "win": 1,
+              "net_bps_per_trade": -2.625048266569059,
+              "weighted_bps": -5.250096533138118,
+              "profit_factor": 0.625808989415585,
+              "weighted_bps_drawdown": 14.030525546133426,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "recovery_5": {
+              "n": 4,
+              "win": 1,
+              "net_bps_per_trade": -2.625048266569059,
+              "weighted_bps": -5.250096533138118,
+              "profit_factor": 0.625808989415585,
+              "weighted_bps_drawdown": 14.030525546133426,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "relaxed_exception_5": {
+              "n": 4,
+              "win": 1,
+              "net_bps_per_trade": -2.625048266569059,
+              "weighted_bps": -5.250096533138118,
+              "profit_factor": 0.625808989415585,
+              "weighted_bps_drawdown": 14.030525546133426,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            },
+            "strict_exception_5": {
+              "n": 4,
+              "win": 1,
+              "net_bps_per_trade": -2.625048266569059,
+              "weighted_bps": -5.250096533138118,
+              "profit_factor": 0.625808989415585,
+              "weighted_bps_drawdown": 14.030525546133426,
+              "rejections": {
+                "VETO": 10,
+                "BUSY": 1
+              },
+              "selected": [
+                131,
+                179,
+                189,
+                198
+              ],
+              "allowed_exceptions": 0,
+              "selected_exceptions": 0
+            }
+          }
+        },
+        "reasons": {
+          "recovery_3": {
+            "1": "BLOCK",
+            "12": "PASS",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "82": "BLOCK",
+            "83": "PASS",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "189": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_3": {
+            "1": "REGIME_BLOCK",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_3": {
+            "1": "REGIME_BLOCK",
+            "12": "NORMAL_ADMISSION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "recovery_5": {
+            "1": "BLOCK",
+            "12": "BLOCK",
+            "15": "PASS",
+            "33": "BLOCK",
+            "34": "BLOCK",
+            "35": "BLOCK",
+            "66": "BLOCK",
+            "82": "BLOCK",
+            "83": "PASS",
+            "94": "BLOCK",
+            "98": "BLOCK",
+            "99": "PASS",
+            "100": "PASS",
+            "131": "PASS",
+            "145": "BLOCK",
+            "149": "BLOCK",
+            "153": "BLOCK",
+            "179": "PASS",
+            "180": "PASS",
+            "189": "PASS",
+            "198": "PASS"
+          },
+          "relaxed_exception_5": {
+            "1": "REGIME_BLOCK",
+            "12": "BREAKOUT_EXCEPTION",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          },
+          "strict_exception_5": {
+            "1": "REGIME_BLOCK",
+            "12": "CONFIRMATION_BLOCK",
+            "15": "NORMAL_ADMISSION",
+            "33": "REGIME_BLOCK",
+            "34": "ABNORMAL_BLOCK",
+            "35": "REGIME_BLOCK",
+            "66": "REGIME_BLOCK",
+            "82": "REGIME_BLOCK",
+            "83": "NORMAL_ADMISSION",
+            "94": "ABNORMAL_BLOCK",
+            "98": "REGIME_BLOCK",
+            "99": "NORMAL_ADMISSION",
+            "100": "NORMAL_ADMISSION",
+            "131": "NORMAL_ADMISSION",
+            "145": "REGIME_BLOCK",
+            "149": "REGIME_BLOCK",
+            "153": "REGIME_BLOCK",
+            "179": "NORMAL_ADMISSION",
+            "180": "NORMAL_ADMISSION",
+            "189": "NORMAL_ADMISSION",
+            "198": "NORMAL_ADMISSION"
+          }
+        }
+      }
+    }
+  }
+]

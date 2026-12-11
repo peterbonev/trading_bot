@@ -1,0 +1,41 @@
+{
+  "broker_preflight": {
+    "exit_code": 2,
+    "result": "BLOCKED"
+  },
+  "command_notes": "Each suite ran in its own directory; r98b-r98f used PYTHONPATH=.. for repository sibling imports. One initial multi-module invocation from the repository root failed to resolve directory-local imports and was discarded as an invalid launch.",
+  "dukascopy_java_compile": {
+    "reason": "Maven executable absent; SDK not locally installed",
+    "result": "BLOCKED"
+  },
+  "github_actions_used": false,
+  "local_only": true,
+  "r88_selftest": {
+    "checks_passed": 37,
+    "result": "PASS",
+    "scope": "synthetic contract tests only; no history or model weights loaded"
+  },
+  "result": "PASS",
+  "unit_test_suites": {
+    "r89_capital_demo": 15,
+    "r91_broker_probe": 13,
+    "r92": 18,
+    "r93": 24,
+    "r94": 13,
+    "r95": 15,
+    "r96": 16,
+    "r97": 10,
+    "r97b": 17,
+    "r97c": 14,
+    "r97d": 19,
+    "r97e": 17,
+    "r98a": 19,
+    "r98b": 24,
+    "r98c": 19,
+    "r98d": 19,
+    "r98e": 19,
+    "r98f": 26
+  },
+  "unit_tests_failed": 0,
+  "unit_tests_passed": 317
+}

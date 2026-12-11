@@ -1,0 +1,53 @@
+{
+  "eurusd": {
+    "evaluation_minutes": 121955,
+    "cost_sensitivity": {
+      "0": {
+        "geometry_reject": 10
+      },
+      "1": {
+        "geometry_reject": 10
+      },
+      "2": {
+        "geometry_reject": 10
+      },
+      "5": {
+        "geometry_reject": 10
+      }
+    },
+    "proposal_sleeves": {
+      "SHORT_A": 2,
+      "SHORT_B": 1,
+      "LONG_A": 7
+    }
+  },
+  "xauusd": {
+    "evaluation_minutes": 116218,
+    "cost_sensitivity": {
+      "0": {
+        "geometry_pass": 3,
+        "no_next_bar_or_context": 3,
+        "geometry_reject": 2
+      },
+      "1": {
+        "geometry_pass": 3,
+        "no_next_bar_or_context": 3,
+        "geometry_reject": 2
+      },
+      "2": {
+        "geometry_pass": 3,
+        "no_next_bar_or_context": 3,
+        "geometry_reject": 2
+      },
+      "5": {
+        "geometry_reject": 4,
+        "geometry_pass": 1,
+        "no_next_bar_or_context": 3
+      }
+    },
+    "proposal_sleeves": {
+      "LONG_B": 2,
+      "SHORT_A": 6
+    }
+  }
+}

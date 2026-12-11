@@ -1,0 +1,36 @@
+{
+  "blockers": [
+    {
+      "detail": "Broker TCP access unavailable: Pepperstone refused connection; Dukascopy JForex endpoint network unreachable.",
+      "stage": "R102A/R102C",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "No cTrader OAuth app ID/secret/token/redirect or registered account authorization in process environment; actual registered app/approval status unknown.",
+      "stage": "R102C",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "No Dukascopy demo username/password available in process environment; no authenticated account session.",
+      "stage": "R102D",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "websocket-client, CPU ONNX Runtime, and Timestral weights absent. Maven absent, but official SDK compilation succeeded directly against official jars using the bundled JDK compiler module.",
+      "stage": "R102A/R103/R106",
+      "status": "BLOCKED"
+    },
+    {
+      "detail": "No native broker tick evidence; acquisition, contract qualification, inference and 12 strategy experiments not run.",
+      "stage": "R103-R107",
+      "status": "BLOCKED"
+    }
+  ],
+  "external_operator_action": [
+    "Use the existing approved cTrader application or complete official application approval; provide client ID, client secret and registered redirect URI only via secure local entry. Sign into the existing cTrader ID and grant accounts/view-only access.",
+    "Provide the existing Dukascopy demo username/password only through masked local prompt or approved secure storage.",
+    "Run from a private runtime/network where broker endpoints are reachable."
+  ],
+  "github_actions_used": false,
+  "orders_sent": 0
+}

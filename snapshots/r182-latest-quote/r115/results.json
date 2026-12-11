@@ -1,0 +1,153 @@
+[
+  {
+    "symbol": "eurusd",
+    "archive_sha256": "b7c23d20b9577588a8b13508d58fedbe487e569b7b8b5dd368bd1d2b61115de0",
+    "minutes": 371964,
+    "window": [
+      "2025-09-03T00:00:00+00:00",
+      "2026-01-01T00:00:00+00:00"
+    ],
+    "proposals": 10,
+    "geometry": {
+      "GEOMETRY_REJECT": 10
+    },
+    "forecast_latency": {
+      "H1": {
+        "batches": 113,
+        "median_batch_ms": 77.95402100009596,
+        "p95_batch_ms": 83.92296000001807,
+        "total_ms": 8712.63953399989,
+        "contexts": 1794
+      },
+      "H4": {
+        "batches": 23,
+        "median_batch_ms": 86.42768400000023,
+        "p95_batch_ms": 172.8903277998824,
+        "total_ms": 2232.879026999399,
+        "contexts": 353
+      }
+    },
+    "warning_states": {
+      "SIDEWAYS": 2263,
+      "STABLE": 521,
+      "WEAKENING": 80,
+      "REVERSAL_WARNING": 10,
+      "UNKNOWN": 6
+    },
+    "arms": {
+      "technical": {
+        "n": 0,
+        "win": 0,
+        "net_bps_per_trade": null,
+        "weighted_bps": 0,
+        "profit_factor": null,
+        "weighted_bps_drawdown": 0.0,
+        "rejections": {},
+        "sleeves": {}
+      },
+      "availability_control": {
+        "n": 0,
+        "win": 0,
+        "net_bps_per_trade": null,
+        "weighted_bps": 0,
+        "profit_factor": null,
+        "weighted_bps_drawdown": 0.0,
+        "rejections": {},
+        "sleeves": {}
+      },
+      "oracle": {
+        "n": 0,
+        "win": 0,
+        "net_bps_per_trade": null,
+        "weighted_bps": 0,
+        "profit_factor": null,
+        "weighted_bps_drawdown": 0.0,
+        "rejections": {},
+        "sleeves": {}
+      }
+    },
+    "warning_at_candidates": {},
+    "qualification": "HOLD",
+    "data": "HistData M1 bid-only diagnostic; no broker quotes or account replay"
+  },
+  {
+    "symbol": "xauusd",
+    "archive_sha256": "dd0b4dc6983c07fafd89ba83b0c7f514aa16977654eaeb4c9fc8884ed359d98e",
+    "minutes": 353891,
+    "window": [
+      "2025-09-03T00:00:00+00:00",
+      "2026-01-01T00:00:00+00:00"
+    ],
+    "proposals": 8,
+    "geometry": {
+      "GEOMETRY_REJECT": 4,
+      "SETTLED_PROXY": 1,
+      "NO_NEXT_BAR_OR_CONTEXT": 3
+    },
+    "forecast_latency": {
+      "H1": {
+        "batches": 120,
+        "median_batch_ms": 81.05165100005252,
+        "p95_batch_ms": 128.39471630010166,
+        "total_ms": 10581.273020000708,
+        "contexts": 1911
+      },
+      "H4": {
+        "batches": 27,
+        "median_batch_ms": 63.75980699999673,
+        "p95_batch_ms": 75.41196470006071,
+        "total_ms": 1713.0887510004413,
+        "contexts": 421
+      }
+    },
+    "warning_states": {
+      "SIDEWAYS": 1969,
+      "REVERSAL_WARNING": 6,
+      "STABLE": 827,
+      "WEAKENING": 78
+    },
+    "arms": {
+      "technical": {
+        "n": 1,
+        "win": 1,
+        "net_bps_per_trade": 1.8259479604049211,
+        "weighted_bps": 1.8259479604049211,
+        "profit_factor": null,
+        "weighted_bps_drawdown": 0.0,
+        "rejections": {},
+        "sleeves": {
+          "LONG_B": 1
+        }
+      },
+      "availability_control": {
+        "n": 1,
+        "win": 1,
+        "net_bps_per_trade": 1.8259479604049211,
+        "weighted_bps": 1.8259479604049211,
+        "profit_factor": null,
+        "weighted_bps_drawdown": 0.0,
+        "rejections": {},
+        "sleeves": {
+          "LONG_B": 1
+        }
+      },
+      "oracle": {
+        "n": 1,
+        "win": 1,
+        "net_bps_per_trade": 1.8259479604049211,
+        "weighted_bps": 1.8259479604049211,
+        "profit_factor": null,
+        "weighted_bps_drawdown": 0.0,
+        "rejections": {},
+        "sleeves": {
+          "LONG_B": 1
+        }
+      }
+    },
+    "warning_at_candidates": {
+      "STABLE": 1
+    },
+    "qualification": "HOLD",
+    "data": "HistData M1 bid-only diagnostic; no broker quotes or account replay"
+  }
+]

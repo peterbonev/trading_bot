@@ -1,0 +1,1 @@
+module.exports={uiPort:Number(process.env.R179_NR_PORT||17902),uiHost:'127.0.0.1',disableEditor:true,flowFile:'flows.json',credentialSecret:false,logging:{console:{level:'warn',metrics:false,audit:false}},functionGlobalContext:{},contextStorage:{default:{module:'memory'}},editorTheme:{projects:{enabled:false}}};

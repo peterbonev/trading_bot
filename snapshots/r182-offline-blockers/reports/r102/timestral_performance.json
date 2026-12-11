@@ -1,0 +1,15 @@
+{
+  "h1_latency_ms": null,
+  "h4_latency_ms": null,
+  "inference_intervals": [],
+  "invalid_forecasts": null,
+  "load_ms": null,
+  "median_ms": null,
+  "missing_contexts": null,
+  "onnxruntime_cpu_available": false,
+  "p95_ms": null,
+  "ram_delta_mb": null,
+  "status": "NOT_RUN",
+  "weights_available": false,
+  "weights_digest_verified": false
+}

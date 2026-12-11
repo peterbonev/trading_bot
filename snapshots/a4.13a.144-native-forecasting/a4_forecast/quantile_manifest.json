@@ -1,0 +1,47 @@
+{
+  "stage": "A4.13A.149",
+  "status": "HOLD",
+  "live_enabled": false,
+  "targets": [
+    "terminal_signed_log_bps",
+    "mfe_log_bps",
+    "mae_log_bps"
+  ],
+  "quantiles": [
+    0.05,
+    0.5,
+    0.95
+  ],
+  "horizons_minutes": [
+    5,
+    15,
+    30,
+    60
+  ],
+  "instruments": [
+    "XAUUSD",
+    "XAGUSD",
+    "EURUSD",
+    "GBPUSD"
+  ],
+  "regimes": [
+    "LOW",
+    "MID",
+    "HIGH"
+  ],
+  "directions": [
+    "LONG",
+    "SHORT"
+  ],
+  "qualified_parameters": [],
+  "validation": {
+    "synthetic_observations": 6000,
+    "fit_rows": 3600,
+    "holdout_rows": 1200,
+    "terminal_interval_coverage": 0.895,
+    "excursion_interval_coverage": 0.895,
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "market_qualified": false
+  }
+}

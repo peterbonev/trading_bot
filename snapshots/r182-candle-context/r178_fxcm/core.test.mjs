@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {validateQuote,CandleBook,riskPlan,shadowExit,SessionGate} from './core.mjs';
+const now=60000000,q={symbol:'EUR/USD',bid:1.1000,ask:1.1001,at:now};
+const a={currency:'USD',equity:100,usableMargin:100};
+const i={symbol:q.symbol,minQty:100,stepQty:100,maxQty:10000,usdPerPriceUnit:1,marginUsdPerQty:.04,roundTripFeeUsdPerQty:.00002};
+const p={account:a,instrument:i,quote:q,direction:1,stop:1.099,target:1.102,now};
+test('quote valid',()=>assert.equal(validateQuote(q,now),true));
+test('stale future crossed rejected',()=>{for(const z of [{...q,at:now-16000},{...q,at:now+1},{...q,ask:1.09}])assert.equal(validateQuote(z,now),false);});
+test('unknown contract fails closed',()=>assert.equal(riskPlan({...p,instrument:{...i,marginUsdPerQty:null}}).reason,'UNVERIFIED_INSTRUMENT'));
+test('quantity risk bounded',()=>{const r=riskPlan(p);assert.equal(r.admitted,true);assert.equal(r.qty,200);assert.ok(r.riskUsd<=.25);assert.ok(r.marginUsd<=25);});
+test('1000-unit minimum rejected',()=>assert.equal(riskPlan({...p,instrument:{...i,minQty:1000,stepQty:1000}}).reason,'MINIMUM_SIZE_OR_MARGIN'));
+test('non USD blocked',()=>assert.equal(riskPlan({...p,account:{...a,currency:'EUR'}}).admitted,false));
+test('wrong stop blocked',()=>assert.equal(riskPlan({...p,stop:1.10005}).admitted,false));
+test('bad risk reward blocked',()=>assert.equal(riskPlan({...p,target:1.1002}).reason,'NET_RR'));
+test('short uses bid and ask stop',()=>{const r=riskPlan({...p,direction:-1,stop:1.101,target:1.098});assert.ok(r.admitted);assert.equal(r.entry,q.bid);});
+test('long exits at bid, not mid',()=>{const r=riskPlan(p);assert.equal(shadowExit(r,{...q,bid:1.0989,ask:1.099},now).reason,'STOP');});
+test('stale exit cannot fabricate fill',()=>assert.equal(shadowExit(riskPlan(p),q,now+16000),null));
+test('candle only closes on next bucket, no synthetic gap',()=>{const b=new CandleBook();assert.equal(b.push(q).length,0);const r=b.push({...q,at:now+120000});assert.equal(r.find(x=>x.minutes===1).gap,true);assert.equal(b.push(q).length,0);});
+test('reconnect discards prior epoch data',()=>{const g=new SessionGate();const e=g.transition('CONNECTED');g.accountUpdate(a,e);g.quoteUpdate(q,e,now);assert.ok(g.ready(q.symbol,now));g.transition('DISCONNECTED');const e2=g.transition('CONNECTED');g.accountUpdate(a,e);g.quoteUpdate(q,e,now);assert.equal(g.ready(q.symbol,now),false);g.accountUpdate(a,e2);g.quoteUpdate(q,e2,now);assert.ok(g.ready(q.symbol,now));});
+import {candidate,admitSol} from './strategy.mjs';
+test('unqualified model cannot admit',()=>assert.equal(admitSol({qualified:false}).reason,'MODEL_NOT_QUALIFIED'));
+test('missing higher frame blocks candidate',()=>assert.equal(candidate({at:now,price:1.1}),null));
+test('directional confluence required',()=>{
+ const x={complete:true,at:now,regime:1,macd:1,roc:1,rsi:50,bbLower:1,bbUpper:2,R_stage:2};
+ const e={at:now,price:1.1,H4:x,H1:x,M15:x};assert.equal(candidate(e).direction,1);
+ assert.equal(candidate({...e,H4:{...x,regime:-1}}),null);
+});
+test('wrong served model blocked',()=>assert.equal(admitSol({qualified:true,candidate:{direction:1,asOf:now},model:'other',decision:'APPROVE',decisionAt:now,now,planInput:p}).admitted,false));
+test('risk reduction never increases quantity',()=>{
+ const c={qualified:true,candidate:{direction:1,asOf:now},model:'gpt-6-sol',decisionAt:now,now,planInput:p};
+ assert.ok(admitSol({...c,decision:'REDUCE'}).qty<=admitSol({...c,decision:'APPROVE'}).qty);
+});

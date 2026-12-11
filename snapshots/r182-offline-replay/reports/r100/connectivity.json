@@ -1,0 +1,46 @@
+{
+  "attempted_utc": "2026-11-28T18:42:20Z",
+  "authenticated": false,
+  "endpoints": {
+    "dukascopy_jforex_bootstrap": {
+      "dns": "resolved",
+      "dns_ms": 135.89,
+      "errno": 101,
+      "host": "platform.dukascopy.com",
+      "port": 443,
+      "tcp": "network unreachable",
+      "tcp_ms": 176.37,
+      "tls": "not reached"
+    },
+    "dukascopy_reference_feed": {
+      "dns": "resolved",
+      "dns_ms": 59.5,
+      "errno": 111,
+      "host": "datafeed.dukascopy.com",
+      "port": 443,
+      "tcp": "refused",
+      "tcp_ms": 1126.85,
+      "tls": "not reached"
+    },
+    "pepperstone_ctrader_demo": {
+      "dns": "resolved",
+      "dns_ms": 5078.18,
+      "errno": 111,
+      "host": "demo.ctraderapi.com",
+      "port": 5036,
+      "tcp": "refused",
+      "tcp_ms": 58.92,
+      "tls": "not reached"
+    }
+  },
+  "interpretation": "This runtime could not establish TCP/TLS broker connectivity; errors do not establish a broker outage.",
+  "method": "python r99/broker_preflight.py plus timed DNS/TCP/TLS probe under temporary network-enabled command permission",
+  "preflight_dependencies": {
+    "git": true,
+    "java": true,
+    "mvn": false,
+    "numpy": true,
+    "onnxruntime": false,
+    "websocket": false
+  }
+}

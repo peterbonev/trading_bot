@@ -1,0 +1,193 @@
+{
+  "actual_market_ticks": 0,
+  "actual_model_contexts": 0,
+  "execution_enabled": false,
+  "fixture_gap_reset": {
+    "admission": "HOLD",
+    "candle_sha256": "5dcec3f18d1b084f2bbd90c547c57f659a8cc921f73460378f2078bcd3d662bb",
+    "candles": {
+      "D1": 10,
+      "H1": 286,
+      "H4": 70,
+      "M1": 17278,
+      "M15": 1150,
+      "M5": 3454
+    },
+    "complete_candles": {
+      "D1": 10,
+      "H1": 286,
+      "H4": 70,
+      "M1": 17278,
+      "M15": 1150,
+      "M5": 3454
+    },
+    "counts": {
+      "discarded_higher_windows": 5,
+      "discarded_open_minutes": 1,
+      "evaluation_observed_minutes": 17280,
+      "evaluation_ticks": 17280,
+      "long_gap_ms": 172860000,
+      "long_gap_resets": 1,
+      "terminal_higher_windows": 5,
+      "terminal_open_minutes": 1,
+      "ticks": 17280
+    },
+    "data_qualified": false,
+    "end_ms": 1209600000,
+    "evaluation_start_ms": 0,
+    "execution_enabled": false,
+    "forecast_availability": "SYNCHRONOUS_DIAGNOSTIC_ONLY",
+    "forecast_origins": {},
+    "forecast_qualified": false,
+    "forecast_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "kind": "R167_PAIRED_DIAGNOSTIC1",
+    "predictor_invoked": false,
+    "start_ms": 0,
+    "symbol": "EURUSD",
+    "technical_readiness": {
+      "H1_momentum": 218,
+      "H1_regime": 188,
+      "H4_momentum": 2,
+      "M15_momentum": 1082,
+      "M15_regime": 1052
+    },
+    "technical_sha256": "2cbd4435466f75d1e51d06d140ade75c8dc446d0b23e2cef8439e2d809f934b3"
+  },
+  "fixture_synchronous_predictor": {
+    "admission": "HOLD",
+    "candle_sha256": "a04f27f86f1f383d89ae5c78e03e514cd4cd60e2e2e1be7c4d7e9e25cc2c29b1",
+    "candles": {
+      "D1": 0,
+      "H1": 16,
+      "H4": 4,
+      "M1": 999,
+      "M15": 66,
+      "M5": 199
+    },
+    "complete_candles": {
+      "D1": 0,
+      "H1": 16,
+      "H4": 4,
+      "M1": 999,
+      "M15": 66,
+      "M5": 199
+    },
+    "counts": {
+      "evaluation_observed_minutes": 1000,
+      "evaluation_ticks": 1000,
+      "forecast_attempts": 944,
+      "forecast_checks": 199,
+      "forecast_failures": 0,
+      "forecast_ready": 70,
+      "terminal_higher_windows": 5,
+      "terminal_open_minutes": 1,
+      "ticks": 1000
+    },
+    "data_qualified": false,
+    "end_ms": 60000000,
+    "evaluation_start_ms": 0,
+    "execution_enabled": false,
+    "forecast_availability": "SYNCHRONOUS_DIAGNOSTIC_ONLY",
+    "forecast_origins": {
+      "M1": 872,
+      "M5": 72
+    },
+    "forecast_qualified": false,
+    "forecast_sha256": "742bd4e98f75cf62cf7d3d8db184bbdc9d731f2474ccc8052cbd67b2c84c2e6f",
+    "kind": "R167_PAIRED_DIAGNOSTIC1",
+    "predictor_invoked": true,
+    "start_ms": 0,
+    "symbol": "EURUSD",
+    "technical_readiness": {
+      "M15_momentum": 32,
+      "M15_regime": 17
+    },
+    "technical_sha256": "349116cfafc7ecbe3051609f5c5c90ed8b7f3b9d321f919aa3317aecc7c827b5"
+  },
+  "inventory": [
+    {
+      "admission": "HOLD",
+      "coverage_verified": false,
+      "end_ms": 1795824000000,
+      "execution_enabled": false,
+      "expected_months": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "missing": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "present": [],
+      "start_ms": 1785456000000,
+      "symbol": "EURUSD"
+    },
+    {
+      "admission": "HOLD",
+      "coverage_verified": false,
+      "end_ms": 1795824000000,
+      "execution_enabled": false,
+      "expected_months": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "missing": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "present": [],
+      "start_ms": 1785456000000,
+      "symbol": "GBPUSD"
+    },
+    {
+      "admission": "HOLD",
+      "coverage_verified": false,
+      "end_ms": 1795824000000,
+      "execution_enabled": false,
+      "expected_months": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "missing": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "present": [],
+      "start_ms": 1785456000000,
+      "symbol": "USDJPY"
+    }
+  ],
+  "kind": "R167_FIXTURE_AND_PREFLIGHT1",
+  "model_probe": {
+    "admission": "HOLD",
+    "execution_enabled": false,
+    "forecast_qualified": false,
+    "inference_run": false,
+    "kind": "R166_MODEL_PROBE1",
+    "model_loaded": false,
+    "reason": "MODEL_MISSING",
+    "sha256": null,
+    "versions": {
+      "numpy": "2.3.5",
+      "onnxruntime": null
+    }
+  }
+}

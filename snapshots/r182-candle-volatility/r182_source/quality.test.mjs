@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {SourceQuality,canonicalTick} from './quality.mjs';
+import {auditFile} from './audit.mjs';
+const T=Date.UTC(2025,0,1),D=86400000;
+const config=(extra={})=>({source:'SYNTHETIC',symbol:'EUR/USD',start:T,end:T+120*D,sessions:[{start:T,end:T+4000}],calendarSha256:'a'.repeat(64),maxGapMs:2000,brokerSequenceMode:'CONTIGUOUS',...extra});
+const q=(seq,delta,extra={})=>({seq,at:T+delta,receivedAt:T+delta+10,brokerSeq:100+seq,bid:'1.1',ask:'1.10001',...extra});
+function run(rows,c=config()){const x=new SourceQuality(c);for(const t of rows)x.push(t);return x.finish();}
+test('same-millisecond quotes kept in arrival order, distinct price and digest',()=>{const rows=[q(0,0),q(1,0,{bid:'1.100005'}),q(2,2000)];const a=run(rows);assert.equal(a.ticks,3);assert.equal(a.sameMillisecond,1);assert.equal(a.exactOpenBoundaries,1);assert.equal(a.gapCount,0);assert.equal(a.normalizedSha256,createHash('sha256').update(rows.map(canonicalTick).join('\n')+'\n').digest('hex'));assert.equal(a.ordersAuthorized,false);});
+test('capture duplicate, jump, nonzero start and timestamp reversal fail closed',()=>{for(const t of [q(0,1),q(2,1),q(1,0)]){const x=new SourceQuality(config());x.push(q(0,1));assert.throws(()=>x.push(t));assert.throws(()=>x.finish(),/STOPPED/);}assert.throws(()=>run([q(1,0)]),/CAPTURE_SEQUENCE/);});
+test('broker gap in contiguous mode stops',()=>assert.throws(()=>run([q(0,0),q(1,1000,{brokerSeq:103})]),/BROKER_SEQUENCE_GAP/));
+test('monotonic broker jumps retained but unqualified',()=>{const a=run([q(0,0),q(1,2000,{brokerSeq:103})],config({brokerSequenceMode:'MONOTONIC'}));assert.equal(a.brokerSequenceJumps,1);assert.ok(a.blockers.includes('BROKER_SEQUENCE_JUMPS_UNVERIFIED'));});
+test('historical unknown receipts and broker sequence not fabricated',()=>{const a=run([q(0,0,{receivedAt:null,brokerSeq:null}),q(1,2000,{receivedAt:null,brokerSeq:null})],config({brokerSequenceMode:'UNAVAILABLE'}));assert.equal(a.missingReceipt,2);assert.ok(a.blockers.includes('LATENCY_UNOBSERVED'));assert.ok(a.blockers.includes('BROKER_SEQUENCE_UNOBSERVED'));});
+test('receipt reversal, mixed receipt mode and pre-source receipt rejected',()=>{for(const t of [q(1,0,{receivedAt:T+9}),q(1,0,{receivedAt:null}),q(1,1000,{receivedAt:T})])assert.throws(()=>run([q(0,0),t]));});
+test('closed session excluded from gap accounting; no calendar inference',()=>{const c=config({sessions:[{start:T,end:T+4000},{start:T+D,end:T+D+4000}]});const a=run([q(0,0),q(1,2000),q(2,D),q(3,D+2000)],c);assert.equal(a.gapCount,0);assert.equal(a.expectedOpenBoundaries,2);assert.equal(a.exactOpenBoundaries,2);});
+test('unobserved whole session and leading/trailing open gaps remain visible',()=>{const c=config({sessions:[{start:T,end:T+10000},{start:T+D,end:T+D+4000}]});const a=run([q(0,3000),q(1,6000)],c);assert.equal(a.gapCount,4);assert.equal(a.gapMillis,14000);assert.equal(a.missingOpenBoundaries,2);assert.ok(a.blockers.includes('MISSING_EXACT_OPEN_BOUNDARIES'));});
+test('session close is exclusive, outside-session quotes are retained and flagged',()=>{const a=run([q(0,0),q(1,2000),q(2,4000)]);assert.equal(a.outsideSession,1);assert.equal(a.ticks,3);assert.ok(a.blockers.includes('OUTSIDE_SESSION_QUOTES'));});
+test('reject overlapping, empty, outside-window or malformed calendars',()=>{for(const sessions of [[],[{start:T,end:T+10},{start:T+9,end:T+20}],[{start:T-1,end:T+1}],[{start:T,end:T}]])assert.throws(()=>new SourceQuality(config({sessions})));});
+test('bad price, hidden fields, undeclared sequence and invalid receipt reject',()=>{for(const t of [q(0,0,{ask:'1.0'}),q(0,0,{bid:'1e0'}),q(0,0,{extra:1}),q(0,0,{brokerSeq:null})])assert.throws(()=>run([t]));assert.throws(()=>run([q(0,0)],config({brokerSequenceMode:'UNAVAILABLE'})));});
+test('empty source HOLD, no qualification even for gap-free complete source',()=>{assert.ok(run([]).blockers.includes('EMPTY_SOURCE'));const a=run([q(0,0),q(1,2000)]);assert.equal(a.qualified,false);assert.equal(a.status,'HOLD');assert.ok(a.blockers.includes('SOURCE_PROVENANCE_UNVERIFIED'));});
+test('file digest binds every byte; noncanonical input rejected',async t=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'r182h2-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));const p=path.join(d,'ticks.jsonl'),raw=[q(0,0),q(1,2000)].map(canonicalTick).join('\n')+'\n';fs.writeFileSync(p,raw);const a=await auditFile(config(),p);assert.equal(a.rawSha256,createHash('sha256').update(raw).digest('hex'));assert.equal(a.rawSha256,a.normalizedSha256);for(const s of [raw.trimEnd(),raw.replace('"seq":0','"seq":0,"seq":0'),raw.replace('\n','\r\n'),raw.replace('"seq":0','"seq": 0')]){fs.writeFileSync(p,s);await assert.rejects(auditFile(config(),p));}});

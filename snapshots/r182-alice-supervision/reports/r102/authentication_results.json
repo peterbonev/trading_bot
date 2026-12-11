@@ -1,0 +1,24 @@
+{
+  "dukascopy": {
+    "account_identity": "NOT_VERIFIED",
+    "authenticated_demo": "NOT_VERIFIED",
+    "classification": "HOLD",
+    "credentials_present": false,
+    "history_request": "NOT_RUN",
+    "mock_session": "PASS",
+    "official_sdk_compile": "PASS",
+    "reason": "No existing demo username/password are present, and bootstrap endpoint TCP is unreachable from this runtime."
+  },
+  "orders_sent": 0,
+  "pepperstone": {
+    "application_approval": "NOT_VERIFIED",
+    "authenticated_demo": "NOT_VERIFIED",
+    "classification": "HOLD",
+    "credentials_present": false,
+    "mock_test_count": 23,
+    "mock_tests": "PASS",
+    "read_only_account_request": "NOT_RUN",
+    "reason": "No cTrader OAuth/app credentials are present, and demo endpoint TCP is refused from this runtime."
+  },
+  "private_account_identifiers_recorded": false
+}

@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixtureBars} from '../r180_technical/fixture.mjs';
+import {SYMBOLS} from '../r178_fxcm/core.mjs';
+import {freeze,portfolio,H} from './replay.mjs';
+const T=Date.UTC(2025,0,1),D=86400000,C=T+32280*60000;
+const tick=(seq,at,mid=1.1)=>({seq,at,receivedAt:at+10,brokerSeq:seq,bid:(mid-.000005).toFixed(9),ask:(mid+.000005).toFixed(9)});
+const config={sources:Object.fromEntries(SYMBOLS.map(symbol=>[symbol,{source:'SYNTHETIC',symbol,start:T,end:T+120*D,sessions:[{start:T,end:symbol==='XAU/USD'?T+4000:C+H+2000}],calendarSha256:'a'.repeat(64),maxGapMs:2000,brokerSequenceMode:'CONTIGUOUS'}])),instruments:Object.fromEntries(SYMBOLS.map(symbol=>[symbol,{symbol,minQty:100,stepQty:100,maxQty:10000,usdPerPriceUnit:1,marginUsdPerQty:.04,roundTripFeeUsdPerQty:.000005}])),account:{currency:'USD',equity:100,usableMargin:100},virtualEquity:100};
+function* ticks(d){let seq=0,last;for(const b of fixtureBars(d,32280)){for(let i=0;i<30;i++)yield tick(seq++,b.at-60000+i*2000,i===0?b.o:i===1?b.h:i===2?b.l:b.c);last=b;}yield tick(seq++,C,last.c);for(let x=2000;x<=H;x+=2000)yield tick(seq++,C+x,last.c-d*(x>=600000?.00007:0));}
+const make=()=>({'EUR/USD':ticks(1),'GBP/USD':ticks(-1),'XAU/USD':[tick(0,T),tick(1,T+2000)]});
+test('raw quote stream: completed M1 adverse band exits both directions before SL or horizon',()=>{const m=freeze(config,make());assert.equal(m.candidates.length,2);for(const candidate of m.candidates){const d={manifestId:m.id,rows:m.candidates.map(c=>({id:c.id,at:c.receivedAt+500,verdict:c.id===candidate.id?'APPROVE':'REJECT',reservedNanoUsd:40960000}))};const r=portfolio(m,make(),d);const entry=r.logs.find(x=>x.type==='ENTRY'),exit=r.logs.find(x=>x.type==='EXIT');assert.ok(entry&&exit);assert.equal(entry.id,candidate.id);assert.equal(exit.id,candidate.id);assert.equal(exit.reason,'M1_ADVERSE_BAND');assert.equal(exit.sourceAt,C+660000);assert.equal(exit.at,exit.sourceAt+10);assert.ok(candidate.plan.direction*(exit.price-candidate.plan.stop)>0);assert.ok(candidate.plan.direction*(candidate.plan.target-exit.price)>0);assert.ok(exit.sourceAt<C+H);assert.equal(r.openPositions.length,0);assert.equal(r.ordersAuthorized,false);console.log('M1_RAW',JSON.stringify({symbol:candidate.symbol,direction:candidate.plan.direction,stop:candidate.plan.stop,entry,exit}));}});

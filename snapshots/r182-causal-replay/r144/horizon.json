@@ -1,0 +1,16 @@
+{
+  "start_utc": "2026-07-31T00:00:00+00:00",
+  "end_utc_exclusive": "2026-11-28T00:00:00+00:00",
+  "start_ms": 1785456000000,
+  "end_ms": 1795824000000,
+  "symbols": [
+    "EURUSD",
+    "GBPUSD",
+    "USDJPY"
+  ],
+  "hourly_windows_per_symbol": 2880,
+  "total_hourly_windows": 8640,
+  "actual_imported_windows": 0,
+  "market_coverage_verified": false,
+  "decision": "HOLD"
+}

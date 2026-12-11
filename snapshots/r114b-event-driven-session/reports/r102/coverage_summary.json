@@ -1,0 +1,44 @@
+{
+  "coverage": {
+    "dukascopy_XAGUSD": {
+      "calendar_qualified": false,
+      "candles": null,
+      "fraction": null,
+      "intervals": [],
+      "status": "NOT_MEASURED"
+    },
+    "dukascopy_XAUUSD": {
+      "calendar_qualified": false,
+      "candles": null,
+      "fraction": null,
+      "intervals": [],
+      "status": "NOT_MEASURED"
+    },
+    "pepperstone_XAGUSD": {
+      "calendar_qualified": false,
+      "candles": null,
+      "fraction": null,
+      "intervals": [],
+      "status": "NOT_MEASURED"
+    },
+    "pepperstone_XAUUSD": {
+      "calendar_qualified": false,
+      "candles": null,
+      "fraction": null,
+      "intervals": [],
+      "status": "NOT_MEASURED"
+    }
+  },
+  "evaluation_interval_utc": [
+    "2026-07-31T00:00:00Z",
+    "2026-11-28T00:00:00Z exclusive"
+  ],
+  "timeframes": [
+    "M1",
+    "M5",
+    "M15",
+    "H1",
+    "H4",
+    "D1"
+  ]
+}

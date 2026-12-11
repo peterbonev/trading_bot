@@ -1,0 +1,165 @@
+{
+  "date": "2026-12-11",
+  "snapshots": [
+    {
+      "branch": "a4.13a.144-native-forecasting",
+      "commit": "fc410ec79b26ec9c0df4b7f8c8bb125a911b656e",
+      "tree": "671d19c69cb1fe198b9bd3400924760229563f98"
+    },
+    {
+      "branch": "main",
+      "commit": "9590d61fdbf3f1d13183fbddc2f0163b730d1717",
+      "tree": "8a92748a21ae70a14c6dea8b3eb36f2d51ca8fd0"
+    },
+    {
+      "branch": "r114b-event-driven-session",
+      "commit": "f68ad34f62c5e1bf6d0a3b527c0c95e7977ecd3f",
+      "tree": "ae4b2e616751b7af87753f88cc750732d9e16c16"
+    },
+    {
+      "branch": "r155-risk-input-contract",
+      "commit": "70713c64483e3bfa9dd7daea1034a1a55766da36",
+      "tree": "9cde7d52b3423cff2f808e5038e98c1ebcef3b81"
+    },
+    {
+      "branch": "r172-cohort-recovery",
+      "commit": "69d37c3e2523071c0efd8aa1ca271b3a83a45d5d",
+      "tree": "ebc09bbf0597337cc33fd94abe6545ae785c07e4"
+    },
+    {
+      "branch": "r178-fxcm-demo",
+      "commit": "c584848cd219466e174f8ff097bddb71946b61d0",
+      "tree": "2df1e5de4a09d6ffd666031cf58d8ff773b3089d"
+    },
+    {
+      "branch": "r179-nodered",
+      "commit": "b0b6196c7d4b9a2de670da856677efc7e5a0051e",
+      "tree": "08b226558eb05c80b6d466985bede9433eeca4c1"
+    },
+    {
+      "branch": "r180-technical",
+      "commit": "0945588bfad8e276c786db0c8f8f5934437c77b5",
+      "tree": "7038006b42ffd520eadb5aba88390aca0cbda57e"
+    },
+    {
+      "branch": "r181-icm-fix",
+      "commit": "1821c110b910d6a48b47741dd780b12895b51463",
+      "tree": "6730093f980579366579e2d0089697de063caaa5"
+    },
+    {
+      "branch": "r181-mcp-oauth",
+      "commit": "2d6922bd6ef944e580136285bbdb01a94e96189c",
+      "tree": "65cf83080ce4734ba19842fc8e40bbddb61d4d4c"
+    },
+    {
+      "branch": "r182-alice-runtime",
+      "commit": "bc85225fc6b2bc9aaa21530b6bb64916a759fcb4",
+      "tree": "b7c2aef599e47956b534cac704c99226fd2a9076"
+    },
+    {
+      "branch": "r182-alice-supervision",
+      "commit": "a4e66831da5f565d04cfc2bd8711de3aa6dcde99",
+      "tree": "b57a4211e7d5f1d7a7bf54b3857904691f869b88"
+    },
+    {
+      "branch": "r182-candle-calibration",
+      "commit": "af80cff8c720b3507d29a28fe44fecc926396601",
+      "tree": "9f08b4cffa741b92b71ba97f3c6e26874d82d92f"
+    },
+    {
+      "branch": "r182-candle-common-target",
+      "commit": "2b7e8c26c8b91f2ff12e9b61aa9d4055ce2b052f",
+      "tree": "18f511c30d047438fb06f39fe1e69166381a44b8"
+    },
+    {
+      "branch": "r182-candle-context",
+      "commit": "e9519430dac5319cf6102525be0b5e6347f1de1a",
+      "tree": "297329db9866cba007fd68490431c0f54d43a8f3"
+    },
+    {
+      "branch": "r182-candle-diagnosis",
+      "commit": "75a4305c7260642622fc2c43511dc013757b12ff",
+      "tree": "c7eaa6b6ca03f38b64a7bb095b4ce30c0bc8ece4"
+    },
+    {
+      "branch": "r182-candle-events",
+      "commit": "4f3578739ee1966848bd867912ac0a0aef6aabd0",
+      "tree": "e25225f513fa9b7e9eee2a39560d67c6924dadc9"
+    },
+    {
+      "branch": "r182-candle-portfolio",
+      "commit": "b1b8dc4180e5e65ee7d1f47143a966518322df6b",
+      "tree": "aad5a62f0351972ddee24db0066ff64ce622c818"
+    },
+    {
+      "branch": "r182-candle-reliability",
+      "commit": "bc29356306cce85df373e1d8d000daffc52bdd8a",
+      "tree": "dc117c16a2d234b9a52d54e36fa96ddf2178e6fb"
+    },
+    {
+      "branch": "r182-candle-sequence",
+      "commit": "c68cadd8fd6fa14e38377c45d6aa3f16e0f2307e",
+      "tree": "bcb4f21ff40aecf0d24000b62b1251d39f0e76dd"
+    },
+    {
+      "branch": "r182-candle-volatility",
+      "commit": "77a7c258043cfa96bfaa0a8990b99c9a374e5219",
+      "tree": "36f0b0ae03d7160a64cb2f52beb04a1496de3a7d"
+    },
+    {
+      "branch": "r182-causal-replay",
+      "commit": "70c8f68f082495123c4415193d67b43c16fb442e",
+      "tree": "351b86a3b6114c7659f0940533d6a1588da67033"
+    },
+    {
+      "branch": "r182-evidence-integration",
+      "commit": "ea6f774df115d21f03b1d01bb3002c510f2559c5",
+      "tree": "0044914be255978bc115266d65bdaada72d8d1d5"
+    },
+    {
+      "branch": "r182-historical-liquidity",
+      "commit": "947c9d5cbece118563c46ae3cf61592f78e763de",
+      "tree": "b492b5de5b3050d0877e11b5ea6dc236ca6f5d53"
+    },
+    {
+      "branch": "r182-historical-replay",
+      "commit": "159cb800f9a558f7f8e481d1b653387f830622b8",
+      "tree": "84071c17c6b52efe834055445edd50164365f60d"
+    },
+    {
+      "branch": "r182-inference-journal",
+      "commit": "1483bfa9f3de720046fee56c713c644598f1e28c",
+      "tree": "41a77cfdf94d0343d4c479bba12f87d37061292d"
+    },
+    {
+      "branch": "r182-latest-quote",
+      "commit": "4f8b9ea3f3d8330505bf9dc9ca4084e8f602e546",
+      "tree": "6c3a840ef02cdcb1be75f747d1ecf76bf74e2415"
+    },
+    {
+      "branch": "r182-offline-blockers",
+      "commit": "cbb68e5ddc21c38296aed32b8f4aba352de9dd51",
+      "tree": "14b788544b6d4c3058732663358dbf6171195a2d"
+    },
+    {
+      "branch": "r182-offline-replay",
+      "commit": "5a09cb516760fcae3eba8cbcbf1187705c9b9e7c",
+      "tree": "5cc831a313bf040eb68e0f80848a0dfff6d782f7"
+    },
+    {
+      "branch": "r182-sequenced-source",
+      "commit": "c1a918186f9ce615cf9ddaa37e903736c2b62192",
+      "tree": "c6544958289a26160307702ec9612dcb490492a1"
+    },
+    {
+      "branch": "r182-sol-boundary",
+      "commit": "b896b1891fa0234ab22dea8105b0f548fc6881eb",
+      "tree": "47e9807b33e22d49bc270ef0aded6c28f4d5be50"
+    },
+    {
+      "branch": "r182-sol-qualification",
+      "commit": "fa8a4c61b5e6a97c509ebaa65f78c8791df13727",
+      "tree": "b91cf657da33acb2f0d6dcf6362ea623e58e2735"
+    }
+  ]
+}

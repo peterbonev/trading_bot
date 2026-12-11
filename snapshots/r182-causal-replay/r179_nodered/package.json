@@ -1,0 +1,9 @@
+{
+  "name": "r179-fxcm-orchestration",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {"node": ">=24"},
+  "dependencies": {"node-red": "5.0.10"},
+  "scripts": {"test": "node --test ../r178_fxcm/*.test.mjs integration.test.mjs"}
+}

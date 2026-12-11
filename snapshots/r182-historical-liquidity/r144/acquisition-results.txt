@@ -1,0 +1,5 @@
+Actual public HTTPS sample requests, 2026-11-30, requested hour 2026-11-27 12:00–13:00 UTC:
+EURUSD HTTP 429 bytes 109
+GBPUSD HTTP 429 bytes 109
+USDJPY HTTP 429 bytes 109
+No successful files, no imported actual ticks. Error response bodies not committed or interpreted as empty market files. No further public requests made following this initial three-symbol probe. No requester-pays S3 download.

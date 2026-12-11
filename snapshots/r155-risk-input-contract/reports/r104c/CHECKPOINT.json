@@ -1,0 +1,35 @@
+{
+  "project": "R104C actual Dukascopy JForex demo authentication",
+  "current_stage": "Actual auth attempted; blocked awaiting reachable raw JForex TCP session",
+  "completed_stages": [
+    "Fetched origin/main and fast-forwarded clean checkout to 5c034fa483a8bd9f650b4bdbc4335945fed156fd.",
+    "Measured default and network-enabled DNS/TCP/TLS and proxy routes separately.",
+    "Downloaded official JForex SDK 3.6.51 over TLS (45,317 bytes); publisher checksum sidecars unavailable. Installed Apache Maven 3.9.11 in /tmp and verified its published SHA-512.",
+    "Fixed launcher to use configured TLS proxy for bootstrap preflight and to compile only the integration sources against official SDK dependency jars.",
+    "Official SDK dependency resolution and R101/R94/R104 source compilation passed.",
+    "Two real JForex connection attempts made with existing demo credentials through masked/no-echo terminal input; no session reached authenticated DEMO verification.",
+    "Pushed and remotely verified R104C code and sanitized evidence at 0524c683c2741888165916b6f617a8e7695186a8."
+  ],
+  "pending_stages": [
+    "Authenticate existing Dukascopy demo account and confirm account identity plus IEngine.Type.DEMO.",
+    "Retrieve account-bound XAUUSD and XAGUSD instrument specifications.",
+    "Acquire both ten-minute historical tick windows and import through the R94 importer.",
+    "Record actual counts/spreads/durations and verify both required completion markers."
+  ],
+  "verified_tests": {
+    "python_py_compile": "PASS",
+    "official_sdk_dependency_resolution": "PASS",
+    "official_sdk_integration_compile": "PASS",
+    "actual_jforex_attempts": 2,
+    "authenticated_demo": "HOLD_TIMEOUT",
+    "sample_import": "NOT_RUN"
+  },
+  "last_validated_commit": "0524c683c2741888165916b6f617a8e7695186a8",
+  "last_successfully_pushed_commit": "0524c683c2741888165916b6f617a8e7695186a8",
+  "last_remote_head_verified": "0524c683c2741888165916b6f617a8e7695186a8",
+  "remaining_blockers": [
+    "Direct outbound TCP to Dukascopy API endpoint port 10443 is refused in the managed Codex runtime; SDK client did not honor configured Java HTTP/HTTPS proxy properties and timed out.",
+    "No separate operator-host shell is exposed in this task environment; operator-host connectivity remains unverified."
+  ],
+  "exact_next_executable_operation": "Run the committed r104/run_jforex.py from a private POSIX host/runtime that allows outbound TCP to the Dukascopy API endpoint on port 10443; enter the existing demo credentials through its masked console prompt; require AUTHENTICATED_DEMO_PASS, inspect both INSTRUMENT_SPEC lines, acquire/import both samples, and preserve only sanitized summaries."
+}

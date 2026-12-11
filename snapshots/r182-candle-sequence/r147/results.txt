@@ -1,0 +1,93 @@
+test_bands (test_events.Tests.test_bands) ... ok
+test_batch_parity (test_events.Tests.test_batch_parity) ... ok
+test_epoch (test_events.Tests.test_epoch) ... ok
+test_higher_frames (test_events.Tests.test_higher_frames) ... ok
+test_indicator_reset (test_events.Tests.test_indicator_reset) ... ok
+test_journal (test_events.Tests.test_journal) ... ok
+test_missing (test_events.Tests.test_missing) ... ok
+test_missing_exposure (test_events.Tests.test_missing_exposure) ... ok
+test_orchestrated_epoch (test_events.Tests.test_orchestrated_epoch) ... ok
+test_orchestrated_exit (test_events.Tests.test_orchestrated_exit) ... ok
+test_partial (test_events.Tests.test_partial) ... ok
+test_prefix_and_no_flush (test_events.Tests.test_prefix_and_no_flush) ... ok
+test_protection (test_events.Tests.test_protection) ... ok
+test_regression (test_events.Tests.test_regression) ... ok
+test_short (test_events.Tests.test_short) ... ok
+test_symbols (test_events.Tests.test_symbols) ... ok
+test_target (test_events.Tests.test_target) ... ok
+test_trailing (test_events.Tests.test_trailing) ... ok
+test_alignment (test_forecast.Tests.test_alignment) ... ok
+test_epoch_reset (test_forecast.Tests.test_epoch_reset) ... ok
+test_future_availability (test_forecast.Tests.test_future_availability) ... ok
+test_gap (test_forecast.Tests.test_gap) ... ok
+test_missing_origin (test_forecast.Tests.test_missing_origin) ... ok
+test_predictor_failure_exit (test_forecast.Tests.test_predictor_failure_exit) ... ok
+test_warmup (test_forecast.Tests.test_warmup) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 0.349s
+
+OK
+test_aggregate (test_candles.Tests.test_aggregate) ... ok
+test_all_frames (test_candles.Tests.test_all_frames) ... ok
+test_boundary (test_candles.Tests.test_boundary) ... ok
+test_crossed_recovery (test_candles.Tests.test_crossed_recovery) ... ok
+test_invalid (test_candles.Tests.test_invalid) ... ok
+test_mid_exact (test_candles.Tests.test_mid_exact) ... ok
+test_no_fill (test_candles.Tests.test_no_fill) ... ok
+test_no_future (test_candles.Tests.test_no_future) ... ok
+test_partial (test_candles.Tests.test_partial) ... ok
+test_r93_missing_page (test_candles.Tests.test_r93_missing_page) ... ok
+test_r94_integration (test_candles.Tests.test_r94_integration) ... ok
+test_same_ms_independent (test_candles.Tests.test_same_ms_independent) ... ok
+test_same_ms_paired (test_candles.Tests.test_same_ms_paired) ... ok
+test_side_only (test_candles.Tests.test_side_only) ... ok
+test_stale (test_candles.Tests.test_stale) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.034s
+
+OK
+test_actual_gate_hold (test_technical.Tests.test_actual_gate_hold) ... ok
+test_bad_input (test_technical.Tests.test_bad_input) ... ok
+test_bb (test_technical.Tests.test_bb) ... ok
+test_correction (test_technical.Tests.test_correction) ... ok
+test_down (test_technical.Tests.test_down) ... ok
+test_evidence_no_future (test_technical.Tests.test_evidence_no_future) ... ok
+test_flat (test_technical.Tests.test_flat) ... ok
+test_future_prefix (test_technical.Tests.test_future_prefix) ... ok
+test_gap_momentum (test_technical.Tests.test_gap_momentum) ... ok
+test_geometry_rejections (test_technical.Tests.test_geometry_rejections) ... ok
+test_plan (test_technical.Tests.test_plan) ... ok
+test_proposal_invalid_availability (test_technical.Tests.test_proposal_invalid_availability) ... ok
+test_up (test_technical.Tests.test_up) ... ok
+test_warmup (test_technical.Tests.test_warmup) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.041s
+
+OK
+test_actual_gate_hold (test_execution.Tests.test_actual_gate_hold) ... ok
+test_ambiguous_exit (test_execution.Tests.test_ambiguous_exit) ... ok
+test_band_clamp_rejection (test_execution.Tests.test_band_clamp_rejection) ... ok
+test_censored (test_execution.Tests.test_censored) ... ok
+test_correction_no_trail (test_execution.Tests.test_correction_no_trail) ... ok
+test_exit_correct_side (test_execution.Tests.test_exit_correct_side) ... ok
+test_expired (test_execution.Tests.test_expired) ... ok
+test_long_gap (test_execution.Tests.test_long_gap) ... ok
+test_long_target (test_execution.Tests.test_long_target) ... ok
+test_no_geometry_cherry_pick (test_execution.Tests.test_no_geometry_cherry_pick) ... ok
+test_pivot_confirmation (test_execution.Tests.test_pivot_confirmation) ... ok
+test_quote_reconstruction (test_execution.Tests.test_quote_reconstruction) ... ok
+test_short_gap (test_execution.Tests.test_short_gap) ... ok
+test_short_target (test_execution.Tests.test_short_target) ... ok
+test_spread_invalidates_stop (test_execution.Tests.test_spread_invalidates_stop) ... ok
+test_stale_and_ambiguous_entry (test_execution.Tests.test_stale_and_ambiguous_entry) ... ok
+test_strict_next_quote (test_execution.Tests.test_strict_next_quote) ... ok
+test_time_exit (test_execution.Tests.test_time_exit) ... ok
+test_trailing (test_execution.Tests.test_trailing) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.013s
+
+OK

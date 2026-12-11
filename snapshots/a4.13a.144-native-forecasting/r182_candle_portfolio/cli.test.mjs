@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {SYMBOLS} from '../r178_fxcm/core.mjs';
+import {canonicalTick} from '../r182_source/quality.mjs';
+import {freezeHistorical,runHistorical} from '../r182_historical/replay.mjs';
+import {RULES} from './policy.mjs';
+import {compareEvents} from './compare.mjs';
+const T=Date.UTC(2025,0,1),D=86400000;
+const ticks=[0,2000].map((x,seq)=>({seq,at:T+x,receivedAt:null,brokerSeq:null,bid:'1.1',ask:'1.10001'}));
+const cfg={sources:Object.fromEntries(SYMBOLS.map(symbol=>[symbol,{source:'SYNTHETIC',symbol,start:T,end:T+120*D,sessions:[{start:T,end:T+4000}],calendarSha256:'a'.repeat(64),maxGapMs:2000,brokerSequenceMode:'UNAVAILABLE'}])),instruments:Object.fromEntries(SYMBOLS.map(symbol=>[symbol,{symbol,minQty:100,stepQty:100,maxQty:10000,usdPerPriceUnit:1,marginUsdPerQty:.04,roundTripFeeUsdPerQty:.000005}])),account:{currency:'USD',equity:100,usableMargin:100},virtualEquity:100};
+const scenario={name:'test',quoteDelayMs:100,decisionDelayMs:0,entryDelayMs:100,exitDelayMs:1000,costs:Object.fromEntries(SYMBOLS.map(s=>[s,{extraHalfSpread:0,entrySlip:0,exitSlip:0,financing:[]}]))},liquidity=Object.fromEntries(SYMBOLS.map(s=>[s,{entryQty:300,exitQty:100}])),make=()=>Object.fromEntries(SYMBOLS.map(s=>[s,ticks]));
+test('all six arms, baseline compatibility, reject mock plus event and invalid design',()=>{const m=freezeHistorical(cfg,make()),r=compareEvents(m,make,scenario,liquidity);assert.deepEqual(Object.keys(r.results),RULES);const a=runHistorical(m,make(),scenario,{liquidity,decisions:null});const {eventPolicy,version,...b}=r.results.BASELINE;const {version:old,...c}=a;assert.deepEqual(b,c);assert.throws(()=>compareEvents(m,make,scenario,liquidity,['M1_PROTECT']),/RULE_SET/);assert.throws(()=>runHistorical(m,make(),scenario,{liquidity,decisions:{manifestId:m.id,rows:[]}},{rule:'M1_PROTECT'}),/EVENT_DETERMINISTIC_ONLY/);});
+test('CLI seals paired design; exclusive output and source mutation rejection',t=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'candle3-'));t.after(()=>fs.rmSync(d,{recursive:true,force:true}));const p=n=>path.join(d,n),write=(n,x)=>fs.writeFileSync(p(n),JSON.stringify(x)),m=freezeHistorical(cfg,make()),files=Object.fromEntries(SYMBOLS.map((s,i)=>[s,p('tick'+i)]));for(const f of Object.values(files))fs.writeFileSync(f,ticks.map(canonicalTick).join('\n')+'\n');write('manifest',m);write('files',files);write('scenario',scenario);write('design',{liquidity,rules:RULES});const run=out=>spawnSync(process.execPath,['r182_candle_portfolio/cli.mjs',...['manifest','files','scenario','design',out].map(p)],{encoding:'utf8'});assert.equal(run('report').status,0);const r=JSON.parse(fs.readFileSync(p('report')));assert.equal(r.qualified,false);assert.equal(r.design.policies.length,6);assert.equal(run('report').status,2);fs.writeFileSync(files['EUR/USD'],ticks.map(t=>canonicalTick({...t,ask:'1.10002'})).join('\n')+'\n');assert.equal(run('changed').status,2);assert.equal(fs.existsSync(p('changed')),false);});

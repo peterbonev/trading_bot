@@ -1,0 +1,91 @@
+{
+  "actual_model_contexts": 0,
+  "execution_enabled": false,
+  "inventory": [
+    {
+      "admission": "HOLD",
+      "coverage_verified": false,
+      "end_ms": 1795824000000,
+      "execution_enabled": false,
+      "expected_months": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "missing": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "present": [],
+      "start_ms": 1785456000000,
+      "symbol": "EURUSD"
+    },
+    {
+      "admission": "HOLD",
+      "coverage_verified": false,
+      "end_ms": 1795824000000,
+      "execution_enabled": false,
+      "expected_months": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "missing": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "present": [],
+      "start_ms": 1785456000000,
+      "symbol": "GBPUSD"
+    },
+    {
+      "admission": "HOLD",
+      "coverage_verified": false,
+      "end_ms": 1795824000000,
+      "execution_enabled": false,
+      "expected_months": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "missing": [
+        "202607",
+        "202608",
+        "202609",
+        "202610",
+        "202611"
+      ],
+      "present": [],
+      "start_ms": 1785456000000,
+      "symbol": "USDJPY"
+    }
+  ],
+  "kind": "R166_ACTUAL_PREFLIGHT1",
+  "model": {
+    "admission": "HOLD",
+    "execution_enabled": false,
+    "forecast_qualified": false,
+    "inference_run": false,
+    "kind": "R166_MODEL_PROBE1",
+    "model_loaded": false,
+    "reason": "MODEL_MISSING",
+    "sha256": null,
+    "versions": {
+      "numpy": "2.3.5",
+      "onnxruntime": null
+    }
+  },
+  "real_archives_decoded": 0
+}

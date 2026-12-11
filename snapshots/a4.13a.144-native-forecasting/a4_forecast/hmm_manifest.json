@@ -1,0 +1,33 @@
+{
+  "stage": "A4.13A.147",
+  "status": "HOLD",
+  "live_enabled": false,
+  "model": "three-state Gaussian HMM",
+  "regimes": [
+    "LOW",
+    "MID",
+    "HIGH"
+  ],
+  "instruments": [
+    "XAUUSD",
+    "XAGUSD",
+    "EURUSD",
+    "GBPUSD"
+  ],
+  "cadence_candidate_minutes": 5,
+  "horizon_steps": [
+    1,
+    3,
+    6,
+    12
+  ],
+  "qualified_parameters": [],
+  "validation": {
+    "synthetic_observations": 3600,
+    "train_slots": 2400,
+    "holdout_valid": 1197,
+    "correct_current_regime": 1197,
+    "market_qualified": false
+  },
+  "production_nn_training": "local machine after development"
+}

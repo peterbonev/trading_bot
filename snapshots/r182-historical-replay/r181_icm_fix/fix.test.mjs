@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {encode,decode,config,logon,verifyLogon} from './fix.mjs';
+const env={ICM_FIX_PRICE_HOST:'example.invalid',ICM_FIX_PRICE_PORT:'5211',ICM_FIX_PRICE_SENDER_COMP_ID:'demo.mock.12345',ICM_FIX_PRICE_TARGET_COMP_ID:'CSERVER',ICM_FIX_PRICE_USERNAME:'12345',ICM_FIX_PRICE_PASSWORD:'fixture'};
+const c=config(env);
+test('missing credentials fail before socket',()=>assert.throws(()=>config({}),/CREDENTIALS_REQUIRED/));
+test('live or trade session denied',()=>{for(const x of [{ICM_FIX_PRICE_SENDER_COMP_ID:'live.mock.12345'},{ICM_FIX_PRICE_TARGET_SUB_ID:'TRADE'},{ICM_FIX_PRICE_USERNAME:'67890'}])assert.throws(()=>config({...env,...x}),/DEMO_PRICE_ONLY/);});
+test('logon framing and field order',()=>{const f=decode(logon(c));assert.equal(f.rest.length,0);const m=new Map(f.fields);assert.equal(m.get(35),'A');assert.equal(m.get(57),'QUOTE');assert.equal(m.get(141),'Y');assert.equal(m.get(553),'12345');});
+test('fragmented and concatenated messages',()=>{const b=logon(c);for(let i=0;i<b.length;i++)assert.equal(decode(b.subarray(0,i)),null);assert.deepEqual(decode(Buffer.concat([b,b])).rest,b);});
+test('checksum error and field injection rejected',()=>{const b=logon(c);b[b.length-2]=b[b.length-2]===48?49:48;assert.throws(()=>decode(b),/CHECKSUM/);assert.throws(()=>encode([[35,'A\x0135=D']]),/INVALID_FIELD/);});
+test('only exact expected session identity accepted',()=>{const f=[[35,'A'],[49,'CSERVER'],[56,c.sender],[34,'1'],[50,'QUOTE'],[57,c.senderSub]];assert.equal(verifyLogon(f,c),true);assert.throws(()=>verifyLogon(f.map(x=>x[0]===56?[56,'demo.other.1']:x),c),/SESSION_IDENTITY/);assert.throws(()=>verifyLogon(f.map(x=>x[0]===35?[35,'5']:x),c),/LOGON_REJECTED/);});

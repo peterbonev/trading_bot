@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+import {SYMBOLS} from '../r178_fxcm/core.mjs';
+import {canonicalTick} from '../r182_source/quality.mjs';
+import {freezeHistorical} from '../r182_historical/replay.mjs';
+const T=Date.UTC(2025,0,1),D=86400000;
+const ticks=[0,2000].map((x,seq)=>({seq,at:T+x,receivedAt:null,brokerSeq:null,bid:'1.1',ask:'1.10001'}));
+const cfg={sources:Object.fromEntries(SYMBOLS.map(symbol=>[symbol,{source:'SYNTHETIC',symbol,start:T,end:T+120*D,sessions:[{start:T,end:T+4000}],calendarSha256:'a'.repeat(64),maxGapMs:2000,brokerSequenceMode:'UNAVAILABLE'}])),instruments:Object.fromEntries(SYMBOLS.map(symbol=>[symbol,{symbol,minQty:100,stepQty:100,maxQty:10000,usdPerPriceUnit:1,marginUsdPerQty:.04,roundTripFeeUsdPerQty:.000005}])),account:{currency:'USD',equity:100,usableMargin:100},virtualEquity:100};
+test('standalone CLI run/compare with exclusive output and source-digest verification',()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'h2g-'));try{const p=x=>path.join(d,x),write=(n,x)=>fs.writeFileSync(p(n),JSON.stringify(x)),read=n=>JSON.parse(fs.readFileSync(p(n),'utf8'));const m=freezeHistorical(cfg,Object.fromEntries(SYMBOLS.map(s=>[s,ticks]))),files=Object.fromEntries(SYMBOLS.map((s,i)=>[s,p(i+'.jsonl')])),scenario={name:'test',quoteDelayMs:100,decisionDelayMs:500,entryDelayMs:0,exitDelayMs:0,costs:Object.fromEntries(SYMBOLS.map(s=>[s,{extraHalfSpread:0,entrySlip:0,exitSlip:0,financing:[]}]))},policy={liquidity:Object.fromEntries(SYMBOLS.map(s=>[s,{entryQty:300,exitQty:100}])),decisions:{manifestId:m.id,rows:[]}};for(const f of Object.values(files))fs.writeFileSync(f,ticks.map(canonicalTick).join('\n')+'\n');write('manifest',m);write('files',files);write('scenario',scenario);write('policy',policy);const run=(mode,out)=>spawnSync(process.execPath,['r182_historical_g/cli.mjs',mode,...['manifest','files','scenario','policy',out].map(p)],{encoding:'utf8'});assert.equal(run('run','single').status,0);assert.equal(read('single').arm,'MOCK_GATED');assert.equal(run('compare','pair').status,0);assert.equal(read('pair').baseline.arm,'DETERMINISTIC');assert.equal(read('pair').qualified,false);assert.equal(run('compare','pair').status,2);fs.writeFileSync(files['EUR/USD'],ticks.map(t=>canonicalTick({...t,ask:'1.10002'})).join('\n')+'\n');assert.equal(run('compare','changed').status,2);assert.equal(fs.existsSync(p('changed')),false);}finally{fs.rmSync(d,{recursive:true,force:true});}});

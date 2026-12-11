@@ -1,0 +1,26 @@
+{
+  "sample_window_utc": [
+    "2026-11-27T12:00:00Z",
+    "2026-11-27T12:10:00Z exclusive"
+  ],
+  "authenticated_session": "NOT_VERIFIED",
+  "samples": {
+    "XAUUSD": {
+      "status": "NOT_ACQUIRED",
+      "ticks": null,
+      "spread_statistics": null,
+      "duration_ms": null,
+      "importer": "NOT_RUN"
+    },
+    "XAGUSD": {
+      "status": "NOT_ACQUIRED",
+      "ticks": null,
+      "spread_statistics": null,
+      "duration_ms": null,
+      "importer": "NOT_RUN"
+    }
+  },
+  "completion_marker": "BOTH_METALS_SAMPLE_PASS NOT EMITTED",
+  "private_raw_data_committed": false,
+  "orders_sent": 0
+}
