@@ -23,4 +23,5 @@ int tb_pl_propose(tb_pl *p,uint64_t id,uint64_t origin,uint64_t generation,const
 int tb_pl_settle(tb_pl *p,uint64_t id,uint64_t seq,uint64_t close,double net);
 /* O(1) direct slot lookup. Only fresh positive evidence; not a probability. */
 int tb_pl_lookup(const tb_pl *p,tb_pl_ref ref,uint64_t origin,uint64_t ttl,uint64_t min_count,tb_pl_evidence *out);
+int tb_pl_audit(const tb_pl *p,int (*check)(void *,const tb_pl_ref[5]),void *ctx);
 #endif

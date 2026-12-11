@@ -92,3 +92,9 @@ int tb_pl_lookup(const tb_pl *p,tb_pl_ref ref,uint64_t origin,uint64_t ttl,uint6
  *out=(tb_pl_evidence){0};if(!tb_pl_admission(p)||!ref_ok(ref)||ref.slot>p->nc||!ttl||!min_count||p->last_time>=origin)return 0;
  const node *n=p->nodes+ref.slot-1;if(!same(ref,n->ref)||n->count<min_count||!n->asof||n->asof>=origin||origin-n->asof>ttl||n->min_net<=0)return 0;*out=(tb_pl_evidence){n->count,n->asof,n->min_net};return 1;
 }
+/* Cold startup audit of every immutable proposal binding. */
+int tb_pl_audit(const tb_pl *p,int (*check)(void *,const tb_pl_ref[5]),void *ctx){
+ if(!p||p->blocked||!check)return 0;
+ for(uint64_t i=0;i<p->s.proposals;i++)if(!check(ctx,p->props[i].refs))return 0;
+ return 1;
+}
