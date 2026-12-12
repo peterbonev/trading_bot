@@ -589,3 +589,11 @@ if(TARGET tb_quote_stream AND BUILD_TESTING AND Python3_Interpreter_FOUND)
   add_test(NAME provider_corpus_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_corpus_test.py")
 endif()
+
+# A169A.12h.8e.6: exact quote-derived calendar ratio packet parity.
+if(TARGET tb_quote_stream AND TARGET tb_calendar_observation AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_executable(test_quote_ratio_parity_dump tests/integration/quote_ratio_parity_dump.c)
+  target_link_libraries(test_quote_ratio_parity_dump PRIVATE tb_quote_stream tb_calendar_observation)
+  add_test(NAME quote_calendar_ratio_python_parity COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/quote_ratio_parity_test.py" $<TARGET_FILE:test_quote_ratio_parity_dump>)
+endif()
