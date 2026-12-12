@@ -516,3 +516,12 @@ if(TB_BUILD_SHADOW)
     add_test(NAME behavior_quote_replay_contracts COMMAND test_behavior_quote_replay)
   endif()
 endif()
+
+# A169A.12h.7b: native lifecycle adapter for common executable quote path.
+if(TARGET tb_behavior_lifecycle AND TARGET tb_behavior_quote_replay)
+  add_library(tb_behavior_paired_replay STATIC src/risk/behavior_paired_replay.c)
+  target_link_libraries(tb_behavior_paired_replay PUBLIC tb_behavior_lifecycle tb_behavior_quote_replay)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_paired_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+endif()
