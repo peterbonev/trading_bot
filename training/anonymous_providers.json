@@ -1,0 +1,200 @@
+[
+  {
+    "id": "dukascopy",
+    "kind": "tick",
+    "access": "direct",
+    "lineage": "dukascopy",
+    "docs": "https://datafeed.dukascopy.com/datafeed/",
+    "note": "Hourly BI5 legacy archive; explicit instrument divisor",
+    "execution_qualified": false
+  },
+  {
+    "id": "histdata",
+    "kind": "tick",
+    "access": "form",
+    "lineage": "histdata-unknown-upstream",
+    "docs": "https://www.histdata.com/download-free-forex-historical-data/",
+    "note": "Monthly ASCII ZIP; fixed UTC-5",
+    "execution_qualified": false
+  },
+  {
+    "id": "fxcm",
+    "kind": "tick+bar",
+    "access": "direct",
+    "lineage": "fxcm",
+    "docs": "https://github.com/fxcm/MarketData",
+    "note": "Weekly gzip CSV; free historical sample range only",
+    "execution_qualified": false
+  },
+  {
+    "id": "biquote",
+    "kind": "sampled-tick+bar",
+    "access": "direct",
+    "lineage": "biquote-mixed",
+    "docs": "https://biquote.io/docs/",
+    "note": "Recent window; sampled quotes, mixed candle provenance",
+    "execution_qualified": false
+  },
+  {
+    "id": "algospecial",
+    "kind": "bar",
+    "access": "direct",
+    "lineage": "unknown-broker",
+    "docs": "https://www.algospecial.com/data-api/",
+    "note": "Preview only; broker timezone unresolved; 2000 rows, 31 days, 60/min, 1000/day",
+    "execution_qualified": false
+  },
+  {
+    "id": "yahoo",
+    "kind": "bar",
+    "access": "optional-library",
+    "lineage": "yahoo",
+    "docs": "https://ranaroussi.github.io/yfinance/",
+    "note": "Unofficial yfinance; limited intraday, licensing review",
+    "execution_qualified": false
+  },
+  {
+    "id": "forexsb",
+    "kind": "bar",
+    "access": "file-import",
+    "lineage": "dukascopy",
+    "docs": "https://forexsb.com/historical-forex-data",
+    "note": "Mirror; no independent source credit",
+    "execution_qualified": false
+  },
+  {
+    "id": "evtradelabs",
+    "kind": "bar",
+    "access": "file-import",
+    "lineage": "unverified",
+    "docs": "https://evtradelabs.com/data",
+    "note": "Public subset only; no authenticated M1",
+    "execution_qualified": false
+  },
+  {
+    "id": "candl",
+    "kind": "bar",
+    "access": "file-import",
+    "lineage": "mixed-synthetic",
+    "docs": "https://candlreplay.com/free-forex-data/",
+    "note": "Synthetic spread periods excluded",
+    "execution_qualified": false
+  },
+  {
+    "id": "bluecapital",
+    "kind": "bar",
+    "access": "file-import",
+    "lineage": "dukascopy",
+    "docs": "https://www.bluecapitaltrading.com/products/free-historical-data/",
+    "note": "Mirror",
+    "execution_qualified": false
+  },
+  {
+    "id": "zorro",
+    "kind": "bar",
+    "access": "file-import",
+    "lineage": "unverified",
+    "docs": "https://zorro-project.com/download.php",
+    "note": "Binary archive; preserve raw T6 pending decoder",
+    "execution_qualified": false
+  },
+  {
+    "id": "gain",
+    "kind": "tick",
+    "access": "hold",
+    "lineage": "gain",
+    "docs": "https://ratedata.gaincapital.com/",
+    "note": "Legacy endpoint unverified",
+    "execution_qualified": false
+  },
+  {
+    "id": "forexite",
+    "kind": "bar",
+    "access": "hold",
+    "lineage": "forexite",
+    "docs": "https://www.forexite.com/",
+    "note": "Legacy endpoint unverified",
+    "execution_qualified": false
+  },
+  {
+    "id": "stooq",
+    "kind": "bar",
+    "access": "hold",
+    "lineage": "stooq",
+    "docs": "https://stooq.com/",
+    "note": "Automated anonymous access restricted/unverified",
+    "execution_qualified": false
+  },
+  {
+    "id": "frankfurter",
+    "kind": "reference",
+    "access": "direct",
+    "lineage": "central-bank-aggregate",
+    "docs": "https://frankfurter.dev/",
+    "note": "Daily reference rates",
+    "execution_qualified": false
+  },
+  {
+    "id": "ecb",
+    "kind": "reference",
+    "access": "direct",
+    "lineage": "ecb",
+    "docs": "https://data.ecb.europa.eu/help/api/data-examples",
+    "note": "SDMX reference rates",
+    "execution_qualified": false
+  },
+  {
+    "id": "boc",
+    "kind": "reference",
+    "access": "direct",
+    "lineage": "boc",
+    "docs": "https://www.bankofcanada.ca/valet/docs",
+    "note": "Valet reference rates",
+    "execution_qualified": false
+  },
+  {
+    "id": "fred",
+    "kind": "macro",
+    "access": "direct",
+    "lineage": "fred-mixed",
+    "docs": "https://fred.stlouisfed.org/",
+    "note": "Public graph CSV; revised history not point-in-time",
+    "execution_qualified": false
+  },
+  {
+    "id": "bis",
+    "kind": "macro",
+    "access": "direct",
+    "lineage": "bis",
+    "docs": "https://stats.bis.org/api-doc/v2/",
+    "note": "SDMX historical reference rates",
+    "execution_qualified": false
+  },
+  {
+    "id": "cftc",
+    "kind": "macro",
+    "access": "direct",
+    "lineage": "cftc",
+    "docs": "https://publicreporting.cftc.gov/",
+    "note": "COT; publication lag and revision handling required",
+    "execution_qualified": false
+  },
+  {
+    "id": "cboe",
+    "kind": "macro",
+    "access": "direct",
+    "lineage": "cboe",
+    "docs": "https://www.cboe.com/tradable_products/vix/vix_historical_data/",
+    "note": "VIX daily archive",
+    "execution_qualified": false
+  },
+  {
+    "id": "fawaz",
+    "kind": "reference",
+    "access": "direct",
+    "lineage": "fawaz-aggregate",
+    "docs": "https://github.com/fawazahmed0/exchange-api",
+    "note": "Dated currency reference snapshot; nonexecution",
+    "execution_qualified": false
+  }
+]
