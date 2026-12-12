@@ -597,3 +597,9 @@ if(TARGET tb_quote_stream AND TARGET tb_calendar_observation AND BUILD_TESTING A
   add_test(NAME quote_calendar_ratio_python_parity COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/quote_ratio_parity_test.py" $<TARGET_FILE:test_quote_ratio_parity_dump>)
 endif()
+
+# A169A.12h.8e.7: offline multi-source economics contracts.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME multi_provider_economic_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/multi_provider_economics_test.py")
+endif()
