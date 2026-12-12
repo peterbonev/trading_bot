@@ -254,6 +254,7 @@ def aggregate(manifests,partition,thresholds,roster,results,*,min_pairs=30,min_d
     groups={(p,s,r):[] for p in by for s in SPLITS for r in REGIMES}
     candidates={}
     configs={}
+    policies={}
     for c in roster:
         p=c['manifest_sha256']; m=by.get(p)
         key=(p,c['entry_sequence'])
@@ -266,9 +267,10 @@ def aggregate(manifests,partition,thresholds,roster,results,*,min_pairs=30,min_d
              c['dependency']<=c['vol_dependency'] and
              c['origin']-c['vol_dependency']==t['window'] and
              c['threshold_sha256']==pin(t) and digest(c['replay_config_sha256']) and
-             digest(c['segment_sha256']),'candidate identity')
-        need(configs.setdefault(m['symbol'],c['replay_config_sha256'])==c['replay_config_sha256'],
-             'nonuniform replay configuration')
+             digest(c['segment_sha256']) and digest(c['comparison_policy_sha256']),'candidate identity')
+        need(configs.setdefault(p,c['replay_config_sha256'])==c['replay_config_sha256'] and
+             policies.setdefault(m['symbol'],c['comparison_policy_sha256'])==c['comparison_policy_sha256'],
+             'nonuniform replay configuration/comparison policy')
         s=partition.assign(c['dependency'],c['origin'],c['deadline'])
         need(s is not None,'purged candidate cannot be evaluated')
         regime=classify(c['volatility'],t)
