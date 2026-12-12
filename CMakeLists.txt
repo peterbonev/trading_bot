@@ -288,3 +288,11 @@ if(TB_BUILD_SHADOW)
     add_test(NAME continuous_position_consultation COMMAND test_position_consultant)
   endif()
 endif()
+
+# A169A.11a.2a: isolated calendar-aware indicator qualification.
+if(TB_BUILD_SHADOW AND BUILD_TESTING)
+  add_executable(test_calendar_indicators tests/unit/calendar_indicators_test.c)
+  target_link_libraries(test_calendar_indicators PRIVATE trading_bot_core)
+  target_compile_options(test_calendar_indicators PRIVATE -UNDEBUG)
+  add_test(NAME calendar_indicator_contracts COMMAND test_calendar_indicators)
+endif()
