@@ -19,6 +19,9 @@ int tb_qr_begin(const tb_qr_position *p,const tb_qr_policy *k,tb_qr_state *out);
 int tb_qr_step(tb_qr_state *s,const tb_qr_event *e);
 /* First positive ordinal arbitrary; thereafter exactly +1. Cannot mix APIs. */
 int tb_qr_step_seq(tb_qr_state *s,const tb_qr_event *e,uint64_t sequence);
+/* Bind the exact reconciled entry quote ordinal before any exit event.
+ * The next ordinal may have the same timestamp as the entry. */
+int tb_qr_anchor(tb_qr_state *s,uint64_t entry_sequence);
 /* Immediate atomic simulated response on the current quote. At most one
  * response per quote. No widened SL, no no-op, valid grid/geometry/TTL.
  * Action-specific constraints belong to the native proposal producer. */

@@ -11,6 +11,8 @@ typedef struct {tb_qr_result result[TB_MB_ARMS];unsigned complete,evidence_compl
  * Source and quote coverage remain caller-authenticated. All buffers owned
  * by caller. Research only; no actual fills or native HF-X writes. */
 int tb_mb_pair_begin(tb_mb_pair *s,const tb_mb_lifecycle *initial,const tb_qr_policy *policy,double qty);
+/* Bind the same verified entry ordinal to all four newly opened arms. */
+int tb_mb_pair_anchor(tb_mb_pair *s,uint64_t entry_sequence);
 /* One shared event; band computed from the current native completed M1.
  * Existing protection evaluated on EVERY quote; native decisions at most
  * once per newly completed M1. Immediate simulated ack shared across arms,

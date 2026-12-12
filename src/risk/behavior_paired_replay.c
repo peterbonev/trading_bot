@@ -30,6 +30,13 @@ int tb_mb_pair_begin(tb_mb_pair *s,const tb_mb_lifecycle *initial,const tb_qr_po
  }
  s->last_ms=p.opened_ms;s->last_sequence=0;s->sequence_mode=0;s->ready=1;return 1;
 }
+int tb_mb_pair_anchor(tb_mb_pair *s,uint64_t seq){
+ if(!s||!s->ready||s->ended||s->sequence_mode||!seq||seq==UINT64_MAX)return 0;
+ tb_qr_state q[TB_MB_ARMS];
+ for(unsigned i=0;i<TB_MB_ARMS;i++){q[i]=s->arm[i].execution;if(!tb_qr_anchor(&q[i],seq))return 0;}
+ for(unsigned i=0;i<TB_MB_ARMS;i++)s->arm[i].execution=q[i];
+ s->sequence_mode=2;s->last_sequence=seq;return 1;
+}
 static void decide(tb_mb_arm *a,const tb_cal_observer *observer,const tb_qr_event *event,unsigned ack,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_policy *pc){
  tb_qr_state *s=&a->execution;
  const tb_qr_position *p=&s->position;const tb_qr_policy *k=&s->policy;

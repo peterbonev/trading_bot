@@ -38,6 +38,10 @@ static int step(tb_qr_state *s,const tb_qr_event *e,uint64_t seq,unsigned mode){
 }
 int tb_qr_step(tb_qr_state *s,const tb_qr_event *e){return step(s,e,0,1);}
 int tb_qr_step_seq(tb_qr_state *s,const tb_qr_event *e,uint64_t sequence){return step(s,e,sequence,2);}
+int tb_qr_anchor(tb_qr_state *s,uint64_t seq){
+ if(!s||!s->ready||!seq||seq==UINT64_MAX||s->sequence_mode||s->result.status!=TB_QR_ACTIVE||s->last_ms!=s->position.opened_ms||s->last.quote.timestamp_ms)return 0;
+ s->sequence_mode=2;s->last_sequence=seq;return 1;
+}
 int tb_qr_amend(tb_qr_state *s,uint64_t revision,uint64_t until,double sl,double tp,unsigned ack){
  if(!s||!s->ready||s->result.status!=TB_QR_ACTIVE||!s->last.quote.timestamp_ms||s->amended||ack<TB_QR_ACCEPT||ack>TB_QR_UNKNOWN)return 0;
  tb_qr_position *p=&s->position;double x=liquidation(s);int d=p->side;
