@@ -9,7 +9,7 @@ class MBVEconomicTest(unittest.TestCase):
         self.p=Position(1,1,1,100,90,110,6000000,6180000)
         self.k=Policy(.01,.1,20,20,.1,2,60000,6180000)
         self.c=Costs(2,3,1)
-        self.events=tuple(Event(Market(Quote(t,b,b+.01,'s'),80,120,t//60000,1,1))
+        self.events=tuple(Event(Market(Quote(t,1,b,b+.01),80,120,t//60000,1,1))
                           for t,b in ((6060000,99),(6120000,96),(6180000,91)))
     def factories(self):
         def keep(p,m):return Intent(KEEP,p.revision,m.quote.ms)
