@@ -462,3 +462,12 @@ if(TARGET tb_calendar_position AND TARGET tb_behavior_router AND TARGET tb_behav
     add_test(NAME behavior_calendar_router_contracts COMMAND test_behavior_calendar_router)
   endif()
 endif()
+
+if(TARGET tb_calendar_experts AND BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_executable(test_calendar_experts_parity_dump tests/unit/calendar_experts_parity_dump.c)
+    target_link_libraries(test_calendar_experts_parity_dump PRIVATE tb_calendar_experts)
+    add_test(NAME calendar_experts_python_parity COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_experts_parity_test.py" "$<TARGET_FILE:test_calendar_experts_parity_dump>")
+  endif()
+endif()

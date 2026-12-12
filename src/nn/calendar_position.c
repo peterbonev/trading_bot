@@ -9,6 +9,6 @@ int tb_pc2_consult(const tb_pc_model *m,const tb_me_bank *b,const tb_cal_packet 
  out->reason=TB_PC_UNCERTAIN;
  double scale;if(!r||!tb_pc_ready(m,b,&r->ratios,p,q,k,TB_PC2_ABI,TB_PC2_WEIGHTS,&scale))return 1;
  double input[TB_PC2_INPUT];tb_me_result e;
- if(!tb_me2_prepare(r,&b->normalizer,b->required,input)||!tb_me2_infer(b,r,&e))return 1;
+ if(!tb_me2_prepare(r,&b->normalizer,b->required,input)||!tb_me_prepared(b,&r->ratios,input,TB_ME2_INPUT,TB_ME2_ABI,TB_ME2_WEIGHTS,&e))return 1;
  return tb_pc_prepared(m,&r->ratios,p,q,k,scale,input,TB_ME2_INPUT,&e,evaluated,out);
 }
