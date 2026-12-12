@@ -1,4 +1,4 @@
-#include "trading_bot/math_experts.h"
+#include "nn_internal.h"
 #include <math.h>
 #include <string.h>
 const unsigned tb_me_horizons[TB_ME_HORIZONS]={5,15,30,60};
@@ -10,11 +10,10 @@ static int cat(unsigned i,double x){
  if(i>=TB_R_PATTERN&&i<TB_R_BODY)return x==0||x==1;
  return 1;
 }
-int tb_me_prepare(const tb_ratio_packet *p,const tb_me_normalizer *n,const uint64_t required[TB_FRAMES],double out[TB_ME_INPUT]){
+int tb_me_values(const tb_ratio_packet *p,const tb_me_normalizer *n,const uint64_t required[TB_FRAMES],double out[TB_ME_INPUT]){
  if(!out)return 0;
  memset(out,0,TB_ME_INPUT*sizeof *out);
- if(!p||!n||!required||!n->mean||!n->scale||n->abi!=TB_ME_ABI||n->n!=TB_ME_NUMERIC||!n->fit_end||n->fit_end>=p->origin)return 0;
- unsigned char bytes[TB_RATIO_WIRE_BYTES];if(!tb_ratio_pack(p,bytes,sizeof bytes))return 0;
+ if(!p||!n||!required||!n->mean||!n->scale||n->n<TB_ME_NUMERIC||!n->fit_end||n->fit_end>=p->origin)return 0;
  double x[TB_ME_INPUT]={0};unsigned j=0;
  for(unsigned f=0;f<TB_FRAMES;f++){
   if(!(required[f]&1)||required[f]>>TB_RATIO_WIDTH||(p->frame[f].mask&required[f])!=required[f])return 0;
@@ -30,6 +29,13 @@ int tb_me_prepare(const tb_ratio_packet *p,const tb_me_normalizer *n,const uint6
  }
  memcpy(out,x,sizeof x);return 1;
 }
+int tb_me_prepare(const tb_ratio_packet *p,const tb_me_normalizer *n,const uint64_t required[TB_FRAMES],double out[TB_ME_INPUT]){
+ if(!out)return 0;
+ memset(out,0,TB_ME_INPUT*sizeof *out);
+ unsigned char bytes[TB_RATIO_WIRE_BYTES];
+ if(!n||n->abi!=TB_ME_ABI||n->n!=TB_ME_NUMERIC||!tb_ratio_pack(p,bytes,sizeof bytes))return 0;
+ return tb_me_values(p,n,required,out);
+}
 static int dense(const double *x,unsigned ni,const double *w,unsigned no,int relu,double *y){
  for(unsigned j=0;j<no;j++,w+=ni+1){double z=w[ni];for(unsigned i=0;i<ni;i++)z+=w[i]*x[i];if(!isfinite(z))return 0;y[j]=relu&&z<0?0:z;}
  return 1;
@@ -37,8 +43,8 @@ static int dense(const double *x,unsigned ni,const double *w,unsigned no,int rel
 static double sig(double x){if(x>=0)return 1/(1+exp(-x));double z=exp(x);return z/(1+z);}
 static double positive(double x){return fmax(x,0)+log1p(exp(-fabs(x)));}
 static void simplex(double *v,unsigned n){double m=v[0],sum=0;for(unsigned i=1;i<n;i++)m=fmax(m,v[i]);for(unsigned i=0;i<n;i++){v[i]=exp(v[i]-m);sum+=v[i];}for(unsigned i=0;i<n;i++)v[i]/=sum;}
-static int predict(const tb_me_model *m,const tb_ratio_packet *p,const double *x,tb_me_output *out){
- const unsigned widths[]={TB_ME_INPUT,64,32,32,16,16,TB_ME_OUTPUT};double buf[2][64];const double *w=m->weights;
+static int predict(const tb_me_model *m,const tb_ratio_packet *p,const double *x,unsigned width,tb_me_output *out){
+ const unsigned widths[]={width,64,32,32,16,16,TB_ME_OUTPUT};double buf[2][64];const double *w=m->weights;
  for(unsigned l=0;l<6;l++){double *y=buf[l%2];if(!dense(x,widths[l],w,widths[l+1],l<5,y))return 0;w+=(widths[l]+1)*widths[l+1];x=y;}
  out->valid=UINT32_C(0xffff);memcpy(out->v,x,sizeof out->v);
  for(unsigned h=0;h<TB_ME_HORIZONS;h++){
@@ -59,14 +65,19 @@ static int predict(const tb_me_model *m,const tb_ratio_packet *p,const double *x
  for(unsigned i=0;i<TB_ME_OUTPUT;i++)if(!isfinite(out->v[i]))return 0;
  return 1;
 }
-int tb_me_infer(const tb_me_bank *b,const tb_ratio_packet *p,tb_me_result *out){
+int tb_me_prepared(const tb_me_bank *b,const tb_ratio_packet *p,const double *x,unsigned width,unsigned abi,size_t weights,tb_me_result *out){
  if(!out)return 0;
  memset(out,0,sizeof *out);if(!b||!p||!b->generation)return 0;
- double x[TB_ME_INPUT];if(!tb_me_prepare(p,&b->normalizer,b->required,x))return 0;
- tb_me_result z={.origin=p->origin,.generation=b->generation,.abi=TB_ME_ABI};
+ tb_me_result z={.origin=p->origin,.generation=b->generation,.abi=abi};
  for(unsigned i=0;i<TB_ME_EXPERTS;i++){
-  const tb_me_model *m=b->model+i;if(!m->weights||m->n!=TB_ME_WEIGHTS||m->method!=i||m->abi!=TB_ME_ABI||m->generation!=b->generation||m->fit_end!=b->normalizer.fit_end)return 0;
-  if(!predict(m,p,x,z.expert+i))return 0;
+  const tb_me_model *m=b->model+i;if(!m->weights||m->n!=weights||m->method!=i||m->abi!=abi||m->generation!=b->generation||m->fit_end!=b->normalizer.fit_end)return 0;
+  if(!predict(m,p,x,width,z.expert+i))return 0;
  }
  *out=z;return 1;
+}
+int tb_me_infer(const tb_me_bank *b,const tb_ratio_packet *p,tb_me_result *out){
+ if(!out)return 0;
+ memset(out,0,sizeof *out);if(!b)return 0;
+ double x[TB_ME_INPUT];if(!tb_me_prepare(p,&b->normalizer,b->required,x))return 0;
+ return tb_me_prepared(b,p,x,TB_ME_INPUT,TB_ME_ABI,TB_ME_WEIGHTS,out);
 }
