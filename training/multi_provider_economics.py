@@ -58,7 +58,7 @@ class Partition:
              dependency<origin<deadline,'dependency chronology')
         for s in SPLITS:
             a,b=self.bounds(s)
-            if a<=dependency<origin<deadline<=b:
+            if a<=dependency<origin<deadline<b:
                 return s
         return None
 
@@ -118,6 +118,8 @@ def corpus_set(manifests,partition):
     ids=set()
     instruments={}
     reverse={}
+    feeds={}
+    reverse_feeds={}
     for m in rows:
         k=(m['provider'],m['symbol'])
         native=(m['source_id'],m['instrument_id'])
@@ -130,6 +132,8 @@ def corpus_set(manifests,partition):
              'duplicate/inconsistent corpus')
         need(instruments.setdefault(m['symbol'],native[1])==native[1] and
              reverse.setdefault(native[1],m['symbol'])==m['symbol'],'instrument ID mismatch')
+        need(feeds.setdefault(m['provider'],native[0])==native[0] and
+             reverse_feeds.setdefault(native[0],m['provider'])==m['provider'],'source ID mismatch')
         keys.add(k);streams.add(m['stream_sha256']);ids.add(native)
     return dict(schema='TBMULTISET01',partition_sha256=partition.identity,
                 manifests=[pin(m) for m in rows],status='STRUCTURAL_PASS',
@@ -249,6 +253,7 @@ def aggregate(manifests,partition,thresholds,roster,results,*,min_pairs=30,min_d
         classify(0,t)
     groups={(p,s,r):[] for p in by for s in SPLITS for r in REGIMES}
     candidates={}
+    configs={}
     for c in roster:
         p=c['manifest_sha256']; m=by.get(p)
         key=(p,c['entry_sequence'])
@@ -262,6 +267,8 @@ def aggregate(manifests,partition,thresholds,roster,results,*,min_pairs=30,min_d
              c['origin']-c['vol_dependency']==t['window'] and
              c['threshold_sha256']==pin(t) and digest(c['replay_config_sha256']) and
              digest(c['segment_sha256']),'candidate identity')
+        need(configs.setdefault(m['symbol'],c['replay_config_sha256'])==c['replay_config_sha256'],
+             'nonuniform replay configuration')
         s=partition.assign(c['dependency'],c['origin'],c['deadline'])
         need(s is not None,'purged candidate cannot be evaluated')
         regime=classify(c['volatility'],t)
