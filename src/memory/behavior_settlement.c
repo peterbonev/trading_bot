@@ -10,8 +10,8 @@ int tb_mb_settle_plan(const tb_mb_benchmark *b,const tb_mb_execution *e,tb_mb_se
  tb_mb_settlement z={.net_bps=10000*(unit/e->entry),.net_currency=unit*e->qty,.late=e->closed_ms>b->binding.deadline_ms};
  if(!isfinite(z.net_bps)||!isfinite(z.net_currency))return 0;
  z.disposition=z.net_bps>0?TB_MB_SETTLE_POSITIVE:TB_MB_SETTLE_REJECT;
- z.learning_candidate=e->kind==TB_MB_EXEC_ACTUAL&&e->trace_verified&&!z.late;
- z.native_eligible=e->kind==TB_MB_EXEC_ACTUAL&&e->trace_verified&&e->durable&&(!z.late||z.disposition==TB_MB_SETTLE_REJECT);
+ z.learning_candidate=e->kind==TB_MB_EXEC_ACTUAL&&e->trace_verified&&e->durable&&!z.late;
+ z.native_eligible=b->forecast.ratio_version==1&&e->kind==TB_MB_EXEC_ACTUAL&&e->trace_verified&&e->durable&&(!z.late||z.disposition==TB_MB_SETTLE_REJECT);
  *out=z;return 1;
 }
 static void u(unsigned char **p,uint64_t x){for(unsigned i=0;i<8;i++)(*p)[i]=(unsigned char)(x>>(8*i));*p+=8;}

@@ -14,7 +14,7 @@ typedef struct {
 } tb_mb_policy;
 typedef struct {
  uint64_t position_id,revision,capture_id,origin,asof_ms,quote_ms,valid_until_ms;
- unsigned action,shadow_only;
+ unsigned action,shadow_only,evidence_status;
  double sl,tp;
 } tb_mb_intent;
 /* Research-only. Price direction is side-aware; raw ratio residual counts

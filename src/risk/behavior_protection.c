@@ -4,14 +4,14 @@ static int pos(double x){return isfinite(x)&&x>0;}
 static double grid(double x,double tick,int up){double n=x/tick;if(!pos(n)||n>0x1p52)return NAN;return (up?ceil(n):floor(n))*tick;}
 int tb_mb_protect(const tb_mb_benchmark *b,const tb_mb_observation *o,uint64_t last_origin,const tb_mb_live *l,const tb_mb_policy *p,tb_mb_intent *out){
  if(!b||!o||!l||!p||!out||!p->max_quote_age_ms||!p->max_state_age_ms||!p->ttl_ms||!pos(p->adverse_bps)||!pos(p->emergency_bps)||p->emergency_bps<=p->adverse_bps||!pos(p->sl_fraction)||p->sl_fraction>=1||!pos(p->tp_fraction)||p->tp_fraction>=1||!pos(p->max_spread_bps)||!p->min_deviating_frames||p->min_deviating_frames>6)return 0;
- if(l->revision!=o->revision||l->now_ms<o->observed_ms||l->now_ms/60000!=o->origin||l->now_ms>=b->binding.deadline_ms||l->quote_ms>l->now_ms||l->state_ms>l->now_ms||l->state_ms<b->binding.opened_ms||l->quote_ms<b->binding.opened_ms||l->now_ms-l->quote_ms>=p->max_quote_age_ms||l->now_ms-l->state_ms>=p->max_state_age_ms||l->acknowledged!=1||!pos(l->bid)||!pos(l->ask)||l->ask<l->bid||!pos(l->sl)||!pos(l->tp)||!pos(l->tick)||!isfinite(l->min_distance)||l->min_distance<0)return 0;
+ if(l->revision!=o->revision||l->now_ms<o->observed_ms||l->now_ms/60000!=o->origin||l->now_ms>=b->binding.deadline_ms||l->quote_ms<o->observed_ms||l->quote_ms>l->now_ms||l->state_ms>l->now_ms||l->state_ms<b->binding.opened_ms||l->quote_ms<b->binding.opened_ms||l->now_ms-l->quote_ms>=p->max_quote_age_ms||l->now_ms-l->state_ms>=p->max_state_age_ms||l->acknowledged!=1||!pos(l->bid)||!pos(l->ask)||l->ask<l->bid||!pos(l->sl)||!pos(l->tp)||!pos(l->tick)||!isfinite(l->min_distance)||l->min_distance<0)return 0;
  tb_mb_discrepancy z;
  int status=tb_mb_compare(b,o,last_origin,&z);
  if(status==TB_MB_INVALID)return 0;
  int d=b->binding.side==1?1:-1;double x=d==1?l->bid:l->ask;
  double spread=10000*(log(l->ask)-log(l->bid));
  if(!isfinite(spread)||spread>p->max_spread_bps||d*(x-l->sl)<=0||d*(l->tp-x)<=0||d*(l->sl-b->binding.sl)<0)return 0;
- tb_mb_intent a={.position_id=b->binding.position_id,.revision=l->revision,.capture_id=b->forecast.capture_id,.origin=o->origin,.asof_ms=l->now_ms,.quote_ms=l->quote_ms,.shadow_only=1,.sl=l->sl,.tp=l->tp};
+ tb_mb_intent a={.position_id=b->binding.position_id,.revision=l->revision,.capture_id=b->forecast.capture_id,.origin=o->origin,.asof_ms=l->now_ms,.quote_ms=l->quote_ms,.shadow_only=1,.evidence_status=(unsigned)status,.sl=l->sl,.tp=l->tp};
  if(status!=TB_MB_COMPARED){*out=a;return 1;}
  unsigned frames=0;for(unsigned i=0;i<6;i++)frames+=z.outside[i]!=0;
  double adverse=-d*z.price_delta;
