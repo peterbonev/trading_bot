@@ -26,7 +26,7 @@ int tb_mb_pair_begin(tb_mb_pair *s,const tb_mb_lifecycle *initial,const tb_qr_po
  for(unsigned i=0;i<TB_MB_ARMS;i++){
   tb_mb_arm *a=&s->arm[i];
   if(!tb_mb_life_fork(initial,i,&a->life))return 0;
-  a->execution=q;a->settled=0;memset(&a->settlement,0,sizeof a->settlement);memset(a->wire,0,sizeof a->wire);
+  a->execution=q;a->settled=0;a->coverage=(tb_mb_coverage){0};memset(&a->settlement,0,sizeof a->settlement);memset(a->wire,0,sizeof a->wire);
  }
  s->last_ms=p.opened_ms;s->ready=1;return 1;
 }
@@ -39,6 +39,20 @@ static void decide(tb_mb_arm *a,const tb_cal_observer *observer,const tb_qr_even
  tb_pc_market m={.quote=event->quote,.now_ms=now,.band_origin=event->band_origin,.halted=event->halted,.lower=event->lower,.upper=event->upper,.tick=k->tick,.min_distance=k->min_distance,.fee_bps=k->round_trip_bps,.slip_bps=k->adverse_exit_bps};
  tb_mb_route z;
  if(!tb_mb_life_step(&a->life,observer,now,min,mp,model,bank,&pos,&m,pc,&z)){fail(a);return;}
+ if(a->life.mode==TB_MB_PC_ONLY||a->life.mode==TB_MB_COMBINED){
+  if(z.pc_available)a->coverage.pc_evaluated++;
+  else a->coverage.pc_unavailable++;
+ }
+ if(a->life.mode==TB_MB_ONLY||a->life.mode==TB_MB_COMBINED){
+  uint64_t t=now/60000;
+  for(unsigned j=0;j<TB_MB_KNOTS;j++){
+   uint64_t d=a->life.benchmark.forecast.knot[j].wall_minutes;
+   if(d&&a->life.benchmark.forecast.origin+d==t){
+    if(z.mbv_available&&z.mbv.evidence_status==TB_MB_COMPARED)a->coverage.mbv_compared++;
+    else a->coverage.mbv_missing++;
+   }
+  }
+ }
  if(z.action==TB_MB_ROUTE_KEEP)return;
  if(z.action==TB_MB_ROUTE_CLOSE){if(!tb_qr_close(s)){fail(a);return;}settle(a);return;}
  if(z.action!=TB_MB_ROUTE_PC&&z.action!=TB_MB_ROUTE_PROTECT){fail(a);return;}
@@ -75,14 +89,15 @@ int tb_mb_pair_step(tb_mb_pair *s,const tb_cal_observer *observer,const tb_quote
 }
 int tb_mb_pair_end(tb_mb_pair *s,tb_mb_pair_result *out){
  if(!s||!s->ready||s->ended||!out)return 0;
- tb_mb_pair_result z={.complete=1};
+ tb_mb_pair_result z={.complete=1,.evidence_complete=1};
  for(unsigned i=0;i<TB_MB_ARMS;i++){
   tb_mb_arm *a=&s->arm[i];
   if(a->execution.result.status==TB_QR_ACTIVE)tb_qr_unresolve(&a->execution,TB_QR_INCOMPLETE);
-  z.result[i]=a->execution.result;
+  z.result[i]=a->execution.result;z.coverage[i]=a->coverage;
+  if(a->coverage.pc_unavailable||a->coverage.mbv_missing||a->life.evidence_gap)z.evidence_complete=0;
   if(!a->settled||z.result[i].status!=TB_QR_CLOSED)z.complete=0;
  }
  if(z.complete)for(unsigned i=0;i<TB_MB_ARMS;i++){z.delta_bps[i]=z.result[i].net_bps-z.result[0].net_bps;if(!isfinite(z.delta_bps[i])){z.complete=0;break;}}
- if(!z.complete)memset(z.delta_bps,0,sizeof z.delta_bps);
+ if(!z.complete){memset(z.delta_bps,0,sizeof z.delta_bps);z.evidence_complete=0;}
  s->ended=1;*out=z;return 1;
 }
