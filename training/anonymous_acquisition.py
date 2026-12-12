@@ -106,13 +106,14 @@ class Form(HTMLParser):
         if tag=="input" and a.get("id")=="tk" and a.get("value"):
             self.fields["tk"]=a["value"]
 
-def acquire(provider,symbol,start,end=None,kind="tick",interval="M1",hour=0,week=1):
+def acquire(provider,symbol,start,end=None,kind="tick",interval="M1",hour=0,week=1,*,fetch=None):
+    fetch=get if fetch is None else fetch
     url=plan(provider,symbol,start,end,kind,interval,hour,week)
     if provider=="histdata":
-        f=Form();f.feed(get(url).decode("utf-8"))
+        f=Form();f.feed(fetch(url).decode("utf-8"))
         require("tk" in f.fields,"public download form unavailable")
         d=day(start)
-        raw=get("https://www.histdata.com/get.php",urlencode(dict(f.fields,date=d.year,datemonth=f"{d.year}{d.month:02d}",platform="ASCII",timeframe="T",fxpair=symbol.upper())).encode(),{"Referer":url,"Origin":"https://www.histdata.com","Content-Type":"application/x-www-form-urlencoded"})
+        raw=fetch("https://www.histdata.com/get.php",urlencode(dict(f.fields,date=d.year,datemonth=f"{d.year}{d.month:02d}",platform="ASCII",timeframe="T",fxpair=symbol.upper())).encode(),{"Referer":url,"Origin":"https://www.histdata.com","Content-Type":"application/x-www-form-urlencoded"})
         require(raw.startswith(b"PK"),"not ZIP")
     elif provider=="yahoo":
         import yfinance as yf
@@ -122,7 +123,7 @@ def acquire(provider,symbol,start,end=None,kind="tick",interval="M1",hour=0,week
         require(not frame.empty,"empty Yahoo history")
         raw=frame.to_csv().encode()
     else:
-        raw=get(url)
+        raw=fetch(url)
         if provider=="fxcm": require(raw.startswith(b"\x1f\x8b"),"not gzip")
         if provider in ("biquote","algospecial","frankfurter","fawaz"):
             obj=json.loads(raw);require(isinstance(obj,(list,dict)) and not (isinstance(obj,dict) and obj.get("error")),"API error")
