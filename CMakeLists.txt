@@ -584,3 +584,8 @@ if(TARGET tb_behavior_stream_replay AND BUILD_TESTING AND Python3_Interpreter_FO
   add_test(NAME native_replay_segment_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/native_replay_segment_test.py")
 endif()
+
+if(TARGET tb_quote_stream AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME provider_corpus_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_corpus_test.py")
+endif()
