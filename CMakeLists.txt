@@ -501,3 +501,18 @@ if(TARGET tb_behavior_calendar_router AND TARGET tb_behavior_forecast AND TARGET
     add_test(NAME behavior_native_lifecycle COMMAND test_behavior_lifecycle)
   endif()
 endif()
+
+# A169A.12h.7a: independent executable quote replay reference kernel.
+if(TB_BUILD_SHADOW)
+  add_library(tb_behavior_quote_replay STATIC src/risk/behavior_quote_replay.c)
+  target_link_libraries(tb_behavior_quote_replay PUBLIC trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_quote_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_quote_replay tests/unit/behavior_quote_replay_test.c)
+    target_link_libraries(test_behavior_quote_replay PRIVATE tb_behavior_quote_replay)
+    target_compile_options(test_behavior_quote_replay PRIVATE -UNDEBUG)
+    add_test(NAME behavior_quote_replay_contracts COMMAND test_behavior_quote_replay)
+  endif()
+endif()
