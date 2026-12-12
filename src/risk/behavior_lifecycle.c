@@ -19,6 +19,10 @@ int tb_mb_life_begin(const tb_mb_forecast_query *q,const tb_mb_analogue *library
  s.revision=binding->initial_revision;s.sl=binding->sl;s.tp=binding->tp;s.mode=mode;s.ready=1;s.last_event=binding->opened_ms;
  *out=s;*trace=z;return TB_MB_LIFE_READY;
 }
+int tb_mb_life_fork(const tb_mb_lifecycle *initial,unsigned mode,tb_mb_lifecycle *out){
+ if(!initial||!out||initial==out||mode>TB_MB_COMBINED||!initial->ready||initial->finished||initial->pending||initial->reconcile||initial->exit_requested||initial->evidence_gap||initial->accepted_updates||initial->last_compared||initial->clock.held||initial->clock.last!=initial->clock.origin||initial->clock.origin!=initial->benchmark.forecast.origin||initial->last_event!=initial->benchmark.binding.opened_ms||initial->revision!=initial->benchmark.binding.initial_revision||initial->sl!=initial->benchmark.binding.sl||initial->tp!=initial->benchmark.binding.tp)return 0;
+ *out=*initial;out->mode=mode;return 1;
+}
 int tb_mb_life_step(tb_mb_lifecycle *s,const tb_cal_observer *observer,uint64_t observed_ms,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_position *p,const tb_pc_market *q,const tb_pc_policy *k,tb_mb_route *out){
  if(!s||!s->ready||s->finished||s->pending||s->reconcile||s->exit_requested||!q||!out||!observer||min<50||!same_position(s,p)||q->now_ms<=s->last_event||observed_ms>q->now_ms||observed_ms/60000!=q->now_ms/60000||observer->calendar.book.last!=observed_ms/60000||observer->calendar.book.last<=s->clock.last)return 0;
  tb_mb_route z={.mode=s->mode,.shadow_only=1};

@@ -18,6 +18,9 @@ typedef struct {
  tb_mb_route proposal;
 } tb_mb_lifecycle;
 int tb_mb_life_begin(const tb_mb_forecast_query *q,const tb_mb_analogue *library,size_t n,const tb_mb_analogue_policy *ap,const tb_mb_binding *binding,const tb_cal_observer *observer,unsigned mode,tb_mb_lifecycle *out,tb_mb_analogue_trace *trace);
+/* Fork pristine entry state, changing only experimental arm. No forecast
+ * regeneration, no rebinding and no mid-trade fork. */
+int tb_mb_life_fork(const tb_mb_lifecycle *initial,unsigned mode,tb_mb_lifecycle *out);
 /* Observer has already accepted the bar; guard precedes optional decisions.
  * Invalid/repeated events fail; pending/unknown ack blocks further replay.
  * Caller must run independent hard guard on every executable quote in a

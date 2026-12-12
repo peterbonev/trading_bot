@@ -37,7 +37,9 @@ int main(void){
  for(unsigned i=0;i<18;i++)ap.calendar_scale[i]=1e6;
  tb_mb_binding binding={4,5,1,origin*60000+100,(origin+15)*60000,1,100.001,99,101};
  tb_mb_analogue_trace trace;
- for(unsigned j=0;j<4;j++)assert(tb_mb_life_begin(&fq,a,3,&ap,&binding,&observer,j,arms+j,&trace)==TB_MB_LIFE_READY);
+ assert(tb_mb_life_begin(&fq,a,3,&ap,&binding,&observer,TB_MB_FIXED,arms,&trace)==TB_MB_LIFE_READY);
+ for(unsigned j=1;j<4;j++)assert(tb_mb_life_fork(arms,j,arms+j));
+ assert(!tb_mb_life_fork(arms,TB_MB_FIXED,arms));
  assert(trace.count==3&&trace.origin[0]==74880);
  unsigned char before[TB_MB_BYTES],after[TB_MB_BYTES];assert(tb_mb_pack(&arms[0].benchmark,before,sizeof before));
  for(unsigned i=0;i<TB_ME2_NUMERIC;i++)scale[i]=1;
@@ -69,7 +71,7 @@ int main(void){
     p[j].revision=2;p[j].sl=z.mbv.sl;p[j].tp=z.mbv.tp;
    }else assert(z.action==TB_MB_ROUTE_KEEP);
   }
-  if(k==6){tb_mb_route z;assert(!tb_mb_life_step(&unknown,&observer,q.now_ms,50,&mp,&model,&bank,&p[3],&q,&pc,&z));}
+  if(k==6){assert(!tb_mb_life_fork(arms,TB_MB_FIXED,&rejected));tb_mb_route z;assert(!tb_mb_life_step(&unknown,&observer,q.now_ms,50,&mp,&model,&bank,&p[3],&q,&pc,&z));}
  }
  for(unsigned j=0;j<4;j++){
   assert(tb_mb_pack(&arms[j].benchmark,after,sizeof after)&&!memcmp(before,after,sizeof before));
