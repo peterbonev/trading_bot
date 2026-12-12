@@ -547,3 +547,13 @@ if(TB_BUILD_SHADOW)
     add_test(NAME quote_stream_contracts COMMAND test_quote_stream)
   endif()
 endif()
+
+if(TARGET tb_quote_stream AND BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_executable(test_quote_stream_parity_dump tests/unit/quote_stream_parity_dump.c)
+    target_link_libraries(test_quote_stream_parity_dump PRIVATE tb_quote_stream)
+    add_test(NAME quote_stream_python_parity COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/training/quote_stream_parity_test.py $<TARGET_FILE:test_quote_stream_parity_dump>)
+  endif()
+endif()
