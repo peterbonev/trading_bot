@@ -20,10 +20,14 @@ static int finish(tb_qr_state *s,unsigned reason,double base){
  if(!pos(fill)||!nonneg(cost)||!isfinite(net)||!isfinite(currency))return tb_qr_unresolve(s,TB_QR_NATIVE_ERROR);
  s->result.status=TB_QR_CLOSED;s->result.reason=reason;s->result.close_ms=s->last_ms;s->result.fill=fill;s->result.cost_per_unit=cost;s->result.net_bps=net;s->result.net_currency=currency;return 1;
 }
-int tb_qr_step(tb_qr_state *s,const tb_qr_event *e){
- if(!s||!s->ready||s->result.status!=TB_QR_ACTIVE||!e||!tb_quote_valid(&e->quote)||e->quote.timestamp_ms<=s->last_ms||e->halted>1)return 0;
+static int step(tb_qr_state *s,const tb_qr_event *e,uint64_t seq,unsigned mode){
+ if(!s||!s->ready||s->result.status!=TB_QR_ACTIVE||!e||!tb_quote_valid(&e->quote)||e->quote.timestamp_ms<s->last_ms||e->halted>1||(s->sequence_mode&&s->sequence_mode!=mode)||(!s->sequence_mode&&e->quote.timestamp_ms==s->last_ms)||(mode==1&&e->quote.timestamp_ms==s->last_ms))return 0;
+ if(mode==2){
+  if(!seq||(s->sequence_mode&&seq<=s->last_sequence))return 0;
+  if(s->sequence_mode&&seq-s->last_sequence!=1)return tb_qr_unresolve(s,TB_QR_GAP);
+ }
  if(e->session_id!=s->policy.session_id||e->quote.timestamp_ms>s->policy.session_end_ms||e->quote.timestamp_ms-s->last_ms>s->policy.max_gap_ms)return tb_qr_unresolve(s,TB_QR_GAP);
- s->last=*e;s->last_ms=e->quote.timestamp_ms;s->amended=0;
+ s->last=*e;s->last_ms=e->quote.timestamp_ms;s->amended=0;s->sequence_mode=mode;s->last_sequence=seq;
  const tb_qr_position *p=&s->position;double x=liquidation(s);int d=p->side;
  if(d*(x-p->sl)<=0)return finish(s,TB_QR_STOP,x);
  if(d*(x-p->tp)>=0)return finish(s,TB_QR_TARGET,p->tp);
@@ -32,6 +36,8 @@ int tb_qr_step(tb_qr_state *s,const tb_qr_event *e){
  if(e->band_origin!=s->last_ms/60000||!pos(e->lower)||!pos(e->upper)||e->lower>=e->upper||(d==1?x<=e->lower:x>=e->upper))return finish(s,TB_QR_BAND,x);
  return 1;
 }
+int tb_qr_step(tb_qr_state *s,const tb_qr_event *e){return step(s,e,0,1);}
+int tb_qr_step_seq(tb_qr_state *s,const tb_qr_event *e,uint64_t sequence){return step(s,e,sequence,2);}
 int tb_qr_amend(tb_qr_state *s,uint64_t revision,uint64_t until,double sl,double tp,unsigned ack){
  if(!s||!s->ready||s->result.status!=TB_QR_ACTIVE||!s->last.quote.timestamp_ms||s->amended||ack<TB_QR_ACCEPT||ack>TB_QR_UNKNOWN)return 0;
  tb_qr_position *p=&s->position;double x=liquidation(s);int d=p->side;

@@ -26,5 +26,9 @@ int main(void){
  assert(tb_qr_begin(&p,&k,&s));e=event(120500,100,100.1);e.halted=1;assert(tb_qr_step(&s,&e)&&s.result.reason==TB_QR_HALT);
  assert(tb_qr_begin(&p,&k,&s));e=event(120500,100,100.1);assert(tb_qr_step(&s,&e)&&tb_qr_close(&s)&&s.result.reason==TB_QR_CONSULTANT);
  assert(tb_qr_begin(&p,&k,&s));assert(tb_qr_unresolve(&s,TB_QR_INCOMPLETE)&&!s.result.close_ms);
+ assert(tb_qr_begin(&p,&k,&s));e=event(120500,100.2,100.3);
+ assert(tb_qr_step_seq(&s,&e,100));assert(!tb_qr_step_seq(&s,&e,100));assert(!tb_qr_step(&s,&e));
+ e.quote.bid=98.8;e.quote.ask=98.9;assert(tb_qr_step_seq(&s,&e,101)&&s.result.reason==TB_QR_STOP&&s.result.close_ms==120500);
+ assert(tb_qr_begin(&p,&k,&s));e=event(120500,100.2,100.3);assert(tb_qr_step_seq(&s,&e,100));assert(tb_qr_step_seq(&s,&e,102)&&s.result.status==TB_QR_UNRESOLVED&&s.result.reason==TB_QR_GAP);
  puts("quote replay PASS: mirrored fills, gap hold, quote priority, revision/ack, costs and guard exits");return 0;
 }

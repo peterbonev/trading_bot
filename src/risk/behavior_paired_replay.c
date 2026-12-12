@@ -28,7 +28,7 @@ int tb_mb_pair_begin(tb_mb_pair *s,const tb_mb_lifecycle *initial,const tb_qr_po
   if(!tb_mb_life_fork(initial,i,&a->life))return 0;
   a->execution=q;a->settled=0;a->coverage=(tb_mb_coverage){0};memset(&a->settlement,0,sizeof a->settlement);memset(a->wire,0,sizeof a->wire);
  }
- s->last_ms=p.opened_ms;s->ready=1;return 1;
+ s->last_ms=p.opened_ms;s->last_sequence=0;s->sequence_mode=0;s->ready=1;return 1;
 }
 static void decide(tb_mb_arm *a,const tb_cal_observer *observer,const tb_qr_event *event,unsigned ack,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_policy *pc){
  tb_qr_state *s=&a->execution;
@@ -73,19 +73,25 @@ static void decide(tb_mb_arm *a,const tb_cal_observer *observer,const tb_qr_even
  }
  if(!tb_mb_life_ack(&a->life,ack,now,p->revision,p->sl,p->tp))fail(a);
 }
-int tb_mb_pair_step(tb_mb_pair *s,const tb_cal_observer *observer,const tb_quote *quote,uint64_t session_id,unsigned halted,unsigned ack,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_policy *pc){
- if(!s||!s->ready||s->ended||!observer||!tb_quote_valid(quote)||quote->timestamp_ms<=s->last_ms||halted>1||ack<TB_QR_ACCEPT||ack>TB_QR_UNKNOWN||min<50||!pc||!mp||observer->calendar.calendar_id!=s->arm[0].life.benchmark.forecast.calendar_id||observer->calendar.book.last>quote->timestamp_ms/60000)return 0;
+static int pair_step(tb_mb_pair *s,const tb_cal_observer *observer,const tb_quote *quote,uint64_t sequence,unsigned mode,uint64_t session_id,unsigned halted,unsigned ack,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_policy *pc){
+ if(!s||!s->ready||s->ended||!observer||!tb_quote_valid(quote)||quote->timestamp_ms<s->last_ms||(!s->sequence_mode&&quote->timestamp_ms==s->last_ms)||(mode==1&&quote->timestamp_ms==s->last_ms)||(s->sequence_mode&&mode!=s->sequence_mode)||(mode==2&&(!sequence||(s->sequence_mode&&sequence<=s->last_sequence)))||halted>1||ack<TB_QR_ACCEPT||ack>TB_QR_UNKNOWN||min<50||!pc||!mp||observer->calendar.calendar_id!=s->arm[0].life.benchmark.forecast.calendar_id||observer->calendar.book.last>quote->timestamp_ms/60000)return 0;
  tb_qr_event event={.quote=*quote,.session_id=session_id,.halted=halted};
  tb_indicators band;
  if(tb_calendar_snapshot(&observer->calendar,0,&band)){event.band_origin=band.at;event.lower=band.lower;event.upper=band.upper;}
  for(unsigned i=0;i<TB_MB_ARMS;i++){
   tb_mb_arm *a=&s->arm[i];
   if(a->execution.result.status!=TB_QR_ACTIVE)continue;
-  if(!tb_qr_step(&a->execution,&event)){fail(a);continue;}
+  if(!(mode==2?tb_qr_step_seq(&a->execution,&event,sequence):tb_qr_step(&a->execution,&event))){fail(a);continue;}
   if(a->execution.result.status==TB_QR_CLOSED){settle(a);continue;}
   if(a->execution.result.status==TB_QR_ACTIVE)decide(a,observer,&event,ack,min,mp,model,bank,pc);
  }
- s->last_ms=quote->timestamp_ms;return 1;
+ s->last_ms=quote->timestamp_ms;s->last_sequence=sequence;s->sequence_mode=mode;return 1;
+}
+int tb_mb_pair_step(tb_mb_pair *s,const tb_cal_observer *observer,const tb_quote *quote,uint64_t session_id,unsigned halted,unsigned ack,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_policy *pc){
+ return pair_step(s,observer,quote,0,1,session_id,halted,ack,min,mp,model,bank,pc);
+}
+int tb_mb_pair_step_seq(tb_mb_pair *s,const tb_cal_observer *observer,const tb_quote *quote,uint64_t sequence,uint64_t session_id,unsigned halted,unsigned ack,unsigned min,const tb_mb_policy *mp,const tb_pc_model *model,const tb_me_bank *bank,const tb_pc_policy *pc){
+ return pair_step(s,observer,quote,sequence,2,session_id,halted,ack,min,mp,model,bank,pc);
 }
 int tb_mb_pair_end(tb_mb_pair *s,tb_mb_pair_result *out){
  if(!s||!s->ready||s->ended||!out)return 0;
