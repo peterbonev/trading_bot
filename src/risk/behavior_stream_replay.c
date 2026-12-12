@@ -19,7 +19,7 @@ int tb_mb_stream_run(FILE *file,const tb_mb_stream_plan *p,tb_cal_observer *o,
   * separate replay windows. The caller maps session_id to this calendar. */
  size_t i=0;while(i<o->calendar.n&&o->calendar.sessions[i].end<=p->start)i++;
  if(i==o->calendar.n||o->calendar.sessions[i].start>p->start||
-    o->calendar.sessions[i].end<p->end||k->session_end_ms>o->calendar.sessions[i].end*60000)return 0;
+    o->calendar.sessions[i].end<p->end||o->calendar.sessions[i].end>UINT64_MAX/60000||k->session_end_ms>o->calendar.sessions[i].end*60000)return 0;
  tb_qseq_reader reader;tb_tick_m1 bars;
  if(!tb_qseq_open(&reader,file)||!tb_tick_m1_init(&bars,o->calendar.sessions,o->calendar.n,p->start,p->end,p->basis)||
     !tb_mb_pair_begin(pair,initial,k,qty))return 0;
