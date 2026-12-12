@@ -32,7 +32,7 @@
     "access": "direct",
     "lineage": "biquote-mixed",
     "docs": "https://biquote.io/docs/",
-    "note": "Recent window; sampled quotes, mixed candle provenance",
+    "note": "Rolling sampled quotes, whole-second source timestamps without upstream sequence; mixed-source candles",
     "execution_qualified": false
   },
   {
@@ -57,18 +57,18 @@
     "id": "forexsb",
     "kind": "bar",
     "access": "file-import",
-    "lineage": "dukascopy",
+    "lineage": "multi-upstream-declared-required",
     "docs": "https://forexsb.com/historical-forex-data",
-    "note": "Mirror; no independent source credit",
+    "note": "Current SBP export offers Dukascopy, MetaQuotes, BlackBull, Darwinex and Eightcap; identify feed from export, never assume independence",
     "execution_qualified": false
   },
   {
     "id": "evtradelabs",
     "kind": "bar",
     "access": "file-import",
-    "lineage": "unverified",
+    "lineage": "dukascopy",
     "docs": "https://evtradelabs.com/data",
-    "note": "Public subset only; no authenticated M1",
+    "note": "Public prior-year M5 and larger OHLC only; M1/current year require account",
     "execution_qualified": false
   },
   {
@@ -95,7 +95,7 @@
     "access": "file-import",
     "lineage": "unverified",
     "docs": "https://zorro-project.com/download.php",
-    "note": "Binary archive; preserve raw T6 pending decoder",
+    "note": "Public historical archive links, separate from email-gated software; large archives import only, T1/T6 decoding pending",
     "execution_qualified": false
   },
   {

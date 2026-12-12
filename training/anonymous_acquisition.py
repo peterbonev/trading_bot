@@ -8,6 +8,7 @@ import hashlib
 import json
 import re
 import time
+import tempfile
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlencode, quote, urlsplit
@@ -16,6 +17,7 @@ from urllib.error import HTTPError
 
 REGISTRY = {x["id"]: x for x in json.loads(Path(__file__).with_name("anonymous_providers.json").read_text())}
 MAX_BYTES = 128 * 1024 * 1024
+MAX_IMPORT_BYTES = 2 * 1024 * 1024 * 1024
 UTC = dt.timezone.utc
 
 def require(ok, message):
@@ -144,6 +146,38 @@ def store(root,provider,symbol,raw,request,parameters):
     with (folder/f"receipt-{receipt['retrieved_ns']}.json").open("x") as f:json.dump(receipt,f,indent=2,sort_keys=True)
     return receipt
 
+def import_archive(root,provider,symbol,path,parameters):
+    """Stream larger public archives without decompressing or trusting their schema."""
+    require(provider in REGISTRY and REGISTRY[provider]["access"]!="hold","file import blocked")
+    parent=Path(root)/provider/token(symbol)
+    parent.mkdir(parents=True,exist_ok=True)
+    source=Path(path); h=hashlib.sha256(); size=0
+    with tempfile.TemporaryDirectory(prefix=".import-",dir=parent) as tmp:
+        staged=Path(tmp)/"raw.bin"
+        with source.open("rb") as src, staged.open("xb") as dst:
+            while True:
+                block=src.read(1024*1024)
+                if not block:break
+                size+=len(block);require(size<=MAX_IMPORT_BYTES,"archive exceeds 2 GiB bound")
+                h.update(block);dst.write(block)
+        require(size>0,"empty archive")
+        digest=h.hexdigest();folder=parent/digest;folder.mkdir(exist_ok=True)
+        target=folder/"raw.bin"
+        try:
+            # Atomic publication of complete staged bytes on the same filesystem.
+            import os
+            os.link(staged,target)
+        except FileExistsError:
+            check=hashlib.sha256()
+            with target.open("rb") as f:
+                for block in iter(lambda:f.read(1024*1024),b""):check.update(block)
+            require(check.hexdigest()==digest,"existing raw corrupted")
+        receipt=dict(provider=provider,symbol=symbol,sha256=digest,bytes=size,request="local-import:"+source.name,
+                     parameters=parameters,lineage=REGISTRY[provider]["lineage"],retrieved_ns=time.time_ns(),
+                     execution_qualified=False,coverage="UNVERIFIED")
+        with (folder/f"receipt-{receipt['retrieved_ns']}.json").open("x") as f:json.dump(receipt,f,indent=2,sort_keys=True)
+    return receipt
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("command",choices=["list","plan","fetch","import-file"])
@@ -157,10 +191,12 @@ def main():
     args=(a.provider,a.symbol,a.start,a.end,a.kind,a.interval,a.hour,a.week)
     if a.command=="plan": print(plan(*args));return
     require(a.terms_reviewed,"review source license and request limits before acquisition")
+    params=dict(start=a.start,end=a.end,kind=a.kind,interval=a.interval,hour=a.hour,week=a.week)
     if a.command=="import-file":
-        require(a.file and REGISTRY[a.provider]["access"]!="hold","file import blocked")
-        with open(a.file,"rb") as f:raw=f.read(MAX_BYTES+1)
-        url="local-import:"+Path(a.file).name
-    else:url,raw=acquire(*args)
-    print(json.dumps(store(a.root,a.provider,a.symbol,raw,url,dict(start=a.start,end=a.end,kind=a.kind,interval=a.interval,hour=a.hour,week=a.week)),indent=2))
+        require(a.file,"file required")
+        receipt=import_archive(a.root,a.provider,a.symbol,a.file,params)
+    else:
+        url,raw=acquire(*args)
+        receipt=store(a.root,a.provider,a.symbol,raw,url,params)
+    print(json.dumps(receipt,indent=2))
 if __name__=="__main__":main()
