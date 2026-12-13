@@ -13,7 +13,8 @@ import struct
 import subprocess
 import tempfile
 
-from calendar_corpus import decode, WIRE_BYTES
+from calendar_corpus import Calendar, decode, WIRE_BYTES
+from anonymous_coverage import audit
 from provider_real_parity import reference, digest
 from ratio_formula_reference import Observer
 
@@ -135,6 +136,9 @@ def run(report,calendar,stream,executable,output,train_end,calibration_end,embar
         return out
     pin,exe_pin=digest(stream),digest(executable)
     need(pin==c['stream']['stream_sha256'],'stream pin')
+    with stream.open('rb') as src:
+        coverage=audit(src,Calendar(identity,cal['start'],cal['end'],tuple(map(tuple,cal['sessions']))),start,end,c['max_gap_ms'])
+    need(coverage==c['coverage'] and coverage['structural_ready'],'independent full-window coverage recheck')
     basis=BASES.index(c['price_basis'])
     bounds=(('train',start,train_end),('calibration',train_end+embargo,calibration_end),('test',calibration_end+embargo,end))
     output.mkdir(exist_ok=False)
