@@ -12,6 +12,13 @@ MA=(25,50,100,200)
 NAN=float('nan')
 
 
+def total(values):
+    # Sequential binary64 addition, including on Python 3.12+.
+    acc=0.
+    for value in values:acc+=value
+    return acc
+
+
 def patterns(b):
     def body(x):return abs(x[4]-x[1])
     c=b[-1];o,h,l,v=c[1:];r=h-l
@@ -75,7 +82,7 @@ class Frame:
         if self.count>=50:
             regime=1 if self.ema[0]>self.ema[1] and c>self.ema[2] else -1 if self.ema[0]<self.ema[1] and c<self.ema[2] else 0
         if n>=20:
-            cc=[x[4] for x in b[-20:]];mean=sum(cc)/20;sd=math.sqrt(sum((x-mean)**2 for x in cc)/20)
+            cc=[x[4] for x in b[-20:]];mean=total(cc)/20;sd=math.sqrt(total((x-mean)*(x-mean) for x in cc)/20)
             low,high=mean-2*sd,mean+2*sd
         momentum=[NAN]*3;cur=(macd,rsi,roc)
         if old and all(math.isfinite(x) for x in (*cur,*old['cur'])):momentum=[x-y for x,y in zip(cur,old['cur'])]
@@ -86,7 +93,7 @@ class Frame:
             if ph>pl:
                 pp=(ph+pl+window[-1][4])/3;d=ph-pl
                 pivot=[pp]+[pp+x*d for x in (.382,.618,1)]+[pp-x*d for x in (.382,.618,1)]
-        ma=[sum(x[4] for x in b[-k:])/k if n>=k else None for k in MA]
+        ma=[total(x[4] for x in b[-k:])/k if n>=k else None for k in MA]
         cross=[]
         for i,j in combinations(range(4),2):
             v=0
@@ -144,7 +151,7 @@ class Frame:
             ret.append(math.log(x[4]/y[4]))
         if ret:put(52,ret[0])
         if len(ret)>=2:put(53,ret[0]-ret[1])
-        if len(ret)==10:div(54,math.sqrt(sum(x*x for x in ret[:5])),math.sqrt(sum(x*x for x in ret[5:])))
+        if len(ret)==10:div(54,math.sqrt(total(x*x for x in ret[:5])),math.sqrt(total(x*x for x in ret[5:])))
         return mask,tuple(v)
 
 
@@ -154,7 +161,7 @@ def trailing(bars):
         for i in range(1,241,d):
             x=b[i:i+d];o=math.log(x[0][1]);c=math.log(x[-1][4])
             h=math.log(max(z[2] for z in x));l=math.log(min(z[3] for z in x))
-            rv=sum((10000*(math.log(b[k][4])-math.log(b[k-1][4])))**2 for k in range(i,i+d))
+            rv=total(r*r for r in (10000*(math.log(b[k][4])-math.log(b[k-1][4])) for k in range(i,i+d)))
             out.extend((10000*(c-math.log(b[i-1][4])),10000*(c-o),10000*(h-l),
                         10000*(h-max(o,c)),10000*(min(o,c)-l),rv/d))
     return tuple(out)
@@ -188,6 +195,19 @@ class Observer:
         metadata=(self.identity,self.dep,self.run,self.closures,self.resets,self.reopened,self.closed,self.jump,
                   *(f.count for f in self.frames),*(f.b[-1][0]-f.b[-2][0] for f in self.frames))
         return tuple(x[0] for x in fields),tuple(v for x in fields for v in x[1]),trailing(self.ring),metadata
+
+    def trend(self):
+        bull=bear=0
+        for i in reversed(range(6)):
+            f=self.frames[i];a=f.last;macd,rsi,roc=a['cur']
+            if not all(math.isfinite(x) for x in (macd,rsi,roc,a['adx'])) or a['adx']<20:continue
+            if a['regime']==a['di']==1 and macd>0 and roc>0 and rsi>50:bull|=1<<i
+            if a['regime']==a['di']==-1 and macd<0 and roc<0 and rsi<50:bear|=1<<i
+        anchor=1 if bull&48==48 else -1 if bear&48==48 else 0
+        agree=bull if anchor==1 else bear if anchor==-1 else 0
+        depth=0
+        while depth<6 and agree&(1<<depth):depth+=1
+        return bull,bear,anchor+1,depth
 
 
 def trend(masks,ratios):
