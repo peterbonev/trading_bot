@@ -68,21 +68,24 @@ static void receipt_run(unsigned side,unsigned bad){
  row(f,3,t+100,99.999,100.001);
  row(f,4,t+60000,side==1?101:98.998,side==1?101.002:99);
  row(f,5,t+60000,side==1?101.01:98.988,side==1?101.012:98.99);
+ for(unsigned j=2;j<15;j++)row(f,4+j,t+(uint64_t)j*60000,100,100.002);
  if(bad==1)fputc(1,f);
  rewind(f);
  tb_qr_policy k={7,end*60000,60000,.001,.005,2,3,1};
  tb_pc_policy pc={1000,1000,500,.7,10,20,1};
  tb_mb_policy mp={1000,1000,500,10,20,.5,.5,10,1};
- tb_mb_stream_plan plan={origin,origin+2,2,5,1,2,TB_QSEQ_MID};
+ tb_mb_stream_plan plan={origin,origin+15,2,18,1,2,TB_QSEQ_MID};
  tb_mb_receipt_binding binding={.candidate={1},.manifest={2},.config={3},.segment={4},.parent_entry_sequence=1002};
+ assert(tb_mb_receipt_hash(f,binding.segment));
  if(bad==2)binding.parent_entry_sequence=1;
  if(bad==3)binding.candidate[0]=0;
+ if(bad==4)binding.segment[0]^=1;
  int ok=tb_mb_stream_run_receipt(f,&plan,&observer,&initial,&k,2,TB_QR_ACCEPT,50,&mp,0,0,&pc,&pair,&binding,sink);
  rewind(sink);
  if(bad){assert(!ok&&fgetc(sink)==EOF);}
  else{
   unsigned char data[TB_MB_RECEIPT_BYTES];assert(ok&&fread(data,1,sizeof data,sink)==sizeof data&&fgetc(sink)==EOF);
-  assert(!memcmp(data,"TBMBREC1",8)&&data[8]==1&&data[40]==2&&data[72]==3&&data[104]==4);
+  assert(!memcmp(data,"TBMBREC1",8)&&data[8]==1&&data[40]==2&&data[72]==3&&!memcmp(data+104,binding.segment,32));
   assert(read_u64(data+136)==1002&&read_u64(data+144)==2&&read_u64(data+152)==1&&read_u64(data+160)==2);
   assert(read_u64(data+168)==t+100&&read_u64(data+176)==(origin+15)*60000);
   for(unsigned i=0;i<TB_MB_ARMS;i++){
@@ -96,7 +99,7 @@ static void receipt_run(unsigned side,unsigned bad){
 }
 int main(void){
  run(1,0);run(2,0);run(1,1);run(1,2);run(1,3);
- receipt_run(1,0);receipt_run(2,0);receipt_run(1,1);receipt_run(1,2);receipt_run(1,3);
+ receipt_run(1,0);receipt_run(2,0);receipt_run(1,1);receipt_run(1,2);receipt_run(1,3);receipt_run(1,4);
  puts("Native binary stream -> completed M1 -> anchored four-arm replay");
  return 0;
 }
