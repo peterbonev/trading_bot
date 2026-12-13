@@ -167,13 +167,22 @@ def qualify(pairs,cal,start,end,*,provider,symbol,lineage,raw_sha256,mode):
 
 def fetch_duka(root,symbol,year,month,divisor):
     urls=duka_urls(symbol,year,month)
-    raws=[];receipts=[]
+    raws={};receipts={};failures={}
+    # A missing BID must not suppress the ASK probe (and vice versa).
+    # Never substitute the other side or publish a partial pair.
     for url,side in zip(urls,('bid','ask')):
-        raw=get(url);raws.append(raw)
-        receipts.append(store(root,'dukascopy',symbol,raw,url,
-            dict(kind='bar',interval='H1',year=year,month=month,side=side,divisor=divisor)))
-    pairs=duka_pairs(raws[0],raws[1],year,month,divisor)
-    return pairs,[r['sha256'] for r in receipts]
+        try:
+            raw=get(url)
+            receipts[side]=store(root,'dukascopy',symbol,raw,url,
+                dict(kind='bar',interval='H1',year=year,month=month,side=side,divisor=divisor))
+            raws[side]=raw
+        except (OSError,ValueError) as e:
+            failures[side]=f'{type(e).__name__}: {str(e)[:300]}'
+    need(not failures,'Dukascopy side acquisition: '+json.dumps(
+        dict(success={s:r['sha256'] for s,r in receipts.items()},failures=failures),
+        sort_keys=True))
+    pairs=duka_pairs(raws['bid'],raws['ask'],year,month,divisor)
+    return pairs,[receipts[s]['sha256'] for s in ('bid','ask')]
 
 def fetch_fxcm(root,symbol,year,week,stamp_format):
     need(symbol in SYMBOLS and 1<=week<=53,'symbol/week')
