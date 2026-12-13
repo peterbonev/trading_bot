@@ -12,6 +12,7 @@ import math
 import struct
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlencode
 from anonymous_ticks import UTC, LIMIT, decode
 from anonymous_acquisition import acquire, get, store
 from anonymous_stream import records
@@ -181,6 +182,18 @@ def fetch_fxcm(root,symbol,year,week,stamp_format):
     r=store(root,'fxcm',symbol,raw,url,dict(kind='bar',interval='H1',year=year,week=week))
     return pairs,[r['sha256']]
 
+def fetch_candl(root,symbol,start,end):
+    # The public UI exports inclusive dates (UTC milliseconds), one request
+    # at a time. Mixed and synthetic lineage is always barred from admission.
+    need(symbol in ('EURUSD','GBPUSD') and start%1440==end%1440==0
+         and 0<end-start<=366*1440,'Candl supported symbol/date window')
+    url='https://candlreplay.com/api/export?'+urlencode(
+        dict(sym=symbol,tf='1H',**{'from':start*60000,'to':end*60000-1000}))
+    raw=get(url)
+    pairs=csv_pairs(raw,schema='candl',stamp_format='%Y-%m-%d %H:%M')
+    r=store(root,'candl',symbol,raw,url,dict(kind='bar',interval='H1',start=start,end=end))
+    return pairs,[r['sha256']]
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('provider',choices=('dukascopy','fxcm','histdata','tickstream','candl','evtradelabs','paired_csv'))
@@ -220,6 +233,9 @@ def main():
             src.seek(0)
             pairs=tick_pairs(((t,b,a) for _,t,b,a in records(src)),cal,a.start,a.end,a.max_gap_ms)
         pins=[h.hexdigest()];mode='unknown';lineage='unverified-tickstream'
+    elif a.provider=='candl' and a.file is None:
+        pairs,pins=fetch_candl(a.root,a.symbol,a.start,a.end)
+        mode='mixed';lineage='mixed-synthetic'
     else:
         need(a.file is not None and a.file.stat().st_size<=LIMIT,'bounded CSV input')
         raw=a.file.read_bytes()
