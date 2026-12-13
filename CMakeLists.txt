@@ -562,7 +562,7 @@ endif()
 # A169A.12h.8e.3: single-session native binary stream to paired replay.
 if(TARGET tb_quote_stream AND TARGET tb_behavior_paired_replay)
   add_library(tb_behavior_stream_replay STATIC src/risk/behavior_stream_replay.c)
-  target_link_libraries(tb_behavior_stream_replay PUBLIC tb_quote_stream tb_behavior_paired_replay)
+  target_link_libraries(tb_behavior_stream_replay PUBLIC tb_quote_stream tb_behavior_paired_replay OpenSSL::Crypto)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(tb_behavior_stream_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
   endif()
@@ -677,4 +677,10 @@ endif()
 if(TARGET test_dynamic_ratio_dump AND BUILD_TESTING AND Python3_Interpreter_FOUND)
   add_test(NAME dynamic_native_ratio_component COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/dynamic_ratio_component_test.py" $<TARGET_FILE:test_dynamic_ratio_dump>)
+endif()
+
+# A169A.12h.8e.7n: native replay receipt assembly (offline synthetic fixtures).
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME native_receipt_assembly_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/native_receipt_assembly_test.py")
 endif()
