@@ -26,6 +26,8 @@ from venue_admission import verify, read, file_digest
 WIDTHS=(INPUT,64,32,32,16,16,16)
 WEIGHTS=169392
 REQUIRED=(1,)*6
+ARCHITECTURE=dict(schema='TBCALENDAREXPERTARCH01',abi=2,numeric=NUMERIC,input=INPUT,
+                  widths=list(WIDTHS),experts=8,weights_per_expert=WEIGHTS)
 
 
 def need(ok,message):
@@ -82,7 +84,7 @@ def datasets(rows,scope,split):
                 need(hashlib.sha256(wire).hexdigest()==x['packet_sha256'] and
                      previous<p.origin==x['decision'] and x['label_end']==p.origin+60 and
                      (x['label_end']<=scope.train_end if split=='train' else
-                      scope.train_end<p.calendar[1]<p.origin<x['label_end']<=scope.calibration_end),
+                      scope.train_end<=p.calendar[1]<p.origin<x['label_end']<=scope.calibration_end),
                      'expert chronology/feature binding')
                 packets.append(p);targets.append(decode_targets(x['target']));previous=p.origin
             need(not f.read(1),'extra expert feature bytes')
@@ -121,7 +123,8 @@ def admit_all(scopes,root,admissions,master_seed,cycles,lr):
         a=verify(s,path,expected)
         raw=path.read_bytes();need(hashlib.sha256(raw).hexdigest()==expected,'approval changed')
         manifest=json.loads(raw)
-        need(read(path.parent,manifest['objective'],json_file=True)==OBJECTIVE and
+        need(read(path.parent,manifest['architecture'],json_file=True)==ARCHITECTURE and
+             read(path.parent,manifest['objective'],json_file=True)==OBJECTIVE and
              manifest['identity']['label_generator_sha256']==file_digest(Path(calendar_expert_labels.__file__)),
              'reviewed calendar expert objective/generator required')
         need(a.entity_id not in entities and a.upstream_id not in upstreams and not streams.intersection(a.streams),
