@@ -684,3 +684,10 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
   add_test(NAME native_receipt_assembly_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/native_receipt_assembly_test.py")
 endif()
+
+# 7o–7p: training-only synthetic contracts, no model fitting.
+option(TB_TEST_TRAINING_PYTORCH "Run offline NumPy/PyTorch training component tests" OFF)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_expert_training_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_expert_training_test.py")
+endif()
