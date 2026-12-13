@@ -45,6 +45,8 @@ def run(root, symbol, cal, start, end, divisor, max_gap_ms, request_budget, paus
             need(len(found)<=1,'hour overflow')
             if found:
                 pairs.extend(found)
+                row['bid_ohlc']=list(found[0].bid)
+                row['ask_ohlc']=list(found[0].ask)
                 row['status']='PAIRED'
             else:row['status']='COVERAGE_HOLD'
         except (OSError,ValueError,EOFError) as e:
