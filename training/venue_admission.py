@@ -184,3 +184,27 @@ def verify(scope,path,trusted_sha256):
     need(path.read_bytes()==raw,'approval changed')
     return Admission(trusted_sha256,review['upstream_id'],review['entity_id'],tuple(sorted(streams)),
                      tuple(sorted(data['train'],key=lambda x:x.symbol)),tuple(sorted(data['calibration'],key=lambda x:x.symbol)))
+
+
+def main():
+    import argparse
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--approval',required=True,type=Path)
+    g=p.add_mutually_exclusive_group(required=True)
+    g.add_argument('--derive',action='store_true')
+    g.add_argument('--trusted-sha256')
+    a=p.parse_args()
+    path=a.approval.resolve()
+    approval=json.loads(path.read_bytes())
+    scope=Scope(**approval['scope'])
+    if a.derive:
+        derived,_,_,_=inspect(path.parent,scope,approval)
+        print(json.dumps(dict(status='DERIVED_PINS_NOT_APPROVAL',scope_pins=derived,training_started=False),sort_keys=True))
+    else:
+        admission=verify(scope,path,a.trusted_sha256)
+        print(json.dumps(dict(status='REVIEWED_ADMISSION_VERIFIED',approval_sha256=admission.approval_sha256,
+                              training_started=False,production_qualified=False),sort_keys=True))
+    return 0
+
+
+if __name__=='__main__':raise SystemExit(main())
