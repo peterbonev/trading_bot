@@ -48,6 +48,13 @@ class Corpus(unittest.TestCase):
         ev=(out/'quotes.evidence.jsonl');line=json.loads(ev.read_text().splitlines()[0])
         self.assertEqual((line['bid_qty'],line['ask_qty'],line['update_id']),('2.50','3.75',1))
         self.assertEqual(file_pin(ev),r['corpus']['quote_evidence_sha256'])
+    def test_rebuild_evidence(self):
+        from binance_parity_campaign import verify_bundle
+        self.fixture();self.run_plan()
+        out=self.root/'out'
+        self.assertEqual(verify_bundle(self.root/'plan.json',out)['h1']['paired_h1'],102)
+        with (out/'quotes.evidence.jsonl').open('ab') as f:f.write(b'corrupt')
+        with self.assertRaises(ValueError):verify_bundle(self.root/'plan.json',out)
     def test_missing_minute(self):
         self.fixture(skip=20);r=self.run_plan();self.assertEqual(r['status'],'HOLD')
         self.assertEqual(r['corpus']['coverage']['missing_open_minutes'],1)
