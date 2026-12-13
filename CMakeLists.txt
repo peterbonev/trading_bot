@@ -627,3 +627,12 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
   add_test(NAME provider_readiness_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_readiness_test.py")
 endif()
+
+# A169A.12h.8e.7g: bounded archive acquisition remediation.
+if(BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME provider_acquisition_remediation_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/test_provider_acquisition_remediation.py")
+  endif()
+endif()
