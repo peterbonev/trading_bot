@@ -196,5 +196,14 @@
     "docs": "https://github.com/fawazahmed0/exchange-api",
     "note": "Dated currency reference snapshot; nonexecution",
     "execution_qualified": false
+  },
+  {
+    "id": "rannforex",
+    "kind": "tick",
+    "access": "hold",
+    "lineage": "rannforex-unverified",
+    "docs": "https://rannforex.com/en/trading/ticks/",
+    "note": "Daily ZIP/CSV tick repository historically documented; public broker archive page inaccessible in current probe; endpoint, timezone/DST, current terms and data lineage not verified. Do not fetch guessed URLs.",
+    "execution_qualified": false
   }
 ]
