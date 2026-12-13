@@ -6,6 +6,7 @@
 #include <string.h>
 static tb_cal_observer observer;
 static tb_cal_packet packet;
+static tb_observer trend_book;
 static unsigned char wire[TB_CAL_RATIO_BYTES];
 static uint64_t le(const unsigned char *p){uint64_t x=0;for(unsigned i=0;i<8;i++)x|=(uint64_t)p[i]<<(8*i);return x;}
 static double real(const unsigned char *p){uint64_t u=le(p);double d;memcpy(&d,&u,8);return d;}
@@ -19,7 +20,10 @@ static int push(tb_bar b){
  if(b.t%cadence)return 1;
  int ready=tb_cal_observer_packet(&observer,minimum,&packet);
  if(!put(b.t)||fputc(ready,stdout)==EOF)return 0;
- return !ready||(tb_cal_pack(&packet,wire,sizeof wire)&&fwrite(wire,1,sizeof wire,stdout)==sizeof wire);
+ if(!ready)return 1;
+ trend_book.indicators=observer.calendar.book;tb_trend_view tr;
+ if(!tb_observer_trend(&trend_book,minimum,&tr)||!put(tr.bull)||!put(tr.bear)||!put((uint64_t)(tr.anchor+1))||!put(tr.depth))return 0;
+ return tb_cal_pack(&packet,wire,sizeof wire)&&fwrite(wire,1,sizeof wire,stdout)==sizeof wire;
 }
 int main(int argc,char **argv){
  if(argc!=3)return 2;
