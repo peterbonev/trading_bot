@@ -167,19 +167,20 @@ def qualify(pairs,cal,start,end,*,provider,symbol,lineage,raw_sha256,mode):
 
 def fetch_duka(root,symbol,year,month,divisor):
     urls=duka_urls(symbol,year,month)
-    raws=[get(u) for u in urls]
+    raws=[];receipts=[]
+    for url,side in zip(urls,('bid','ask')):
+        raw=get(url);raws.append(raw)
+        receipts.append(store(root,'dukascopy',symbol,raw,url,
+            dict(kind='bar',interval='H1',year=year,month=month,side=side,divisor=divisor)))
     pairs=duka_pairs(raws[0],raws[1],year,month,divisor)
-    receipts=[store(root,'dukascopy',symbol,raw,url,
-                    dict(kind='bar',interval='H1',year=year,month=month,side=side,divisor=divisor))
-              for raw,url,side in zip(raws,urls,('bid','ask'))]
     return pairs,[r['sha256'] for r in receipts]
 
 def fetch_fxcm(root,symbol,year,week,stamp_format):
     need(symbol in SYMBOLS and 1<=week<=53,'symbol/week')
     day=dt.date(year,1,1).isoformat()
     url,raw=acquire('fxcm',symbol,day,kind='bar',interval='H1',week=week)
+    r=store(root,'fxcm',symbol,raw,url,dict(start=day,end=day,kind='bar',interval='H1',hour=0,week=week))
     pairs=csv_pairs(raw,schema='fxcm',stamp_format=stamp_format)
-    r=store(root,'fxcm',symbol,raw,url,dict(kind='bar',interval='H1',year=year,week=week))
     return pairs,[r['sha256']]
 
 def ev_pairs(raw,year):
@@ -213,8 +214,8 @@ def fetch_ev(root,symbol,year):
          and 2003<=year<dt.datetime.now(UTC).year,'public closed-year EV H1 only')
     url=f'https://evtradelabs.com/api/simulator/data/{symbol}/H1/{year}.json.gz'
     raw=get(url)
-    pairs=ev_pairs(raw,year)
     r=store(root,'evtradelabs',symbol,raw,url,dict(kind='bar',interval='H1',year=year))
+    pairs=ev_pairs(raw,year)
     return pairs,[r['sha256']]
 
 def fetch_candl(root,symbol,start,end):
@@ -225,8 +226,8 @@ def fetch_candl(root,symbol,start,end):
     url='https://candlreplay.com/api/export?'+urlencode(
         dict(sym=symbol,tf='1H',**{'from':start*60000,'to':end*60000-1000}))
     raw=get(url)
-    pairs=csv_pairs(raw,schema='candl',stamp_format='%Y-%m-%d %H:%M')
     r=store(root,'candl',symbol,raw,url,dict(kind='bar',interval='H1',start=start,end=end))
+    pairs=csv_pairs(raw,schema='candl',stamp_format='%Y-%m-%d %H:%M')
     return pairs,[r['sha256']]
 
 def main():
@@ -247,7 +248,8 @@ def main():
     cal=Calendar(**c)
     mode='native-paired-bar';lineage=a.provider
     if a.provider=='dukascopy':
-        need((a.start,a.end)==month_bounds(a.year,a.month),'full archive month window')
+        need((a.start,a.end)==month_bounds(a.year,a.month) and
+             a.end<=int(dt.datetime.now(UTC).timestamp())//60,'completed archive month window')
         pairs,pins=fetch_duka(a.root,a.symbol,a.year,a.month,a.divisor)
     elif a.provider=='fxcm':
         pairs,pins=fetch_fxcm(a.root,a.symbol,a.year,a.week,a.stamp_format)
@@ -277,7 +279,7 @@ def main():
         if a.file is None:pairs,pins=fetch_ev(a.root,a.symbol,a.year)
         else:
             need(a.file.stat().st_size<=LIMIT,'EV raw bound')
-            raw=a.file.read_bytes();pairs=ev_pairs(raw,a.year);pins=[digest(raw)]
+            raw=a.file.read_bytes();pairs=ev_pairs(raw,a.year);pins=[digest(raw)];mode='unknown'
         pairs=[x for x in pairs if a.start<=x.start<a.end]
         lineage='dukascopy'
     elif a.provider=='candl' and a.file is None:
