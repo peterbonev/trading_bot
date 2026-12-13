@@ -1,4 +1,4 @@
-/* 7k: offline dynamic calendar quote/bar -> TBRATIO2 H1 decision stream. */
+/* 7k: H1/H4 decision stream; 7o: five-minute offline teacher endpoints. */
 #include "trading_bot/quote_stream.h"
 #include "trading_bot/calendar_observation.h"
 #include <stdio.h>
@@ -30,7 +30,7 @@ int main(int argc,char **argv){
  FILE *f=fopen(argv[1],"rb");if(!f)return 2;
  uint64_t start,end,id,n,step,min;tb_open_interval *sessions=NULL;int rc=3;
  if(!read_u(f,&start)||!read_u(f,&end)||!read_u(f,&id)||!read_u(f,&n)||!read_u(f,&step)||!read_u(f,&min)
- ||!start||start>=end||end>UINT64_MAX/60000||end-start>366*1440||!n||n>1000000||!id||(step!=60&&step!=240)||min<50||min>200)goto done;
+ ||!start||start>=end||end>UINT64_MAX/60000||end-start>366*1440||!n||n>1000000||!id||(step!=5&&step!=60&&step!=240)||min<50||min>200)goto done;
  cadence=(unsigned)step;minimum=(unsigned)min;
  sessions=calloc((size_t)n,sizeof *sessions);if(!sessions)goto done;
  for(size_t i=0;i<(size_t)n;i++)if(!read_u(f,&sessions[i].start)||!read_u(f,&sessions[i].end))goto done;
