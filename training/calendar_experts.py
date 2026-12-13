@@ -8,7 +8,14 @@ NUMERIC, INPUT = BASE_NUMERIC + CALENDAR, BASE_INPUT + CALENDAR
 
 def prepare(wire, mean, scale, required, fit_end):
     p = decode(wire)
-    require(len(mean) == len(scale) == NUMERIC and 0 < fit_end < p.origin
+    require(0 < fit_end < p.origin, 'normalizer fit cutoff')
+    return _prepare_packet(p, mean, scale, required)
+
+
+def _prepare_packet(p, mean, scale, required):
+    # Shared numeric kernel. Inference uses prepare() and its strict cutoff.
+    # Training callers must independently prove packet/fold admission.
+    require(len(mean) == len(scale) == NUMERIC
             and len(required) == 6, 'normalizer')
     require(all(math.isfinite(m) and math.isfinite(s) and s > 0
                 for m, s in zip(mean, scale))
