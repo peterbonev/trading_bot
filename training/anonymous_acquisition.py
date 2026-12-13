@@ -51,7 +51,7 @@ def plan(provider,symbol,start,end=None,kind="tick",interval="M1",hour=0,week=1)
         require(d==e and 1<=week<=53 and kind in ("tick","bar"),"explicit archive year/week")
         require(kind=="tick" or interval.lower() in ("m1","h1","d1"),"FXCM timeframe")
         host="tickdata" if kind=="tick" else "candledata"
-        path="" if kind=="tick" else interval.lower()+"/"
+        path="" if kind=="tick" else {"m1":"m1","h1":"H1","d1":"D1"}[interval.lower()]+"/"
         return f"https://{host}.fxcorporate.com/{path}{s.upper()}/{d.year}/{week}.csv.gz"
     if provider=="biquote":
         require(kind in ("tick","bar"),"biquote type")
@@ -79,7 +79,7 @@ def plan(provider,symbol,start,end=None,kind="tick",interval="M1",hour=0,week=1)
         return query("https://publicreporting.cftc.gov/resource/6dca-aqww.csv",**{"$where":f"report_date_as_yyyy_mm_dd between '{start}T00:00:00' and '{e}T23:59:59'","$order":"report_date_as_yyyy_mm_dd,:id","$limit":50000})
     if provider=="cboe":
         require(s=="VIX","VIX only")
-        return "https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
+        return "https://cdn-api.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv"
     if provider=="fawaz":
         require(d==e and s.isalpha(),"one date and base currency")
         return f"https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@{start}/v1/currencies/{s.lower()}.json"
