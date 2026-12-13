@@ -673,3 +673,8 @@ if(BUILD_TESTING)
     endif()
   endif()
 endif()
+
+if(TARGET test_dynamic_ratio_dump AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME dynamic_native_ratio_component COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/dynamic_ratio_component_test.py" $<TARGET_FILE:test_dynamic_ratio_dump>)
+endif()
