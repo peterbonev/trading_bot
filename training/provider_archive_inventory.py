@@ -1,6 +1,5 @@
 """Offline raw inventory; expected request coverage is not quote coverage."""
 import datetime as dt
-import hashlib
 import json
 from pathlib import Path
 from archive_receipt_review import canonical, sha, verify
@@ -73,9 +72,10 @@ def scan(root,provider,symbol,units,lineage,planner,profile):
         try:
             need(not path.is_symlink() and not path.parent.is_symlink(),'symlink receipt')
             r=json.loads(load(path));p=r['parameters'];reqkeys={'start','end','kind','interval','hour','week'}
-            need(type(p) is dict and reqkeys<=p.keys() and p.get('provider',provider)==provider and
+            need(type(p) is dict and p.get('provider',provider)==provider and
                  p.get('symbol',symbol)==symbol,'parameters')
-            if p['kind']!='tick':continue
+            if p.get('kind')=='bar':continue
+            need(reqkeys<=p.keys() and p.get('kind')=='tick','tick receipt schema')
             optional={'provider','symbol'}|({'divisor'} if provider=='dukascopy' else set())
             need(p.keys()<=reqkeys|optional and p['interval']=='M1' and type(p['hour']) is int and
                  type(p['week']) is int,'tick parameters')
