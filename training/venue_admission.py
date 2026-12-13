@@ -63,10 +63,12 @@ class Admission:
     calibration: tuple
 
 
-def verify_split(root,split,feature_ref,label_ref,scope,ratio,review):
+def verify_split(root,split,feature_ref,label_ref,receipt_refs,scope,ratio,review):
     name=split['name'];lo,hi=split['start'],split['end']
     need(type(lo) is int and type(hi) is int and lo<hi and name in SPLITS,'split bounds')
     feature=read(root,feature_ref);label=read(root,label_ref)
+    evidence(root,receipt_refs)
+    receipt_pins={x['sha256'] for x in receipt_refs}
     need(feature_ref['sha256']==split['features_sha256'],'feature pin')
     labels=json.loads(label.read_bytes())
     need(file_digest(label)==label_ref['sha256'],'labels changed')
@@ -90,7 +92,7 @@ def verify_split(root,split,feature_ref,label_ref,scope,ratio,review):
             need(type(y) is dict and set(y)=={'decision','packet_sha256','label_end','target','replay_receipt_sha256'}
                  and y['decision']==d and y['packet_sha256']==x['packet_sha256']
                  and type(y['label_end']) is int and d<y['label_end']<=b
-                 and valid_hash(y['replay_receipt_sha256']) and y['target'] is not None,'label dependency')
+                 and y['replay_receipt_sha256'] in receipt_pins and y['target'] is not None,'label dependency')
             # Reject non-finite targets; semantic/native replay validation is
             # explicitly attested by the local independent reviewer.
             json.dumps(y['target'],allow_nan=False)
@@ -116,6 +118,9 @@ def inspect(root,scope,approval):
         ref=approval[k];read(root,ref)
         expected=review['label_generator_sha256'] if k=='label_generator' else getattr(scope,k+'_sha256')
         need(ref['sha256']==expected,'scope artifact: '+k)
+    binaries=approval['native_binaries']
+    need(set(binaries)=={'m1','h1','ratio'},'native build roster')
+    for ref in binaries.values():read(root,ref)
     rows=approval['corpora']
     need(type(rows) is list and 0<len(rows)<=64,'corpus set')
     datasets={k:[] for k in SPLITS};corpora=[];partitions=[];streams=set();symbols=set()
@@ -132,12 +137,12 @@ def inspect(root,scope,approval):
              and r['training_qualified'] is False and not r['blockers'] and c['schema']=='TBPROVIDERCORPUS01'
              and c['status']=='STRUCTURAL_PASS' and not c['blockers'] and c['coverage']['structural_ready'] is True
              and c['end']-c['start']>=120*1440 and pin(cal)==c['calendar_sha256'],'diagnostic coverage')
-        for x,schema,status in ((m,'TBREALM1PARITY01','M1_BINARY_PARITY_PASS'),(h,'TBH1NATIVEPARITY01','H1_BINARY_PARITY_PASS'),
-                                (q,'TBRATIOOFFLINE01','RATIO_FORMULA_AND_ROUTE_PASS')):
+        for x,key,schema,status in ((m,'m1','TBREALM1PARITY01','M1_BINARY_PARITY_PASS'),(h,'h1','TBH1NATIVEPARITY01','H1_BINARY_PARITY_PASS'),
+                                (q,'ratio','TBRATIOOFFLINE01','RATIO_FORMULA_AND_ROUTE_PASS')):
             need(x['schema']==schema and x['status']==status and x['training_qualified'] is False
                  and (x['provider'],x['symbol'],x['stream_sha256'],x['calendar_sha256'],x['report_sha256'])==
                  (provider,symbol,s['stream_sha256'],c['calendar_sha256'],refs['report']['sha256'])
-                 and valid_hash(x['executable_sha256']),'parity artifact scope')
+                 and x['executable_sha256']==binaries[key]['sha256'],'parity artifact scope')
         need([x['basis'] for x in m['rows']]==list(BASES) and
              all(x['quotes']==s['count'] and x['bars']==c['coverage']['observed_open_minutes'] and valid_hash(x['bars_sha256']) for x in m['rows'])
              and h['start']==c['start'] and h['end']==c['end'] and h['max_gap_ms']==c['max_gap_ms']
@@ -153,9 +158,9 @@ def inspect(root,scope,approval):
         expected=((c['start'],scope.train_end),(scope.train_end+q['embargo'],scope.calibration_end),
                   (scope.calibration_end+q['embargo'],c['end']))
         need([(x['start'],x['end']) for x in q['splits']]==list(expected),'scope split boundaries')
-        need(set(row['features'])==set(row['labels'])==set(SPLITS),'split artifact roster')
+        need(set(row['features'])==set(row['labels'])==set(row['replay_receipts'])==set(SPLITS),'split artifact roster')
         for x in q['splits']:
-            name=x['name'];datasets[name].append(verify_split(root,x,row['features'][name],row['labels'][name],scope,q,review))
+            name=x['name'];datasets[name].append(verify_split(root,x,row['features'][name],row['labels'][name],row['replay_receipts'][name],scope,q,review))
         corpora.append(dict(symbol=symbol,provider=provider,stream_sha256=s['stream_sha256'],report_sha256=refs['report']['sha256'],
                             calendar_sha256=c['calendar_sha256'],ratio_sha256=refs['ratio']['sha256'],
                             identity_evidence_sha256=pin(row['contract_and_origin_evidence'])))
