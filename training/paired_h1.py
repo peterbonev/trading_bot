@@ -62,11 +62,12 @@ def duka_side(raw,year,month,divisor):
     a,b=month_bounds(year,month)
     with lzma.LZMAFile(io.BytesIO(raw)) as f: data=f.read(LIMIT+1)
     need(0<len(data)<=LIMIT and len(data)%CANDLE.size==0,'BI5 H1 length')
-    out={}
+    out={};last=-1
     for sec,o,c,l,h,v in CANDLE.iter_unpack(data):
         t=a+sec//60
-        need(sec%3600==0 and a<=t<b and (not out or t>next(reversed(out)))
+        need(sec%3600==0 and a<=t<b and t>last
              and math.isfinite(v) and v>=0,'BI5 H1 order/volume')
+        last=t
         # Some archives contain zero-activity placeholders: never count them.
         if v==0: continue
         out[t]=(o/divisor,h/divisor,l/divisor,c/divisor)
@@ -139,7 +140,7 @@ def tick_pairs(quotes,cal,start,end,max_gap_ms):
 def qualify(pairs,cal,start,end,*,provider,symbol,lineage,raw_sha256,mode):
     """Structural sample gate only. No inference of feed identity or authenticity."""
     need(isinstance(cal,Calendar) and cal.start<=start<end<=cal.end
-         and start%60==end%60==0 and symbol in SYMBOLS and
+         and start%60==end%60==0 and end<=int(dt.datetime.now(UTC).timestamp())//60 and symbol in SYMBOLS and
          mode in ('tick-derived','native-paired-bar','mixed','unknown','sampled') and
          provider and lineage and raw_sha256 and all(isinstance(h,str) and len(h)==64
          and all(c in '0123456789abcdef' for c in h) for h in raw_sha256),'qualification identity')
@@ -166,7 +167,7 @@ def qualify(pairs,cal,start,end,*,provider,symbol,lineage,raw_sha256,mode):
 def fetch_duka(root,symbol,year,month,divisor):
     urls=duka_urls(symbol,year,month)
     raws=[get(u) for u in urls]
-    pairs=duka_pairs(*raws,year,month,divisor)
+    pairs=duka_pairs(raws[0],raws[1],year,month,divisor)
     receipts=[store(root,'dukascopy',symbol,raw,url,
                     dict(kind='bar',interval='H1',year=year,month=month,side=side,divisor=divisor))
               for raw,url,side in zip(raws,urls,('bid','ask'))]
