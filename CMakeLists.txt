@@ -609,3 +609,9 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
   add_test(NAME venue_training_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/venue_training_test.py")
 endif()
+
+# A169A.12h.8e.7b: strict bid/ask H1 acquisition sample contracts.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME paired_h1_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/paired_h1_test.py")
+endif()
