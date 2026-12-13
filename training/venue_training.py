@@ -116,8 +116,8 @@ def load_bank(root,scope):
     require(validate_artifacts(artifacts)==manifest.get('artifacts'),'bank integrity')
     return manifest,artifacts
 
-def campaign(scopes,root,trainer_factory,*,cycles,master_seed):
-    """Train one execution scope at a time; save best eligible calibration cycle.
+def _campaign(scopes,root,trainer_factory,*,cycles,master_seed,approval_pins=None):
+    """Internal coordinator, for admitted scopes or isolated component tests.
 
     trainer_factory(scope, seed) -> fresh trainer; trainer.step(cycle) ->
     result dict bound to scope/train/calibration/objective/cost pins, finite
@@ -158,6 +158,7 @@ def campaign(scopes,root,trainer_factory,*,cycles,master_seed):
                           seed=seed,selected_cycle=best[1],calibration_score=best[0],
                           artifacts=best[3],cycle_trace=trace,status='CALIBRATION_SELECTED',
                           test_qualified=False,production_qualified=False)
+            if approval_pins is not None:manifest['admission_sha256']=approval_pins[s.identity]
             save_bank(root,s,manifest,best[2])
             load_bank(root,s)
             reports.append(manifest)
@@ -165,6 +166,36 @@ def campaign(scopes,root,trainer_factory,*,cycles,master_seed):
             trainer.close()
         # The next factory receives a new seed and scope, never prior artifacts.
     return reports
+
+def campaign(scopes,root,trainer_factory,*,cycles,master_seed,admissions=None):
+    """Public campaign: independently pinned approvals are mandatory.
+
+    admissions maps Scope.identity to (approval JSON path, separately trusted
+    SHA256). Every scope is verified before any factory invocation. The adapter
+    receives only its own train/calibration Dataset tuples, never test paths.
+    Python callbacks are trusted code, not a filesystem sandbox.
+    """
+    from venue_admission import verify
+    scopes=tuple(scopes)
+    require(scopes and all(isinstance(s,Scope) for s in scopes) and
+            isinstance(admissions,dict) and set(admissions)=={s.identity for s in scopes},
+            'all scopes require independently reviewed corpus approvals')
+    approved={}
+    upstream=set();entities=set();streams=set()
+    for s in scopes:
+        path,expected=admissions[s.identity]
+        a=verify(s,path,expected)
+        require(a.upstream_id not in upstream and a.entity_id not in entities and
+                not streams.intersection(a.streams),'non-independent market-maker corpus')
+        upstream.add(a.upstream_id);entities.add(a.entity_id);streams.update(a.streams)
+        approved[s.identity]=a
+    def checked_factory(s,seed):
+        a=verify(s,*admissions[s.identity])
+        require(a==approved[s.identity],'admission changed before training')
+        return trainer_factory(s,seed,a.train,a.calibration)
+    return _campaign(scopes,root,checked_factory,cycles=cycles,master_seed=master_seed,
+                     approval_pins={k:a.approval_sha256 for k,a in approved.items()})
+
 
 def bind_replay(manifest,scope,corpus_manifest,config):
     """Offline identity guard for an eventual native loader/export adapter."""
