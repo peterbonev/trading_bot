@@ -603,3 +603,9 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
   add_test(NAME multi_provider_economic_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/multi_provider_economics_test.py")
 endif()
+
+# A169A.12h.8e.7a: independent market-maker training campaign.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME venue_training_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/venue_training_test.py")
+endif()
