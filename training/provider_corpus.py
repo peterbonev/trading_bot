@@ -48,10 +48,13 @@ def archive_for(receipt,raw,provider,symbol,profile,*,review=None,evidence=None)
          0<len(raw)<=LIMIT and receipt.get('bytes')==len(raw) and receipt.get('sha256')==sha(raw) and
          type(receipt.get('retrieved_ns')) is int and receipt['retrieved_ns']>0,'raw receipt identity')
     p=receipt.get('parameters')
-    need(type(p) is dict and set(p) in ({'start','end','kind','interval','hour','week'},
-                                        {'provider','symbol','start','end','kind','interval','hour','week'}) and
+    required={'start','end','kind','interval','hour','week'}
+    optional={'provider','symbol'}|({'divisor'} if provider=='dukascopy' else set())
+    need(type(p) is dict and required<=p.keys()<=required|optional and
          p.get('provider',provider)==provider and p.get('symbol',symbol)==symbol and p['kind']=='tick' and
          type(p['hour']) is int and type(p['week']) is int,'acquisition unit')
+    if 'divisor' in p:
+        need(type(p['divisor']) is int and p['divisor']==profile['divisor'],'receipt/profile divisor mismatch')
     expected=plan(provider,symbol,p['start'],p['end'],p['kind'],p['interval'],p['hour'],p['week'])
     # Preserve the local receipt; a reviewed origin is not a network receipt.
     if review is None:
