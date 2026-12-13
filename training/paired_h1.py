@@ -182,6 +182,41 @@ def fetch_fxcm(root,symbol,year,week,stamp_format):
     r=store(root,'fxcm',symbol,raw,url,dict(kind='bar',interval='H1',year=year,week=week))
     return pairs,[r['sha256']]
 
+def ev_pairs(raw,year):
+    """Documented EV .json.gz columns: ts,o,h,l,c,ao,ah,al,ac,v.
+    Archive is a Dukascopy-derived H1 mirror, not a new execution feed.
+    """
+    need(type(year) is int and 2003<=year<dt.datetime.now(UTC).year
+         and 0<len(raw)<=LIMIT and raw.startswith(b'\x1f\x8b'),'closed-year EV gzip')
+    with gzip.GzipFile(fileobj=io.BytesIO(raw)) as f: data=f.read(LIMIT+1)
+    need(0<len(data)<=LIMIT,'EV payload bound')
+    rows=json.loads(data)
+    need(isinstance(rows,list) and rows,'EV row array')
+    lo=utc_minute(dt.datetime(year,1,1,tzinfo=UTC))
+    hi=utc_minute(dt.datetime(year+1,1,1,tzinfo=UTC))
+    bkeys=('o','h','l','c');akeys=('ao','ah','al','ac')
+    out=[];last=-1
+    for r in rows:
+        need(type(r) is dict and {'ts','v',*bkeys,*akeys}<=r.keys()
+             and type(r['ts']) is int and r['ts']%3600==0
+             and all(type(r[k]) in (int,float) and math.isfinite(r[k])
+                     for k in ('v',)+bkeys+akeys) and r['v']>=0,'EV paired row schema')
+        t=r['ts']//60
+        need(lo<=t<hi and t>last,'EV year/order')
+        last=t
+        if r['v']==0:continue
+        out.append(valid(Pair(t,tuple(r[k] for k in bkeys),tuple(r[k] for k in akeys))))
+    return out
+
+def fetch_ev(root,symbol,year):
+    need(symbol in SYMBOLS and type(year) is int
+         and 2003<=year<dt.datetime.now(UTC).year,'public closed-year EV H1 only')
+    url=f'https://evtradelabs.com/api/simulator/data/{symbol}/H1/{year}.json.gz'
+    raw=get(url)
+    pairs=ev_pairs(raw,year)
+    r=store(root,'evtradelabs',symbol,raw,url,dict(kind='bar',interval='H1',year=year))
+    return pairs,[r['sha256']]
+
 def fetch_candl(root,symbol,start,end):
     # The public UI exports inclusive dates (UTC milliseconds), one request
     # at a time. Mixed and synthetic lineage is always barred from admission.
@@ -204,6 +239,7 @@ def main():
     p.add_argument('--divisor',type=int);p.add_argument('--stamp-format',default='%Y-%m-%d %H:%M:%S')
     p.add_argument('--max-gap-ms',type=int,default=60000)
     p.add_argument('--file',type=Path);p.add_argument('--root',default='data/raw')
+    p.add_argument('--pairs-out',type=Path,help='write paired CSV only on structural PASS; no overwrite')
     p.add_argument('--terms-reviewed',action='store_true')
     a=p.parse_args()
     need(a.terms_reviewed,'review provider terms first')
@@ -219,7 +255,7 @@ def main():
         need(a.year and a.month,'archive month required')
         start=dt.date(a.year,a.month,1).isoformat()
         url,raw=acquire('histdata',a.symbol,start)
-        r=store(a.root,'histdata',a.symbol,raw,url,dict(kind='tick',start=start))
+        r=store(a.root,'histdata',a.symbol,raw,url,dict(start=start,end=start,kind='tick',interval='M1',hour=0,week=1))
         lo,hi=a.start*60000,a.end*60000
         quotes=((t.timestamp_ms,t.bid,t.ask) for t in decode('histdata',raw,symbol=a.symbol)
                 if lo<=t.timestamp_ms<hi)
@@ -233,6 +269,17 @@ def main():
             src.seek(0)
             pairs=tick_pairs(((t,b,a) for _,t,b,a in records(src)),cal,a.start,a.end,a.max_gap_ms)
         pins=[h.hexdigest()];mode='unknown';lineage='unverified-tickstream'
+    elif a.provider=='evtradelabs':
+        need(type(a.year) is int and 2003<=a.year<dt.datetime.now(UTC).year,'EV archive year')
+        lo=utc_minute(dt.datetime(a.year,1,1,tzinfo=UTC))
+        hi=utc_minute(dt.datetime(a.year+1,1,1,tzinfo=UTC))
+        need(lo<=a.start<a.end<=hi,'EV window inside archive year')
+        if a.file is None:pairs,pins=fetch_ev(a.root,a.symbol,a.year)
+        else:
+            need(a.file.stat().st_size<=LIMIT,'EV raw bound')
+            raw=a.file.read_bytes();pairs=ev_pairs(raw,a.year);pins=[digest(raw)]
+        pairs=[x for x in pairs if a.start<=x.start<a.end]
+        lineage='dukascopy'
     elif a.provider=='candl' and a.file is None:
         pairs,pins=fetch_candl(a.root,a.symbol,a.start,a.end)
         mode='mixed';lineage='mixed-synthetic'
@@ -244,6 +291,19 @@ def main():
         lineage='mixed-synthetic' if a.provider=='candl' else 'dukascopy' if a.provider=='evtradelabs' else 'unverified'
     report=qualify(pairs,cal,a.start,a.end,provider=a.provider,symbol=a.symbol,
                    lineage=lineage,raw_sha256=pins,mode=mode)
+    report['count_pass']=report['paired_h1']>=MIN_H1
+    report['coverage_pass']=report['missing_h1']==0 and report['expected_h1']>0
+    report['mirror']=a.provider=='evtradelabs'
+    cal_bytes=json.dumps(dict(identity=cal.identity,start=cal.start,end=cal.end,sessions=cal.sessions),sort_keys=True,separators=(',',':')).encode()
+    report['calendar_sha256']=digest(cal_bytes)
+    if a.pairs_out is not None and report['status']=='H1_STRUCTURAL_PASS':
+        buf=io.StringIO();w=csv.writer(buf,lineterminator='\n')
+        w.writerow(('utc_start_minute','bid_open','bid_high','bid_low','bid_close','ask_open','ask_high','ask_low','ask_close'))
+        for x in pairs:
+            if cal.expected(x.start,x.start+60)==60:w.writerow((x.start,*x.bid,*x.ask))
+        raw=buf.getvalue().encode('ascii')
+        with a.pairs_out.open('xb') as f:f.write(raw)
+        report['paired_csv_sha256']=digest(raw)
     print(json.dumps(report,indent=2))
     return 0 if report['status']=='H1_STRUCTURAL_PASS' else 2
 
