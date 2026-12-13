@@ -1,6 +1,10 @@
 """Independent provider readiness orchestration; never launches training."""
 import argparse
 import json
+import lzma
+import struct
+import zipfile
+import zlib
 from pathlib import Path
 from provider_archive_inventory import SCOPES, expected, scan, load, need
 from archive_receipt_review import canonical, sha
@@ -60,7 +64,8 @@ def run(config_path,root,out,*,planner,registry,builder):
                          'diagnostic coverage gate')
                     row['status']='DIAGNOSTIC_PASS_PROVENANCE_HOLD'
                 else:row['status']='CORPUS_HOLD'
-        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,EOFError) as e:
+        except (OSError,ValueError,TypeError,KeyError,AttributeError,OverflowError,EOFError,
+                lzma.LZMAError,struct.error,zipfile.BadZipFile,zlib.error) as e:
             row.update(status='ERROR_HOLD',error=f'{type(e).__name__}: {str(e)[:300]}')
         rows.append(row)
     report=dict(schema='TBPROVIDERREADINESS01',config_sha256=sha(canonical(config)),scopes=len(rows),
