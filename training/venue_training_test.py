@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
-from venue_training import Scope, ROLES, campaign, load_bank, bind_replay, pin
+from venue_training import Scope, ROLES, _campaign, campaign, load_bank, bind_replay, pin
 
 class VenueTrainingTest(unittest.TestCase):
     def setUp(self):
@@ -26,9 +26,16 @@ class VenueTrainingTest(unittest.TestCase):
             def close(self):
                 events.append(('close',s.venue))
         return Trainer()
+    def test_public_campaign_fails_closed(self):
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaises(ValueError):
+                campaign([self.a],root,self.factory,cycles=3,master_seed=7)
+            self.assertFalse(self.events)
+            self.assertFalse(list(Path(root).iterdir()))
+
     def test_isolated_order_and_selection(self):
         with tempfile.TemporaryDirectory() as root:
-            a,b=campaign([self.a,self.b],root,self.factory,cycles=3,master_seed=7)
+            a,b=_campaign([self.a,self.b],root,self.factory,cycles=3,master_seed=7)
             self.assertEqual([a['selected_cycle'],b['selected_cycle']],[2,2])
             self.assertNotEqual(a['seed'],b['seed'])
             self.assertEqual(self.events[4],('close','dukascopy'))
@@ -38,10 +45,10 @@ class VenueTrainingTest(unittest.TestCase):
             self.assertNotEqual(load_bank(root,self.a)[1]['experts'],
                                 load_bank(root,self.b)[1]['experts'])
             with self.assertRaises(ValueError):
-                campaign([self.a],root,self.factory,cycles=3,master_seed=7)
+                _campaign([self.a],root,self.factory,cycles=3,master_seed=7)
     def test_wrong_scope_and_tamper(self):
         with tempfile.TemporaryDirectory() as root:
-            a,=campaign([self.a],root,self.factory,cycles=2,master_seed=7)
+            a,=_campaign([self.a],root,self.factory,cycles=2,master_seed=7)
             with self.assertRaises(ValueError):
                 load_bank(root,replace(self.a,cost_sha256='9'*64))
             path=Path(root).joinpath(*self.a.key,'1','experts.bin')
@@ -49,7 +56,7 @@ class VenueTrainingTest(unittest.TestCase):
             with self.assertRaises(ValueError):load_bank(root,self.a)
     def test_replay_scope(self):
         with tempfile.TemporaryDirectory() as root:
-            a,=campaign([self.a],root,self.factory,cycles=2,master_seed=7)
+            a,=_campaign([self.a],root,self.factory,cycles=2,master_seed=7)
             m=dict(source_id=1,partition_sha256=self.a.partition_sha256)
             c=dict(venue=self.a.venue,feed=self.a.feed,execution_profile=self.a.execution_profile,
                    cost_sha256=self.a.cost_sha256,model_bank_sha256=pin(a))
@@ -64,13 +71,13 @@ class VenueTrainingTest(unittest.TestCase):
             return t
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaises(ValueError):
-                campaign([self.a,self.b],root,factory,cycles=2,master_seed=7)
+                _campaign([self.a,self.b],root,factory,cycles=2,master_seed=7)
             self.assertEqual(self.events[-1],('close','dukascopy'))
             self.assertFalse(list(Path(root).iterdir()))
     def test_duplicate_training_corpus(self):
         with tempfile.TemporaryDirectory() as root:
             with self.assertRaises(ValueError):
-                campaign([self.a,replace(self.b,train_sha256=self.a.train_sha256)],
+                _campaign([self.a,replace(self.b,train_sha256=self.a.train_sha256)],
                          root,self.factory,cycles=2,master_seed=7)
             self.assertFalse(self.events)
 
