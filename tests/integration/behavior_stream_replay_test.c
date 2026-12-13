@@ -1,4 +1,4 @@
-#include "trading_bot/behavior_stream_replay.h"
+#include "trading_bot/behavior_replay_receipt.h"
 #include <assert.h>
 #include <math.h>
 #include <string.h>
@@ -55,8 +55,48 @@ static void run(unsigned side,unsigned bad){
  }
  fclose(f);
 }
+static uint64_t read_u64(const unsigned char *p){
+ uint64_t x=0;for(unsigned i=0;i<8;i++)x|=(uint64_t)p[i]<<(8*i);return x;
+}
+static void receipt_run(unsigned side,unsigned bad){
+ setup(side);
+ FILE *f=tmpfile(),*sink=tmpfile();assert(f&&sink);
+ assert(fwrite("TBQSEQ01",1,8,f)==8);
+ uint64_t t=origin*60000;
+ row(f,1,t+50,99.999,100.001);
+ row(f,2,t+100,side==1?99.998:100,side==1?100:100.002);
+ row(f,3,t+100,99.999,100.001);
+ row(f,4,t+60000,side==1?101:98.998,side==1?101.002:99);
+ row(f,5,t+60000,side==1?101.01:98.988,side==1?101.012:98.99);
+ if(bad==1)fputc(1,f);
+ rewind(f);
+ tb_qr_policy k={7,end*60000,60000,.001,.005,2,3,1};
+ tb_pc_policy pc={1000,1000,500,.7,10,20,1};
+ tb_mb_policy mp={1000,1000,500,10,20,.5,.5,10,1};
+ tb_mb_stream_plan plan={origin,origin+2,2,5,1,2,TB_QSEQ_MID};
+ tb_mb_receipt_binding binding={.candidate={1},.manifest={2},.config={3},.segment={4},.parent_entry_sequence=1002};
+ if(bad==2)binding.parent_entry_sequence=1;
+ if(bad==3)binding.candidate[0]=0;
+ int ok=tb_mb_stream_run_receipt(f,&plan,&observer,&initial,&k,2,TB_QR_ACCEPT,50,&mp,0,0,&pc,&pair,&binding,sink);
+ rewind(sink);
+ if(bad){assert(!ok&&fgetc(sink)==EOF);}
+ else{
+  unsigned char data[TB_MB_RECEIPT_BYTES];assert(ok&&fread(data,1,sizeof data,sink)==sizeof data&&fgetc(sink)==EOF);
+  assert(!memcmp(data,"TBMBREC1",8)&&data[8]==1&&data[40]==2&&data[72]==3&&data[104]==4);
+  assert(read_u64(data+136)==1002&&read_u64(data+144)==2&&read_u64(data+152)==1&&read_u64(data+160)==2);
+  assert(read_u64(data+168)==t+100&&read_u64(data+176)==(origin+15)*60000);
+  for(unsigned i=0;i<TB_MB_ARMS;i++){
+   const unsigned char *a=data+184+32*i;uint64_t bits=read_u64(a+24);double net;
+   memcpy(&net,&bits,8);
+   assert(read_u64(a)==TB_QR_CLOSED&&read_u64(a+8)==TB_QR_TARGET&&read_u64(a+16)==t+60000);
+   assert(net==pair.arm[i].execution.result.net_bps);
+  }
+ }
+ fclose(f);fclose(sink);
+}
 int main(void){
  run(1,0);run(2,0);run(1,1);run(1,2);run(1,3);
+ receipt_run(1,0);receipt_run(2,0);receipt_run(1,1);receipt_run(1,2);receipt_run(1,3);
  puts("Native binary stream -> completed M1 -> anchored four-arm replay");
  return 0;
 }
