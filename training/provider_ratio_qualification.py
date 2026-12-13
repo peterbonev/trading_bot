@@ -15,7 +15,7 @@ import tempfile
 
 from calendar_corpus import decode, WIRE_BYTES
 from provider_real_parity import reference, digest
-from ratio_formula_reference import Observer, trend
+from ratio_formula_reference import Observer
 
 ROW=struct.Struct('<QQdd')
 BAR=struct.Struct('<Qdddd')
@@ -76,13 +76,14 @@ def compare(bars,wire,sessions,identity,minimum,cadence,horizon,output=None):
             origin,flag=HEAD.unpack(head);ref=observer.packet()
             need(origin==t and flag in (0,1) and bool(flag)==(ref is not None),'readiness mismatch at '+str(t))
             if not flag:continue
+            raw_trend=native.read(32)
+            need(len(raw_trend)==32 and struct.unpack('<4Q',raw_trend)==observer.trend(),'native trend mismatch')
             payload=native.read(WIRE_BYTES);packet=decode(payload)
             masks,ratios,trailing,meta=ref
             need(packet.origin==t and packet.masks==masks,'ratio masks/origin mismatch at '+str(t))
             need(all(same(a,b) for a,b in zip(packet.ratios,ratios)),'ratio formula mismatch at '+str(t))
             need(all(same(a,b) for a,b in zip(packet.trailing,trailing)),'trailing formula mismatch at '+str(t))
             need(all(a==b if i!=7 else same(a,b) for i,(a,b) in enumerate(zip(packet.calendar,meta))),'calendar metadata mismatch at '+str(t))
-            need(trend(packet.masks,packet.ratios)==trend(masks,ratios),'trend policy mismatch')
             ready+=1
             if output is not None and all(m+1 in opens for m in range(t,t+horizon)):
                 # Conservative, fixed, intraday-only maximum future dependency.
