@@ -1,0 +1,15 @@
+# A169A.12h.8e.7c — bid/ask acquisition completeness
+
+DEV only. No strategy, runtime, weight or production changes.
+
+- Monthly Dukascopy path attempts BID and ASK independently and records a side-specific acquisition failure and successful receipt hash before rejecting an incomplete pair.
+- New paired_h1_tick_campaign.py uses the existing direct hourly Dukascopy tick adapter and decoder. A reviewed UTC venue calendar, explicit price divisor, terms acknowledgement and request spacing are required. The window must contain 101–168 full scheduled H1 periods within 14 calendar days; each hour must contain all 60 observed M1 minutes and satisfy maximum quote gap/edges. It retains the actual eight OHLC values for complete observed hours, plus raw archive receipt hashes; partial/failed hours never count. Every scheduled full hour gets an accounting row, including not-attempted rows after a 401/403/429/503 or transport hold. No automatic retries or new alternative-host circumvention.
+- RannForex is now a 23rd registry candidate, explicitly HOLD. Historical archive descriptions exist (https://smart-lab.ru/blog/672205.php and https://www.tickdatasuite.com/tick-data-suite/data-sources/rannforex); both https://rannforex.com/en/trading/ticks/ and /ru/trading/ticks/ were inaccessible to the web fetch service. No inferred archive URL, no clock or lineage assumption. MarketAPI historical access requires a key (https://app.marketapi.app/docs); FX Backtest tick data is paid and not downloadable (https://fxbacktest.app/tick-data/). FXCM public candles are indicative Active Trader quotes (https://github.com/fxcm/MarketData); cannot qualify other execution profiles.
+- Candl public EURUSD and GBPUSD 2025-01-06–10 H1 export probes again inaccessible via web fetch service. Local direct DNS failed for both GitHub and EV Trading Labs. No new raw market data acquired; previous 16 candidate combinations remain unresolved. No additional venue-specific training or economic replay.
+
+Example after calendar/terms/budget review (UTC minute start/end values required):
+    python3 training/paired_h1_tick_campaign.py --symbol EURUSD --calendar <reviewed-calendar.json> --start <utc-minute> --end <utc-minute> --divisor <reviewed-divisor> --request-budget 120 --pause <reviewed-seconds> --terms-reviewed --report <new-report.json>
+
+Four isolated local control-flow checks passed with stubbed dependencies: 101 versus 100 hours, throttle stop, and bid failure does not suppress ask. Exact copied fetch_duka function FNV-1a 3d669194 (940 chars) and run function 254774fc (3281 chars) matched Git contents; this is a copy check only. Full repository integration test paired_h1_campaign_test.py registered in CTest, not executed here. Local control-flow checks are not decoder, data, calendar or economic qualification. No evidence of 101 genuine paired H1 bars from any new feed. Maintain existing 120-day tick corpus requirement and independent venue training.
+
+Checkpoint: H1_ACQUISITION_CONTROL_ISOLATED_PASS — CAMPAIGN_IMPLEMENTED — FULL_BUILD_HOLD — LIVE_RAW_H1_HOLD — DATA_HOLD — NN_TRAINING_HOLD — ECONOMIC_HOLD — PRODUCTION_HOLD.
