@@ -52,6 +52,11 @@ class Test(unittest.TestCase):
         self.receipt(1,stamp=2);r=self.audit();self.assertEqual(r['status'],'REQUEST_INVENTORY_PASS')
         self.assertEqual(len(r['archives']),2);self.assertFalse(r['training_qualified'])
 
+    def test_bar_receipt_ignored(self):
+        path,r=self.receipt(0);r['parameters']=dict(kind='bar',year=2024,month=1,side='bid')
+        path.write_bytes(canonical(r));self.assertFalse(self.audit()['errors'])
+        self.assertEqual(self.audit()['counts']['MISSING'],2)
+
     def test_conflict(self):
         self.receipt(0);self.receipt(0,raw=b'other',stamp=2);self.receipt(1,stamp=3)
         self.assertEqual(self.audit()['counts']['CONFLICT'],1)
