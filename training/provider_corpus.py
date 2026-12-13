@@ -12,6 +12,7 @@ from anonymous_ticks import UTC, EST, LIMIT, ms, need
 from anonymous_stream import Archive, assemble
 from anonymous_coverage import audit
 from calendar_corpus import Calendar
+from archive_receipt_review import verify as verify_import
 
 SYMBOLS={'EURUSD','GBPUSD','XAUUSD','XAGUSD'}
 PROVIDERS={'dukascopy','histdata','fxcm'}
@@ -41,7 +42,7 @@ def profile_options(profile,provider):
              0<len(profile['format'])<=128,'FXCM verified ISO-week/clock profile')
     return profile
 
-def archive_for(receipt,raw,provider,symbol,profile):
+def archive_for(receipt,raw,provider,symbol,profile,*,review=None,evidence=None):
     need(type(receipt) is dict and receipt.get('provider')==provider and receipt.get('symbol')==symbol and
          receipt.get('lineage')==REGISTRY[provider]['lineage'] and type(raw) is bytes and
          0<len(raw)<=LIMIT and receipt.get('bytes')==len(raw) and receipt.get('sha256')==sha(raw) and
@@ -52,9 +53,11 @@ def archive_for(receipt,raw,provider,symbol,profile):
          p.get('provider',provider)==provider and p.get('symbol',symbol)==symbol and p['kind']=='tick' and
          type(p['hour']) is int and type(p['week']) is int,'acquisition unit')
     expected=plan(provider,symbol,p['start'],p['end'],p['kind'],p['interval'],p['hour'],p['week'])
-    # Imported copies require a separately qualified receipt path; do not
-    # promote a local filename into proof of a provider response.
-    need(receipt.get('request')==expected,'provider request mismatch')
+    # Preserve the local receipt; a reviewed origin is not a network receipt.
+    if review is None:
+        need(evidence is None and receipt.get('request')==expected,'provider request mismatch')
+    else:
+        verify_import(receipt,raw,review,evidence,expected)
     day=dt.date.fromisoformat(p['start'])
     if provider=='dukascopy':
         a=dt.datetime.combine(day,dt.time(p['hour']),UTC); b=a+dt.timedelta(hours=1)
@@ -75,7 +78,8 @@ def qualify(items,sink,*,provider,symbol,profile,profile_sha256,calendar,calenda
             calendar_evidence_sha256,start,end,max_gap_ms,basis,min_calendar_days=120):
     """Reconstruct exact quote bytes and audit entire declared calendar window.
 
-    items: ordered iterator of (raw acquisition receipt, raw bytes, receipt SHA256).
+    items: ordered iterator of (receipt, raw bytes, receipt SHA256), or
+    (local receipt, raw bytes, receipt SHA256, import review, evidence bytes).
     sink: disposable staging output; publish only after structural PASS.
     Real archive completeness/terms/source identity remain external gates.
     """
@@ -89,11 +93,20 @@ def qualify(items,sink,*,provider,symbol,profile,profile_sha256,calendar,calenda
     profile_options(profile,provider)
     cal=dict(identity=calendar.identity,start=calendar.start,end=calendar.end,sessions=calendar.sessions)
     need(calendar_sha256==sha(canonical(cal)),'calendar pin')
-    pins=[]
+    pins=[];imports=[]
     def archives():
-        for receipt,raw,pin in items:
+        for item in items:
+            need(type(item) in (tuple,list) and len(item) in (3,5),'archive item schema')
+            receipt,raw,pin=item[:3]
             need(len(pins)<200000 and digest(pin) and pin==sha(canonical(receipt)),'receipt pin or count')
-            a=archive_for(receipt,raw,provider,symbol,profile)
+            if len(item)==5:
+                review,evidence=item[3:]
+                need(type(review) is dict and type(evidence) is bytes,'explicit import review')
+                a=archive_for(receipt,raw,provider,symbol,profile,review=review,evidence=evidence)
+                imports.append(dict(receipt_sha256=pin,review_sha256=sha(canonical(review)),
+                                    evidence_sha256=review['evidence_sha256']))
+            else:
+                a=archive_for(receipt,raw,provider,symbol,profile)
             pins.append(pin)
             yield a
     # Temporary seekable stage enables whole-stream audit before output.
@@ -115,6 +128,7 @@ def qualify(items,sink,*,provider,symbol,profile,profile_sha256,calendar,calenda
                 lineage=REGISTRY[provider]['lineage'],price_basis=basis,
                 start=start,end=end,max_gap_ms=max_gap_ms,min_calendar_days=min_calendar_days,
                 calendar_sha256=calendar_sha256,calendar_evidence_sha256=calendar_evidence_sha256,
-                profile_sha256=profile_sha256,receipt_sha256=pins,stream=stream,coverage=coverage,
+                profile_sha256=profile_sha256,receipt_sha256=pins,import_reviews=imports,
+                source_authenticated=False,stream=stream,coverage=coverage,
                 status='HOLD' if blockers else 'STRUCTURAL_PASS',blockers=blockers,
                 upstream_complete=False,execution_qualified=False,economic_qualified=False)
