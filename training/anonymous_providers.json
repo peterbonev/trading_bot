@@ -23,7 +23,7 @@
     "access": "direct",
     "lineage": "fxcm",
     "docs": "https://github.com/fxcm/MarketData",
-    "note": "Weekly gzip CSV; free historical sample range only",
+    "note": "Public legacy H1 FX candles, tick data requires email request per official README; retain decoder for authorized imports",
     "execution_qualified": false
   },
   {
@@ -32,7 +32,7 @@
     "access": "direct",
     "lineage": "biquote-mixed",
     "docs": "https://biquote.io/docs/",
-    "note": "Rolling sampled quotes, whole-second source timestamps without upstream sequence; mixed-source candles",
+    "note": "Sampled rolling quotes, whole-second source time without upstream sequence; H1 is mixed midpoint only",
     "execution_qualified": false
   },
   {
@@ -41,7 +41,7 @@
     "access": "direct",
     "lineage": "unknown-broker",
     "docs": "https://www.algospecial.com/data-api/",
-    "note": "Preview only; broker timezone unresolved; 2000 rows, 31 days, 60/min, 1000/day",
+    "note": "Anonymous limited OHLC preview; single price series + spread, not paired OHLC; full history paid; broker clock unresolved",
     "execution_qualified": false
   },
   {
@@ -68,7 +68,7 @@
     "access": "file-import",
     "lineage": "dukascopy",
     "docs": "https://evtradelabs.com/data",
-    "note": "Public prior-year M5 and larger OHLC only; M1/current year require account",
+    "note": "Dukascopy-derived paired H1/M5+ closed-year gzip JSON; direct H1 adapter in paired_h1.py; M1/current year account required",
     "execution_qualified": false
   },
   {
@@ -77,7 +77,7 @@
     "access": "file-import",
     "lineage": "mixed-synthetic",
     "docs": "https://candlreplay.com/free-forex-data/",
-    "note": "Synthetic spread periods excluded",
+    "note": "Public bounded CSV export via paired_h1.py; mixed FXCM/HistData/Dukascopy, some synthetic asks; never independent execution lineage",
     "execution_qualified": false
   },
   {
