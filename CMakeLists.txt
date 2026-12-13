@@ -622,4 +622,8 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
     "${CMAKE_CURRENT_SOURCE_DIR}/training/archive_receipt_review_test.py")
   add_test(NAME provider_corpus_offline_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_corpus_offline_test.py")
+  add_test(NAME provider_archive_inventory_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_archive_inventory_test.py")
+  add_test(NAME provider_readiness_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_readiness_test.py")
 endif()
