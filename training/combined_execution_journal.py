@@ -51,10 +51,12 @@ def valid_heads(heads):
 
 
 class Combined:
-    def __init__(self, path, scope, trusted, *, reviewed_successor=None):
+    def __init__(self, path, scope, trusted, *, reviewed_successor=None, allow_missing_successor=False):
         need(valid_heads(trusted), 'trusted heads')
         need(reviewed_successor is None or valid_heads(reviewed_successor)
              and reviewed_successor!=trusted, 'reviewed successor')
+        need(type(allow_missing_successor) is bool and
+             (not allow_missing_successor or reviewed_successor is not None), 'recovery mode')
         self._scope = scope_pin(scope)
         self._cursor = Cursor(scope)
         self._heads = genesis(scope)
@@ -67,23 +69,25 @@ class Combined:
             f = self._file
             fcntl.flock(f, fcntl.LOCK_EX|fcntl.LOCK_NB)
             need(stat.S_ISREG(os.fstat(f.fileno()).st_mode), 'file type')
-            need(f.readline(MAX_RECORD+1)==header(scope), 'scope mismatch')
-            reached = self._heads==trusted
-            while raw := f.readline(MAX_RECORD+1):
-                need(len(raw)<=MAX_RECORD and raw.endswith(b'\n'), 'torn or oversized record')
-                row = json.loads(raw)
-                nxt, expected, receipt = proposed(self._scope, self._heads,
-                                                   row['event'], row['allocations'])
-                need(raw==expected, 'record mismatch')
-                if reached:
-                    need(not self.recovered and nxt==reviewed_successor, 'unreviewed tail')
-                    self.recovered = True
-                self._cursor.advance(row['event'], receipt, row['allocations'], nxt[1])
-                self._heads = nxt
-                if nxt==trusted:
-                    reached = True
+            # Read-ahead only: the locked writer stays unbuffered.
+            with os.fdopen(os.dup(f.fileno()), 'rb', buffering=65536) as reader:
+                need(reader.readline(MAX_RECORD+1)==header(scope), 'scope mismatch')
+                reached = self._heads==trusted
+                while raw := reader.readline(MAX_RECORD+1):
+                    need(len(raw)<=MAX_RECORD and raw.endswith(b'\n'), 'torn or oversized record')
+                    row = json.loads(raw)
+                    nxt, expected, receipt = proposed(self._scope, self._heads,
+                                                       row['event'], row['allocations'])
+                    need(raw==expected, 'record mismatch')
+                    if reached:
+                        need(not self.recovered and nxt==reviewed_successor, 'unreviewed tail')
+                        self.recovered = True
+                    self._cursor.advance(row['event'], receipt, row['allocations'], nxt[1])
+                    self._heads = nxt
+                    if nxt==trusted:
+                        reached = True
             need(reached, 'trusted prefix missing')
-            need(reviewed_successor is None or self.recovered, 'reviewed successor missing')
+            need(reviewed_successor is None or self.recovered or allow_missing_successor, 'reviewed successor missing')
             if self.recovered:
                 os.fsync(f.fileno())
             self._end = f.tell()
