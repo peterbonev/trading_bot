@@ -1,9 +1,10 @@
 import math, struct, tempfile, subprocess, pathlib, sys
 from ratio_formula_reference import Observer
-P=pathlib.Path; start=28000080; executable=str(P(sys.argv[1]).resolve())
+P=pathlib.Path; start=28000080
 BAR=struct.Struct('<Qdddd'); ROW=struct.Struct('<QQdd'); HEAD=struct.Struct('<QB'); N=18112
 
-def compare(sessions,bars,raw,step,basis):
+def compare(sessions,bars,raw,step,basis,executable):
+    executable=str(P(executable).resolve())
     with tempfile.TemporaryDirectory() as d:
         d=P(d); schedule=d/'cal';schedule.write_bytes(struct.pack('<6Q',sessions[0][0],sessions[-1][1],11,len(sessions),step,50)+b''.join(struct.pack('<2Q',*s) for s in sessions))
         native=subprocess.run([executable,schedule,str(basis)],input=raw,stdout=subprocess.PIPE,check=True).stdout
@@ -47,11 +48,14 @@ def fixture(sessions,basis,skip=None,flat=False):
                 v.append((p,ask,p+(ask-p)*.5)[basis])
             bars.append((t+1,v[0],max(v),min(v),v[-1]))
     return bars,raw,i
-ss=[(start,start+6000),(start+6240,start+15000)]
-for b in range(3):
-    bars,raw,n=fixture(ss,b)
-    print('H1 basis',b,n,len(bars),compare(ss,bars,raw,60,b),flush=True)
-bars,raw,n=fixture(ss,0);print('H4 cadence',compare(ss,bars,raw,240,0),flush=True)
-ss=[(start,start+14400)];bars,raw,n=fixture(ss,0,skip=start+13200)
-print('missing-open case',compare(ss,bars,raw,60,0),flush=True)
-bars,raw,n=fixture(ss,0,flat=True);print('flat-price case',compare(ss,bars,raw,60,0),flush=True)
+def main(executable):
+    ss=[(start,start+6000),(start+6240,start+15000)]
+    for b in range(3):
+        bars,raw,n=fixture(ss,b)
+        print('H1 basis',b,n,len(bars),compare(ss,bars,raw,60,b,executable),flush=True)
+    bars,raw,n=fixture(ss,0);print('H4 cadence',compare(ss,bars,raw,240,0,executable),flush=True)
+    ss=[(start,start+14400)];bars,raw,n=fixture(ss,0,skip=start+13200)
+    print('missing-open case',compare(ss,bars,raw,60,0,executable),flush=True)
+    bars,raw,n=fixture(ss,0,flat=True);print('flat-price case',compare(ss,bars,raw,60,0,executable),flush=True)
+
+if __name__=='__main__':main(sys.argv[1])
