@@ -1,4 +1,4 @@
-#include "trading_bot/behavior_replay_receipt.h"
+#include "trading_bot/behavior_replay_receipt_v2.h"
 #include <assert.h>
 #include <math.h>
 #include <string.h>
@@ -58,7 +58,7 @@ static void run(unsigned side,unsigned bad){
 static uint64_t read_u64(const unsigned char *p){
  uint64_t x=0;for(unsigned i=0;i<8;i++)x|=(uint64_t)p[i]<<(8*i);return x;
 }
-static void receipt_run(unsigned side,unsigned bad){
+static void receipt_run(unsigned side,unsigned bad,unsigned version){
  setup(side);
  FILE *f=tmpfile(),*sink=tmpfile();assert(f&&sink);
  assert(fwrite("TBQSEQ01",1,8,f)==8);
@@ -80,26 +80,45 @@ static void receipt_run(unsigned side,unsigned bad){
  if(bad==2)binding.parent_entry_sequence=1;
  if(bad==3)binding.candidate[0]=0;
  if(bad==4)binding.segment[0]^=1;
- int ok=tb_mb_stream_run_receipt(f,&plan,&observer,&initial,&k,2,TB_QR_ACCEPT,50,&mp,0,0,&pc,&pair,&binding,sink);
+ if(bad==5)binding.parent_entry_sequence=UINT64_MAX;
+ int ok=version==2?
+  tb_mb_stream_run_receipt_v2(f,&plan,&observer,&initial,&k,2,TB_QR_ACCEPT,50,&mp,0,0,&pc,&pair,&binding,sink):
+  tb_mb_stream_run_receipt(f,&plan,&observer,&initial,&k,2,TB_QR_ACCEPT,50,&mp,0,0,&pc,&pair,&binding,sink);
  rewind(sink);
  if(bad){assert(!ok&&fgetc(sink)==EOF);}
  else{
-  unsigned char data[TB_MB_RECEIPT_BYTES];assert(ok&&fread(data,1,sizeof data,sink)==sizeof data&&fgetc(sink)==EOF);
-  assert(!memcmp(data,"TBMBREC1",8)&&data[8]==1&&data[40]==2&&data[72]==3&&!memcmp(data+104,binding.segment,32));
+  unsigned char data[TB_MB_RECEIPT_V2_BYTES];
+  size_t bytes=version==2?TB_MB_RECEIPT_V2_BYTES:TB_MB_RECEIPT_BYTES;
+  assert(ok&&fread(data,1,bytes,sink)==bytes&&fgetc(sink)==EOF);
+  assert(!memcmp(data,version==2?"TBMBREC2":"TBMBREC1",8)&&data[8]==1&&data[40]==2&&data[72]==3&&!memcmp(data+104,binding.segment,32));
   assert(read_u64(data+136)==1002&&read_u64(data+144)==2&&read_u64(data+152)==1&&read_u64(data+160)==2);
   assert(read_u64(data+168)==t+100&&read_u64(data+176)==(origin+15)*60000);
   for(unsigned i=0;i<TB_MB_ARMS;i++){
-   const unsigned char *a=data+184+32*i;uint64_t bits=read_u64(a+24);double net;
+   const unsigned char *a=data+184+(version==2?72u:32u)*i;
+   uint64_t bits=read_u64(a+(version==2?64u:24u));double net;
    memcpy(&net,&bits,8);
    assert(read_u64(a)==TB_QR_CLOSED&&read_u64(a+8)==TB_QR_TARGET&&read_u64(a+16)==t+60000);
    assert(net==pair.arm[i].execution.result.net_bps);
+   if(version==2){
+    const tb_qr_result *result=&pair.arm[i].execution.result;
+    double fill,cost;
+    bits=read_u64(a+48);memcpy(&fill,&bits,8);
+    bits=read_u64(a+56);memcpy(&cost,&bits,8);
+    assert(read_u64(a+24)==4&&read_u64(a+32)==1004);
+    assert(read_u64(a+24)==pair.arm[i].execution.last_sequence);
+    assert(read_u64(a+40)==result->updates&&fill==result->fill&&cost==result->cost_per_unit);
+   }
   }
  }
  fclose(f);fclose(sink);
 }
 int main(void){
  run(1,0);run(2,0);run(1,1);run(1,2);run(1,3);
- receipt_run(1,0);receipt_run(2,0);receipt_run(1,1);receipt_run(1,2);receipt_run(1,3);receipt_run(1,4);
+ for(unsigned version=1;version<=2;version++){
+  receipt_run(1,0,version);receipt_run(2,0,version);
+  for(unsigned bad=1;bad<=4;bad++)receipt_run(1,bad,version);
+ }
+ receipt_run(1,5,2);
  puts("Native binary stream -> completed M1 -> anchored four-arm replay");
  return 0;
 }
