@@ -691,3 +691,11 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
   add_test(NAME calendar_expert_training_contracts COMMAND "${Python3_EXECUTABLE}"
     "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_expert_training_test.py")
 endif()
+
+# 7q.6q: synthetic reconstructed-state diagnostic with real native binaries.
+if(TARGET test_dynamic_ratio_dump AND TARGET test_real_quote_parity_dump AND TARGET test_real_h1_parity_dump AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME ctrader_native_diagnostic_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/ctrader_native_diagnostic_test.py"
+    $<TARGET_FILE:test_real_quote_parity_dump> $<TARGET_FILE:test_real_h1_parity_dump> $<TARGET_FILE:test_dynamic_ratio_dump>)
+  set_tests_properties(ctrader_native_diagnostic_contracts PROPERTIES TIMEOUT 900)
+endif()
