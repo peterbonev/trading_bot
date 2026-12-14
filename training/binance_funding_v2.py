@@ -35,13 +35,15 @@ def decimal(x,positive=False):
 
 
 def reconcile(parent, sidecar, segment, raw, report_raw, candidate, policy, funding,
-              library, trusted):
+              library, trusted, *, parent_index=None, max_segment_rows=1000000):
     """trusted is an independently retained exact artifact-pin mapping, not a
     self-generated approval. Inputs are immutable bytes; library local only.
     Caller must independently review source, config, candidate and native build.
     """
     library=Path(library).resolve();libpin=sha(library.read_bytes())
-    pins=dict(parent=sha(parent),sidecar=sha(sidecar),segment=sha(segment),receipt=sha(raw),
+    need(parent_index is None or (parent is None and sidecar is None),'choose one parent source')
+    pins=dict(parent=sha(parent) if parent_index is None else parent_index.parent_sha,
+              sidecar=sha(sidecar) if parent_index is None else parent_index.sidecar_sha,segment=sha(segment),receipt=sha(raw),
               report=sha(report_raw),candidate=pin(candidate),policy=pin(policy),funding=pin(funding),library=libpin)
     need(pins==trusted,'trusted artifact roster')
     report=json.loads(report_raw);corpus=report['corpus'];stream=corpus['stream'];symbol=corpus['symbol']
@@ -57,20 +59,27 @@ def reconcile(parent, sidecar, segment, raw, report_raw, candidate, policy, fund
     need(all(uint(x) for x in (t0,end,seq,local,candidate['source_id'],candidate['instrument_id'])) and t0<end,'candidate')
     receipt=decode(raw,segment,pins['candidate'],candidate['manifest_sha256'],candidate['replay_config_sha256'],
                    pins['segment'],seq,local,candidate['source_id'],candidate['instrument_id'],t0,end,d)
-    need(parent[:8]==b'TBQSEQ01' and (len(parent)-8)%QUOTE.size==0,'parent layout')
-    count=(len(parent)-8)//QUOTE.size;lines=sidecar.splitlines();offset=seq-local
-    nseg=(len(segment)-8)//QUOTE.size
-    need(count==stream['count']==len(lines) and offset+nseg<=count,'parent count')
-    quotes=[];prices=[];last=update=0
-    for i,(s,t,b,a) in enumerate(QUOTE.iter_unpack(memoryview(parent)[8:]),1):
-        x=json.loads(lines[i-1]);bp,ap,bq,aq=[decimal(x[k],True) for k in ('bid','ask','bid_qty','ask_qty')]
-        u=x['update_id'];tx=x['transaction_ms']
-        need(s==i==x['sequence'] and uint(t) and t==x['event_ms'] and t>=last and uint(u) and u>update and
-             uint(tx) and tx<=t and bp<=ap and b==float(bp) and a==float(ap) and (bp==ap or b<a),'parent evidence')
-        last,update=t,u
-        if offset<i<=offset+nseg:
-            j=i-offset;need(segment[8+(j-1)*32:8+j*32]==QUOTE.pack(j,t,b,a),'segment parent mismatch')
-            quotes.append(Quote(j,t,b,a,float(bq),float(aq)));prices.append((bp,ap,bq,aq))
+    need(uint(max_segment_rows) and 0<(len(segment)-8)//QUOTE.size<=max_segment_rows,'segment budget')
+    if parent_index is not None:
+        need(parent_index.count==stream['count'],'parent count')
+        quotes=[];prices=[]
+        for j,t,b,a,p in parent_index.segment_rows(segment,seq-local,max_segment_rows):
+            quotes.append(Quote(j,t,b,a,float(p[2]),float(p[3])));prices.append(p)
+    else:
+        need(parent[:8]==b'TBQSEQ01' and (len(parent)-8)%QUOTE.size==0,'parent layout')
+        count=(len(parent)-8)//QUOTE.size;lines=sidecar.splitlines();offset=seq-local
+        nseg=(len(segment)-8)//QUOTE.size
+        need(count==stream['count']==len(lines) and offset+nseg<=count,'parent count')
+        quotes=[];prices=[];last=update=0
+        for i,(s,t,b,a) in enumerate(QUOTE.iter_unpack(memoryview(parent)[8:]),1):
+            x=json.loads(lines[i-1]);bp,ap,bq,aq=[decimal(x[k],True) for k in ('bid','ask','bid_qty','ask_qty')]
+            u=x['update_id'];tx=x['transaction_ms']
+            need(s==i==x['sequence'] and uint(t) and t==x['event_ms'] and t>=last and uint(u) and u>update and
+                 uint(tx) and tx<=t and bp<=ap and b==float(bp) and a==float(ap) and (bp==ap or b<a),'parent evidence')
+            last,update=t,u
+            if offset<i<=offset+nseg:
+                j=i-offset;need(segment[8+(j-1)*32:8+j*32]==QUOTE.pack(j,t,b,a),'segment parent mismatch')
+                quotes.append(Quote(j,t,b,a,float(bq),float(aq)));prices.append((bp,ap,bq,aq))
     start,stop=policy['funding_start_ms'],policy['funding_end_ms'];schedule=policy['expected_funding_ms']
     need(uint(start) and uint(stop) and start<=t0<end<=stop and all(uint(t) and start<=t<=stop for t in schedule) and
          schedule==sorted(set(schedule)) and [x['fundingTime'] for x in funding]==schedule and
