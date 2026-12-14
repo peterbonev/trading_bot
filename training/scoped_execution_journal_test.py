@@ -55,7 +55,7 @@ class Scoped(unittest.TestCase):
             h=self.append(j,self.e,self.h);self.append(j,dict(seq=2,order_id=1,kind='ACK_ACCEPT'),h)
         with self.assertRaises(ValueError):Journal(self.p,self.scope,self.h,reviewed_successor=h)
     def test_wrong_successor(self):
-        with Journal(self.p,self.scope,self.h) as j:self.append(self.e,self.h)
+        with Journal(self.p,self.scope,self.h) as j:self.append(j,self.e,self.h)
         with self.assertRaises(ValueError):Journal(self.p,self.scope,self.h,reviewed_successor='f'*64)
     def test_missing_successor(self):
         with self.assertRaises(ValueError):Journal(self.p,self.scope,self.h,reviewed_successor='f'*64)
