@@ -6,7 +6,7 @@ TARGETS=('test_dynamic_ratio_dump','test_real_quote_parity_dump','test_real_h1_p
          'test_behavior_lifecycle','test_behavior_paired_replay','test_behavior_stream_replay')
 TESTS=('dynamic_native_ratio_component','offline_corpus_qualification_contracts',
        'behavior_native_lifecycle','behavior_paired_quote_lifecycle','behavior_native_stream_replay',
-       'native_receipt_assembly_contracts')
+       'native_receipt_assembly_contracts','ctrader_native_diagnostic_contracts')
 
 
 def need(ok,msg):
