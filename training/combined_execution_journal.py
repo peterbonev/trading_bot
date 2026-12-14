@@ -108,10 +108,15 @@ class Combined:
         need(trusted==self._heads, 'stale heads')
         need(os.fstat(self._file.fileno()).st_size==self._end, 'file size changed')
 
-    def append(self, event, rows, trusted, reviewed_next):
+    def append(self, event, rows, trusted, reviewed_next, _before_write=None):
         self._ready(trusted)
         nxt, raw, receipt = proposed(self._scope, self._heads, event, rows)
         need(nxt==reviewed_next, 'next heads not reviewed')
+        # Session may durably prepare the already-reviewed head here, before
+        # cursor mutation or journal publication. Cursor independently rechecks
+        # the event and allocation receipt; all five sync barriers remain.
+        if _before_write is not None:
+            _before_write(nxt)
         # Any failure after semantic validation begins requires reopen.
         self._poisoned = True
         self._cursor.advance(event, receipt, rows, nxt[1])
