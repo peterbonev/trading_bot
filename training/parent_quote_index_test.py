@@ -21,6 +21,20 @@ class Index(unittest.TestCase):
         with self.index() as i:
             expected=self.f.run_cost();self.assertEqual(self.run_index(i),expected)
             self.p.unlink();self.e.unlink();self.assertEqual(self.run_index(i),expected)
+    def test_objective_index(self):
+        from funding_objective_review import evaluate, OBJECTIVE
+        from binance_funding_v2 import pin
+        import json
+        f=self.f
+        m=dict(schema='TBMULTICORPUS01',status='STRUCTURAL_PASS',provider='binance',lineage='binance_um_tradfi',symbol='XAUUSDT',source_id=1,instrument_id=2,count=len(f.rows),stream_sha256=sha(f.parent))
+        o=json.dumps(OBJECTIVE,sort_keys=True).encode()
+        c=dict(schema='TBFUNDINGREPLAYCONFIG01',objective_sha256=sha(o),cost_policy_sha256=pin(f.policy),legacy_cost_decomposition='commission_only_plus_separate_amendment',settlement='linear_usdt',**{k:f.policy[k] for k in ('legacy_round_trip_bps','amendment_bps','entry_fee','exit_fee')})
+        mraw=json.dumps(m,sort_keys=True).encode();craw=json.dumps(c,sort_keys=True).encode()
+        f.candidate.update(manifest_sha256=pin(m),replay_config_sha256=sha(craw));f.make_receipt()
+        args=(f.segment,f.raw,f.report,f.candidate,f.policy,f.funding,f.lib,f.trusted(),mraw,craw,o,dict(manifest=sha(mraw),config=sha(craw),objective=sha(o)))
+        expected=evaluate(f.parent,f.sidecar,*args)
+        with self.index() as i:
+            self.assertEqual(evaluate(None,None,*args,parent_index=i,max_segment_rows=100),expected)
     def test_budget(self):
         with self.index() as i:
             with self.assertRaises(ValueError):self.run_index(i,4)
