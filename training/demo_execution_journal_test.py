@@ -28,7 +28,9 @@ class Journal(unittest.TestCase):
     def test_duplicate(self):
         self.accepted();e=self.event('FILL',fill_id=1,quantity='1',price='100');r=append(self.p,self.head,e);self.head=r['head'];n=self.p.stat().st_size
         self.assertEqual(append(self.p,self.head,e),r);self.assertEqual(self.p.stat().st_size,n)
-        e['price']='101'
+        e['order_id']=True
+        with self.assertRaises(ValueError):append(self.p,self.head,e)
+        e['order_id']=1;e['price']='101'
         with self.assertRaises(ValueError):append(self.p,self.head,e)
     def test_duplicate_fill(self):
         self.accepted();self.fill()
