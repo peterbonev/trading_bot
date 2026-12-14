@@ -151,14 +151,12 @@ class Session:
         self.poisoned = True
 
     def append(self, event, rows, reviewed):
-        from combined_execution_journal import proposed
         require(not self.poisoned, 'session poisoned')
         old = self.store.committed
-        require(proposed(self.store.scope, old, event, rows)[0] == reviewed,
-                'reviewed proposal mismatch')
-        self.poisoned = True
-        self.store.prepare(old, reviewed)
-        require(self.journal.append(event, rows, old, reviewed) == reviewed, 'journal result')
+        def prepare(nxt):
+            self.poisoned = True
+            self.store.prepare(old, nxt)
+        require(self.journal.append(event, rows, old, reviewed, prepare) == reviewed, 'journal result')
         self.store.resolve(old, reviewed, appended=True)
         self.poisoned = False
         return reviewed
