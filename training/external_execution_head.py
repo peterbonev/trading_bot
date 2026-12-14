@@ -130,16 +130,11 @@ class Session:
         self.poisoned = True
         try:
             old, nxt = self.store.committed, self.store.pending
-            try:
-                self.journal = Combined(journal_path, scope, old)
-            except ValueError:
-                if nxt is None:
-                    raise
-                self.journal = Combined(journal_path, scope, old, reviewed_successor=nxt)
-                self.store.resolve(old, nxt, appended=True)
-            else:
-                if nxt is not None:
-                    self.store.resolve(old, nxt, appended=False)
+            self.journal = Combined(journal_path, scope, old,
+                                    reviewed_successor=nxt,
+                                    allow_missing_successor=nxt is not None)
+            if nxt is not None:
+                self.store.resolve(old, nxt, appended=self.journal.recovered)
             self.poisoned = False
         except BaseException:
             self.close()
