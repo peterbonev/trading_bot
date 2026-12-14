@@ -115,9 +115,14 @@ def crash_replace(a,b):
     replace(a,b)
     if point==str(count)+'after': os._exit(23)
 m.os.replace=crash_replace
+prepare=s.store.prepare
+def crash_prepare(*args):
+    result=prepare(*args)
+    if point=='before_journal': os._exit(23)
+    return result
+s.store.prepare=crash_prepare
 append=s.journal.append
 def crash_append(*args):
-    if point=='before_journal': os._exit(23)
     result=append(*args)
     if point=='after_journal': os._exit(23)
     return result
