@@ -20,7 +20,7 @@ class Ledger:
     def apply(self,event):
         need(type(event) is dict and uint(event['seq']),'event sequence')
         if event['seq']==self.seq:
-            need(self.last_event==event,'conflicting duplicate');return False
+            need(canonical(self.last_event)==canonical(event),'conflicting duplicate');return False
         need(event['seq']==self.seq+1 and uint(event['order_id']),'sequence gap or order identity')
         oid=event['order_id'];kind=event['kind'];common={'seq','order_id','kind'}
         old=self.orders.get(oid);fill_id=None
