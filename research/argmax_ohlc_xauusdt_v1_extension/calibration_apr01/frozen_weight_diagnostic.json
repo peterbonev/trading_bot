@@ -1,0 +1,77 @@
+{
+  "schema": "TB_NN3E_APRIL_CALIBRATION_DIAGNOSTIC01",
+  "source_commit": "afb018a59e16e4b9451c6db229feaabfe7a9d844",
+  "source_blob": "e624a7ecaa44481f040215b15a61244102cd1ef8",
+  "weight_blob": "a282a5f8d3b6b98397bb87e8dedb723e53a36547",
+  "source_readback": "PASS",
+  "guard_parity": 597,
+  "stats": {
+    "buy": 151,
+    "sell": 150,
+    "hold": 295,
+    "unresolved": 1,
+    "eligible": 25248,
+    "ambiguous": 16,
+    "rejected": 51168,
+    "candidates": 76416,
+    "origins_no_eligible": 240
+  },
+  "regimes": [
+    272,
+    325,
+    0
+  ],
+  "calibration": {
+    "deterministic": {
+      "labeled": 596,
+      "correct": 349,
+      "proposed_resolved": 243,
+      "direction_correct": 86,
+      "proposed_unresolved": 1,
+      "replay": {
+        "trades": 244,
+        "lower_positive": 41,
+        "lower_bps": -2616.2130515267,
+        "upper_bps": -2579.5300356980883,
+        "overlap_blocked": 0,
+        "invalid": 0,
+        "direction_correct": 86
+      }
+    },
+    "indicator4": {
+      "labeled": 596,
+      "correct": 434,
+      "proposed_resolved": 311,
+      "direction_correct": 163,
+      "proposed_unresolved": 1,
+      "replay": {
+        "trades": 162,
+        "lower_positive": 45,
+        "lower_bps": -1395.1398411248344,
+        "upper_bps": -1354.380934648599,
+        "overlap_blocked": 150,
+        "invalid": 0,
+        "direction_correct": 84
+      }
+    },
+    "hybrid": {
+      "labeled": 596,
+      "correct": 316,
+      "proposed_resolved": 64,
+      "direction_correct": 29,
+      "proposed_unresolved": 1,
+      "replay": {
+        "trades": 50,
+        "lower_positive": 13,
+        "lower_bps": -327.8648627371921,
+        "upper_bps": -287.10595626095665,
+        "overlap_blocked": 15,
+        "invalid": 0,
+        "direction_correct": 25
+      }
+    }
+  },
+  "weights_updated": false,
+  "test_evaluated": false,
+  "production_qualified": false
+}
