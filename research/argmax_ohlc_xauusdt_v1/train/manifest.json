@@ -100,5 +100,46 @@
     "labels_00.json",
     "labels_01.json"
   ],
-  "data_status": "RESEARCH_ONLY"
+  "data_status": "RESEARCH_ONLY",
+  "tensor_encoding": "each row [origin_ms, dictionary_of_exact_cells, 128_dictionary_indices]; index 0 is null/ineligible; reconstruct row-major [2,4,4,4]",
+  "tensor_files": [
+    {
+      "file": "tensor_00.json",
+      "rows": 100,
+      "commit": "7c081567e39da613809d3f8b3f2b38119d5c5766",
+      "bytes": 85523
+    },
+    {
+      "file": "tensor_01.json",
+      "rows": 100,
+      "commit": "e553815ac690db1892067f9d94cfe0b6fc76c417",
+      "bytes": 80987
+    },
+    {
+      "file": "tensor_02.json",
+      "rows": 100,
+      "commit": "d717d22239b259f1d7c1f3d3a531654416cd53ba",
+      "bytes": 78067
+    },
+    {
+      "file": "tensor_03.json",
+      "rows": 100,
+      "commit": "a293204a2ce9619ef897926df68144e812bdb255",
+      "bytes": 32931
+    },
+    {
+      "file": "tensor_04.json",
+      "rows": 100,
+      "commit": "151412931765f0b6296aee93a2058b73e651ff28",
+      "bytes": 43234
+    },
+    {
+      "file": "tensor_05.json",
+      "rows": 97,
+      "commit": "f120d002d2451f3cab61931f792d3972c412c99b",
+      "bytes": 71406
+    }
+  ],
+  "tensor_cells": 76416,
+  "tensor_roundtrip": "PASS"
 }
