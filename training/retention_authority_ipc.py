@@ -12,6 +12,7 @@ import struct
 import time
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from retention_pin_authority import canonical, need, pin, record, signing_bytes
+from retention_monotonic_state import read_current
 
 LIMIT = 4096
 
@@ -74,8 +75,9 @@ class SocketProvider:
         return obj['record'], bytes.fromhex(obj['signature'])
 
 
-def serve(path, key_path, record_path, client_uid, *, count=0):
+def serve(path, key_path, record_path, client_uid, *, count=0, protected_state=None):
     """Never signs a record supplied by the requester. Trusted directory required."""
+    need((record_path is None) != (protected_state is None), 'exactly one authority state source')
     key = Ed25519PrivateKey.from_private_bytes(_private_read(key_path,32))
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as server:
         # Never unlink a pre-existing endpoint. Supervisor owns crash cleanup.
@@ -93,10 +95,14 @@ def serve(path, key_path, record_path, client_uid, *, count=0):
                         deadline=time.monotonic()+5
                         req=_receive(conn,deadline)
                         need(type(req) is dict and set(req)=={'scope','challenge','purpose'},'authority IPC request')
-                        raw=_private_read(record_path,LIMIT)
-                        row=json.loads(raw)
-                        expected=record(row['scope'],row['heads'],row['generation'],row['review_sha256'],row['roster_sha256'])
-                        need(row==expected and raw==canonical(expected) and row['scope']==req['scope'],'authority current record')
+                        if protected_state is not None:
+                            row=read_current(protected_state)
+                        else:
+                            raw=_private_read(record_path,LIMIT)
+                            row=json.loads(raw)
+                            expected=record(row['scope'],row['heads'],row['generation'],row['review_sha256'],row['roster_sha256'])
+                            need(row==expected and raw==canonical(expected),'authority current record')
+                        need(row['scope']==req['scope'],'authority current scope')
                         signed=key.sign(signing_bytes(row,req['challenge'],req['purpose']))
                         _send(conn,dict(record=row,signature=signed.hex()),deadline)
                     except (ValueError,TypeError,KeyError,OSError):
@@ -109,5 +115,7 @@ def serve(path, key_path, record_path, client_uid, *, count=0):
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--socket',required=True);p.add_argument('--key',required=True)
-    p.add_argument('--record',required=True);p.add_argument('--client-uid',type=int,required=True)
-    args=p.parse_args();serve(args.socket,args.key,args.record,args.client_uid)
+    source=p.add_mutually_exclusive_group(required=True)
+    source.add_argument('--record');source.add_argument('--protected-state')
+    p.add_argument('--client-uid',type=int,required=True)
+    args=p.parse_args();serve(args.socket,args.key,args.record,args.client_uid,protected_state=args.protected_state)
