@@ -1,0 +1,81 @@
+{
+  "schema": "TBRESEARCH_STACK_CORPUS01",
+  "scope": "binance_usdm:XAUUSDT:ohlc_research",
+  "role": "stack_train",
+  "source_m1": 12000,
+  "source_h4": 50,
+  "rows": 597,
+  "stats": {
+    "buy": 149,
+    "sell": 142,
+    "hold": 306,
+    "unresolved": 0,
+    "eligible": 26240,
+    "ambiguous": 0,
+    "rejected": 50176,
+    "candidates": 76416,
+    "origins_no_eligible": 168
+  },
+  "first_dependency": 1782748800000,
+  "last_label": 1784015999999,
+  "expert_fit_end": 1775973599999,
+  "regime_counts": [
+    184,
+    365,
+    48
+  ],
+  "source_blobs": {
+    "m1_0.json": "701a755d110eb2f5f2445ff35ee14231ed6d275a",
+    "m1_1.json": "47ce4d9b8de21e623d7c117a515cbcb4a21ea525",
+    "m1_2.json": "2fdee44621c571819c39015e4124700c66c116f3",
+    "m1_3.json": "d020df2d58ceb1b49920f0b1608447c8d027612a",
+    "m1_4.json": "2faf40a7e61a75e574e99cdd8fc6a81e39b54a34",
+    "m1_5.json": "26b630bb93cbb340dd3078992da4b14e483946bc",
+    "m1_6.json": "d49415eb96750372d2cf0ae7df2c06a2485693e9",
+    "m1_7.json": "c2b6a7c69d693a5a1ae3a278aa3c48b935d1b5bc",
+    "h4.json": "b6d3f182fb2a77098c4a2de5bc252fd075bf2108"
+  },
+  "compiler_blobs": [
+    "4620ebb9c5087d218ac80bfcd91fea657e8324c4",
+    "5e507df1d86653ceb87635c91d0d75e1867e6483",
+    "3671ab3853831c3bc953d0df00c27e707aa54040",
+    "e90867e2f6c7d5b4c33f225f48e913239c11b54e",
+    "ec52443a63b25f1ee1a2a98557f2695f097afe91"
+  ],
+  "shards": [
+    {
+      "file": "stack_0.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_1.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_2.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_3.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_4.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_5.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_6.json",
+      "rows": 75
+    },
+    {
+      "file": "stack_7.json",
+      "rows": 72
+    }
+  ],
+  "production_qualified": false,
+  "native_parity": false
+}
