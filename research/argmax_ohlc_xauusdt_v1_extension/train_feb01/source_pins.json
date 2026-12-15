@@ -1,0 +1,64 @@
+{
+  "schema": "TB_NN3D_EXTENSION_READBACK01",
+  "manifest_commit": "a0181ce1b846b828e7b60cee1e268a4e25771bdb",
+  "manifest_blob": "047cef24c89abdcfe622e79052ea6150b7ecf5e0",
+  "files": [
+    {
+      "file": "h4_warmup.json",
+      "commit": "6da5f0375e70e9455dfa24e1b5309a6a90722d02",
+      "blob": "42d74c495e8461c97935a1a616d7a955f65afa04",
+      "rows": 50
+    },
+    {
+      "file": "m1_00.json",
+      "commit": "969360b58e87c1f2357b8e233ee8f3fc08addbe4",
+      "blob": "8a23dc15e2b6dd313614445f86bf955a29421cb7",
+      "rows": 1500
+    },
+    {
+      "file": "m1_01.json",
+      "commit": "ebf78900ef7620561366822d95692eed98332e06",
+      "blob": "ca0b01aeff1383f80ba41e109e57e0407d88bdca",
+      "rows": 1500
+    },
+    {
+      "file": "m1_02.json",
+      "commit": "4a608752c4cedc8025fadfd23cf9bec2bae3f7b3",
+      "blob": "4af1de8647aafebf5589f929cb0ca4a505037698",
+      "rows": 1500
+    },
+    {
+      "file": "m1_03.json",
+      "commit": "31367f52841216b7e029638afdab3285c03f236d",
+      "blob": "7f1d8236e91d0ba9e1798c172059c2b76f06621d",
+      "rows": 1500
+    },
+    {
+      "file": "m1_04.json",
+      "commit": "ca5b5b752e61d9444241f7af36a589861316c0c2",
+      "blob": "663432268de644a3a15bb49d9c6c602cdb5b2fb3",
+      "rows": 1500
+    },
+    {
+      "file": "m1_05.json",
+      "commit": "5707e636bc6c1f118e4e393ec324020dd54b74f6",
+      "blob": "85967c45e81123456a2ee689e547665ba254090f",
+      "rows": 1500
+    },
+    {
+      "file": "m1_06.json",
+      "commit": "c73eff1b8d068a23810c42ee670609b52f1f224d",
+      "blob": "664a64bc2312567cc4d7e2010576e7f105036b87",
+      "rows": 1500
+    },
+    {
+      "file": "m1_07.json",
+      "commit": "31847d10d0ddb11cba9eb8246314ac14ecd8d731",
+      "blob": "fc66f508872226e006fc827a0dec4813b9c83851",
+      "rows": 1500
+    }
+  ],
+  "total": 12050,
+  "status": "SOURCE_READBACK_PASS",
+  "production_qualified": false
+}
