@@ -1,0 +1,59 @@
+{
+  "schema": "TB_NN3K_EXTENSION01",
+  "scope": "binance_usdm:XAUUSDT",
+  "source": [
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_m1_0.json",
+      "commit": "45c41441522dcec98bc77d5da19a17580d1ffa03",
+      "rows": 3000,
+      "blob": "5f883b1b390e3da096e05fadd2422415d1a03b57"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_m1_1.json",
+      "commit": "fa0bc1c9a1f0d134720d20dc514145ec22676d3c",
+      "rows": 3000,
+      "blob": "2291ca4f828792e68b0ea8e03848b8ce37044350"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_m1_2.json",
+      "commit": "545e91c043a4ff09310de6813ed0807223c37397",
+      "rows": 3000,
+      "blob": "f90eeaa41b141ef4ad83452c7033ea80fabfd9f2"
+    }
+  ],
+  "warmup": "9e332005fa15841d4a073578db4bf22f0b65eed3",
+  "teacher": "4620ebb9c5087d218ac80bfcd91fea657e8324c4",
+  "compiler": "af7da82fa249d4a1a5a43c583aab29c1416e6aff",
+  "roster": [
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_surface_0.json",
+      "rows": 200,
+      "commit": "a8084212080531e8e31881f8fd0838a0dc07c23d"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_surface_1.json",
+      "rows": 197,
+      "commit": "ada8135910777e04ae08f023e0bc7904fb667df2"
+    }
+  ],
+  "origins": 397,
+  "high": 365,
+  "threshold": 17.17657584273166,
+  "stats": {
+    "buy": 173,
+    "sell": 189,
+    "hold": 35,
+    "unresolved": 0,
+    "eligible": 33680,
+    "ambiguous": 4,
+    "rejected": 17136,
+    "candidates": 50816,
+    "origins_no_eligible": 0
+  },
+  "start": 1766678400000,
+  "first": 1769565600000,
+  "last": 1769925599999,
+  "causalMutation": true,
+  "partition": "TRAIN_EXTENSION_RESEARCH",
+  "testLoaded": false
+}
