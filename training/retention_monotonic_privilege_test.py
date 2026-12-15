@@ -65,6 +65,30 @@ class Tests(unittest.TestCase):
         self.assertEqual(read_current(self.state),next_row)
         with self.assertRaises(ValueError): publish(self.state,next_row,self.first)
 
+    def test_process_death(self):
+        for phase, generation in (('before-file-sync',1),('before-directory-sync',2),('after-directory-sync',2)):
+            with self.subTest(phase=phase):
+                state=self.root/phase; state.mkdir(mode=0o755)
+                first=publish(state,self.row)
+                child='''import os,sys
+from retention_monotonic_state import floor,publish,read_current
+state,phase=sys.argv[1:]
+row=read_current(state); real_sync=os.fsync; calls=0
+def crash(fd):
+    global calls
+    calls+=1
+    if (phase=='before-file-sync' and calls==1) or (phase=='before-directory-sync' and calls==2): os._exit(73)
+    real_sync(fd)
+    if phase=='after-directory-sync' and calls==2: os._exit(73)
+os.fsync=crash
+publish(state,dict(row,generation=2),floor(row))
+os._exit(74)'''
+                proc=subprocess.run([sys.executable,'-B','-c',child,str(state),phase],cwd=self.code,timeout=10)
+                self.assertEqual(proc.returncode,73)
+                current=read_current(state)
+                self.assertEqual(current,dict(self.row,generation=generation))
+                self.assertEqual(publish(state,dict(self.row,generation=generation+1),floor(current)).generation,generation+1)
+
     def test_state_and_signer_isolation(self):
         for uid in (SIGNER,CLIENT,OTHER):
             out=self.child(uid,'''import os,sys
