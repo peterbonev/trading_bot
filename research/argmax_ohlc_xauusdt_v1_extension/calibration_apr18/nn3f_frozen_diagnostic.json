@@ -1,0 +1,62 @@
+{
+  "schema": "TB_NN3F_APR18_FROZEN_DIAGNOSTIC01",
+  "source_commit": "414cf13da3d84b57c3aa392b4b7dc34323c6aed1",
+  "source_blob": "d83cee147a225aba5cee0d25cda94d7cebe4cd22",
+  "weight_blob": "7aedfaa519c249141a967948bcadc7efaf156396",
+  "normalizer_blob": "a282a5f8d3b6b98397bb87e8dedb723e53a36547",
+  "source_readback": "PASS",
+  "guard_parity": 597,
+  "regimes": [
+    233,
+    364,
+    0
+  ],
+  "metrics": {
+    "profit_brier": 0.2047358102195714,
+    "return_rmse_bps": 18.059549928803268,
+    "vol_mae_bps": 7.395912360301261,
+    "past_vol_mae_bps": 5.414860471476616
+  },
+  "results": {
+    "default": {
+      "trades": 186,
+      "lower_positive": 44,
+      "lower_bps": -1979.990607528094,
+      "upper_bps": -1979.990607528094,
+      "overlap_blocked": 179,
+      "invalid": 0,
+      "direction_correct": 75
+    },
+    "frozen_selected": {
+      "trades": 10,
+      "lower_positive": 5,
+      "lower_bps": -19.668942090095435,
+      "upper_bps": -19.668942090095435,
+      "overlap_blocked": 2,
+      "invalid": 0,
+      "direction_correct": 8
+    },
+    "argmax": {
+      "trades": 171,
+      "lower_positive": 38,
+      "lower_bps": -1599.1130899225927,
+      "upper_bps": -1599.1130899225927,
+      "overlap_blocked": 107,
+      "invalid": 0,
+      "direction_correct": 62
+    },
+    "deterministic": {
+      "trades": 355,
+      "lower_positive": 52,
+      "lower_bps": -3555.3671783923114,
+      "upper_bps": -3555.3671783923114,
+      "overlap_blocked": 0,
+      "invalid": 0,
+      "direction_correct": 146
+    }
+  },
+  "thresholds_unchanged": true,
+  "weights_updated": false,
+  "test_evaluated": false,
+  "production_qualified": false
+}
