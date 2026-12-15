@@ -719,3 +719,9 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND)
     set_tests_properties(retained_native_multifill_authority_contracts PROPERTIES TIMEOUT 180)
   endif()
 endif()
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_test(NAME retention_authority_ipc_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_authority_ipc_test.py")
+  set_tests_properties(retention_authority_ipc_contracts PROPERTIES TIMEOUT 30)
+endif()
