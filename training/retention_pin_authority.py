@@ -91,18 +91,18 @@ class Authority:
 
 
 def protected_retain(session, store, roster, roster_pin, members, review_pin, authority):
-    from retained_multifill_replay import retain
+    from retained_multifill_replay import _retain_diagnostic
     need(type(authority) is Authority, 'independent authority required')
     before = authority.authorize(session, review_pin, roster_pin, 'retain')
-    result = retain(session, store, roster, roster_pin, members, review_pin)
+    result = _retain_diagnostic(session, store, roster, roster_pin, members, review_pin)
     need(authority.authorize(session, review_pin, roster_pin, 'retain') == before, 'authority changed during retention')
     return result
 
 
 def protected_verify(session, store, roster_pin, review_pin, authority):
-    from retained_multifill_replay import verify
+    from retained_multifill_replay import _verify_diagnostic
     need(type(authority) is Authority, 'independent authority required')
     before = authority.authorize(session, review_pin, roster_pin, 'verify')
-    result = verify(session, store, roster_pin, review_pin)
+    result = _verify_diagnostic(session, store, roster_pin, review_pin)
     need(authority.authorize(session, review_pin, roster_pin, 'verify') == before, 'authority changed during verification')
     return result
