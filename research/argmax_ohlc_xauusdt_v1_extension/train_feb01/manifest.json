@@ -1,0 +1,77 @@
+{
+  "schema": "TB_NN3D_OHLC_TRAIN_EXTENSION01",
+  "status": "RESEARCH_ONLY",
+  "venue": "binance_usdm",
+  "symbol": "XAUUSDT",
+  "fold": "train_extension",
+  "first_m1_ms": 1769904000000,
+  "end_ms": 1770624000000,
+  "feature_start_min": 1769356800000,
+  "m1_rows": 12000,
+  "h4_rows": 50,
+  "decision_rows": 597,
+  "stats": {
+    "buy": 237,
+    "sell": 206,
+    "hold": 154,
+    "unresolved": 0,
+    "eligible": 40400,
+    "ambiguous": 0,
+    "rejected": 36016,
+    "candidates": 76416,
+    "origins_no_eligible": 26
+  },
+  "source_files": [
+    {
+      "file": "h4_warmup.json",
+      "rows": 50,
+      "commit": "6da5f0375e70e9455dfa24e1b5309a6a90722d02"
+    },
+    {
+      "file": "m1_00.json",
+      "rows": 1500,
+      "commit": "969360b58e87c1f2357b8e233ee8f3fc08addbe4"
+    },
+    {
+      "file": "m1_01.json",
+      "rows": 1500,
+      "commit": "ebf78900ef7620561366822d95692eed98332e06"
+    },
+    {
+      "file": "m1_02.json",
+      "rows": 1500,
+      "commit": "4a608752c4cedc8025fadfd23cf9bec2bae3f7b3"
+    },
+    {
+      "file": "m1_03.json",
+      "rows": 1500,
+      "commit": "31367f52841216b7e029638afdab3285c03f236d"
+    },
+    {
+      "file": "m1_04.json",
+      "rows": 1500,
+      "commit": "ca5b5b752e61d9444241f7af36a589861316c0c2"
+    },
+    {
+      "file": "m1_05.json",
+      "rows": 1500,
+      "commit": "5707e636bc6c1f118e4e393ec324020dd54b74f6"
+    },
+    {
+      "file": "m1_06.json",
+      "rows": 1500,
+      "commit": "c73eff1b8d068a23810c42ee670609b52f1f224d"
+    },
+    {
+      "file": "m1_07.json",
+      "rows": 1500,
+      "commit": "31847d10d0ddb11cba9eb8246314ac14ecd8d731"
+    }
+  ],
+  "builder_git_blob": "4620ebb9c5087d218ac80bfcd91fea657e8324c4",
+  "source_price_basis": "observed trade OHLC",
+  "source": "Binance USD-M public klines",
+  "production_qualified": false,
+  "weights_updated": false,
+  "test_evaluated": false
+}
