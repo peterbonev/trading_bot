@@ -37,8 +37,8 @@ class Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.raw,cls.m,cls.scope=artifact();cls.bank=load_bank(cls.raw,cls.m,scope=cls.scope,manifest_sha256=digest(cls.m))
-        cls.market=Market(NOW,NOW-50,2499.9,2500.1,.01,.2,1.,1.,500,.1)
-        cls.pos=Position(1,NOW-600000,NOW+1800000,NOW-50,2498.,2490.,2510.,2480.,2520.,T,500,True,False)
+        cls.market=Market('XAUUSD',NOW,NOW-50,2499.9,2500.1,.01,.2,1.,1.,500,.1)
+        cls.pos=Position(11,1,35000,1,NOW-600000,NOW+1800000,NOW-50,2498.,2490.,2510.,2480.,2520.,T,500,True,False)
     def entry(self,**kw):
         return build(self.bank,kw.pop('wire',packet()),kw.pop('market',self.market),scope=kw.pop('scope',self.scope),session_end_ms=NOW+3600000,**kw)
     def position(self,p=None):
@@ -72,5 +72,11 @@ class Tests(unittest.TestCase):
     def test_scale_invariance(self):
         q=self.market;scaled=replace(q,bid=q.bid*1000,ask=q.ask*1000,tick=q.tick*1000,min_distance=q.min_distance*1000)
         np.testing.assert_allclose(self.entry().array(),self.entry(market=scaled).array(),atol=1e-12)
+        self.assertNotEqual(self.entry().identity,self.entry(market=scaled).identity)
+    def test_exact_identity(self):
+        self.assertNotEqual(self.entry().identity,self.entry(market=replace(self.market,symbol='EURUSD')).identity)
+        self.assertNotEqual(self.position().identity,self.position(replace(self.pos,revision=2)).identity)
+        self.assertEqual(self.position().dependency_start,35000)
+        with self.assertRaises(ValueError):self.position(replace(self.pos,dependency_start=20000))
 
 if __name__=='__main__':unittest.main(verbosity=2)
