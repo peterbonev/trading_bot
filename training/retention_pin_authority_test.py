@@ -82,14 +82,14 @@ class Tests(unittest.TestCase):
     def test_wrapper_missing_authority(self):
         # A fake lower-level module makes this test independent of source recovery.
         import sys
-        fake=SimpleNamespace(verify=lambda *a: {'diagnostic':True})
+        fake=SimpleNamespace(_verify_diagnostic=lambda *a: {'diagnostic':True})
         with patch.dict(sys.modules,{'retained_multifill_replay':fake}):
             with self.assertRaises(ValueError): protected_verify(self.session,None,P,R,None)
             self.assertEqual(protected_verify(self.session,None,P,R,self.auth()),{'diagnostic':True})
     def test_wrapper_revocation(self):
         import sys
         def revoke(*a): self.row['generation']=3; return {'diagnostic':True}
-        with patch.dict(sys.modules,{'retained_multifill_replay':SimpleNamespace(verify=revoke)}):
+        with patch.dict(sys.modules,{'retained_multifill_replay':SimpleNamespace(_verify_diagnostic=revoke)}):
             with self.assertRaises(ValueError): protected_verify(self.session,None,P,R,self.auth())
 
 if __name__=='__main__': unittest.main(verbosity=2)
