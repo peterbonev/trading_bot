@@ -58,7 +58,27 @@ static void run(unsigned side,unsigned bad){
 static uint64_t read_u64(const unsigned char *p){
  uint64_t x=0;for(unsigned i=0;i<8;i++)x|=(uint64_t)p[i]<<(8*i);return x;
 }
-static void receipt_run(unsigned side,unsigned bad,unsigned version){
+static unsigned hex_digit(char c){
+ if(c>='0'&&c<='9')return (unsigned)(c-'0');
+ if(c>='a'&&c<='f')return (unsigned)(c-'a'+10);
+ return 16;
+}
+static void read_pin(const char *text,unsigned char out[32]){
+ assert(strlen(text)==64);
+ for(unsigned i=0;i<32;i++){
+  unsigned a=hex_digit(text[2*i]),b=hex_digit(text[2*i+1]);
+  assert(a<16&&b<16);out[i]=(unsigned char)(16*a+b);
+ }
+ assert(tb_mb_receipt_pin(out));
+}
+static void export_file(FILE *source,const char *path){
+ unsigned char buf[8192];size_t n;
+ assert(fseek(source,0,SEEK_SET)==0);
+ FILE *out=fopen(path,"wbx");assert(out);
+ while((n=fread(buf,1,sizeof buf,source))!=0)assert(fwrite(buf,1,n,out)==n);
+ assert(!ferror(source));assert(fclose(out)==0);
+}
+static void receipt_run(unsigned side,unsigned bad,unsigned version,char **export_args){
  setup(side);
  FILE *f=tmpfile(),*sink=tmpfile();assert(f&&sink);
  assert(fwrite("TBQSEQ01",1,8,f)==8);
@@ -77,6 +97,10 @@ static void receipt_run(unsigned side,unsigned bad,unsigned version){
  tb_mb_stream_plan plan={origin,origin+15,2,18,1,2,TB_QSEQ_MID};
  tb_mb_receipt_binding binding={.candidate={1},.manifest={2},.config={3},.segment={4},.parent_entry_sequence=1002};
  assert(tb_mb_receipt_hash(f,binding.segment));
+ if(export_args){
+  assert(side==1&&bad==0&&version==2);
+  read_pin(export_args[2],binding.candidate);read_pin(export_args[3],binding.manifest);read_pin(export_args[4],binding.config);
+ }
  if(bad==2)binding.parent_entry_sequence=1;
  if(bad==3)binding.candidate[0]=0;
  if(bad==4)binding.segment[0]^=1;
@@ -90,7 +114,7 @@ static void receipt_run(unsigned side,unsigned bad,unsigned version){
   unsigned char data[TB_MB_RECEIPT_V2_BYTES];
   size_t bytes=version==2?TB_MB_RECEIPT_V2_BYTES:TB_MB_RECEIPT_BYTES;
   assert(ok&&fread(data,1,bytes,sink)==bytes&&fgetc(sink)==EOF);
-  assert(!memcmp(data,version==2?"TBMBREC2":"TBMBREC1",8)&&data[8]==1&&data[40]==2&&data[72]==3&&!memcmp(data+104,binding.segment,32));
+  assert(!memcmp(data,version==2?"TBMBREC2":"TBMBREC1",8)&&!memcmp(data+8,binding.candidate,32)&&!memcmp(data+40,binding.manifest,32)&&!memcmp(data+72,binding.config,32)&&!memcmp(data+104,binding.segment,32));
   assert(read_u64(data+136)==1002&&read_u64(data+144)==2&&read_u64(data+152)==1&&read_u64(data+160)==2);
   assert(read_u64(data+168)==t+100&&read_u64(data+176)==(origin+15)*60000);
   for(unsigned i=0;i<TB_MB_ARMS;i++){
@@ -110,15 +134,20 @@ static void receipt_run(unsigned side,unsigned bad,unsigned version){
    }
   }
  }
+ if(export_args){export_file(f,export_args[0]);export_file(sink,export_args[1]);}
  fclose(f);fclose(sink);
 }
-int main(void){
+int main(int argc,char **argv){
+ if(argc==7&&!strcmp(argv[1],"--export-v2")){
+  receipt_run(1,0,2,argv+2);return 0;
+ }
+ assert(argc==1);
  run(1,0);run(2,0);run(1,1);run(1,2);run(1,3);
  for(unsigned version=1;version<=2;version++){
-  receipt_run(1,0,version);receipt_run(2,0,version);
-  for(unsigned bad=1;bad<=4;bad++)receipt_run(1,bad,version);
+  receipt_run(1,0,version,NULL);receipt_run(2,0,version,NULL);
+  for(unsigned bad=1;bad<=4;bad++)receipt_run(1,bad,version,NULL);
  }
- receipt_run(1,5,2);
+ receipt_run(1,5,2,NULL);
  puts("Native binary stream -> completed M1 -> anchored four-arm replay");
  return 0;
 }
