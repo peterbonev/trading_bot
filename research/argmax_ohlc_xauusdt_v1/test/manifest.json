@@ -96,5 +96,22 @@
     "m1_03.json": "83b46e7e8a093dc8a08dead82987c03018aa835d",
     "h4_warmup.json": "618edc63507aaaf6c1295104cac0eea29b0d3197"
   },
-  "labels_git_blob": "3b97a6b7126574288699c41e2a4e49c38ad1a0eb"
+  "labels_git_blob": "3b97a6b7126574288699c41e2a4e49c38ad1a0eb",
+  "tensor_encoding": "each row [origin_ms, dictionary_of_exact_cells, 128_dictionary_indices]; index 0 is null/ineligible; reconstruct row-major [2,4,4,4]",
+  "tensor_files": [
+    {
+      "file": "tensor_00.json",
+      "rows": 100,
+      "commit": "8b8ab7924ad65b235ff032682b8cdb5f695fdb04",
+      "bytes": 84746
+    },
+    {
+      "file": "tensor_01.json",
+      "rows": 97,
+      "commit": "926790cdfb068231f578f20c56381dbe944821ee",
+      "bytes": 82261
+    }
+  ],
+  "tensor_cells": 25216,
+  "tensor_roundtrip": "PASS"
 }
