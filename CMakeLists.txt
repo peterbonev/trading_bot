@@ -706,3 +706,16 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TARGET test_behavior_stream_r
     "${CMAKE_CURRENT_SOURCE_DIR}/training/multifill_replay_review_test.py" --native-exe $<TARGET_FILE:test_behavior_stream_replay>)
   set_tests_properties(native_v2_multifill_review_contracts PROPERTIES TIMEOUT 180)
 endif()
+
+
+# 7q.7c: independently authorized diagnostic retention.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME retention_pin_authority_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_pin_authority_test.py")
+  if(TARGET test_behavior_stream_replay)
+    add_test(NAME retained_native_multifill_authority_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/retained_multifill_replay_test.py"
+      --native-exe $<TARGET_FILE:test_behavior_stream_replay>)
+    set_tests_properties(retained_native_multifill_authority_contracts PROPERTIES TIMEOUT 180)
+  endif()
+endif()
