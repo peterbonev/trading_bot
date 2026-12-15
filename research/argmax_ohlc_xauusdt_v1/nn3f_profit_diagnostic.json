@@ -1,0 +1,2697 @@
+{
+  "schema": "TB_NN3F_PROFIT_DIAGNOSTIC01",
+  "source_commit": "3de2de76d93fa1cc953d5f904a7f9bec7a72bf5a",
+  "scope": "binance_usdm:XAUUSDT",
+  "train_origins": 1194,
+  "calibration_origins": [
+    197,
+    597
+  ],
+  "train_profit_labels": 62960,
+  "train_return_labels": 62960,
+  "train_positive_labels": 14840,
+  "epochs": 12,
+  "baseline": [
+    {
+      "prior": {
+        "trades": 0,
+        "lower_positive": 0,
+        "lower_bps": 0,
+        "upper_bps": 0,
+        "overlap_blocked": 0,
+        "invalid": 0,
+        "direction_correct": 0
+      },
+      "prior_metrics": {
+        "profit_brier": 0.15043899985328238,
+        "profit_labels": 12584,
+        "return_rmse_bps": 13.97694726420037,
+        "return_labels": 12584,
+        "vol_mae_bps": 7.300194374751865,
+        "past_vol_mae_bps": 7.7717791839842665,
+        "constant_vol_mae_bps": 7.300194374751865
+      },
+      "argmax": {
+        "trades": 74,
+        "lower_positive": 15,
+        "lower_bps": -829.0317285375156,
+        "upper_bps": -829.0317285375156,
+        "overlap_blocked": 31,
+        "invalid": 0,
+        "direction_correct": 28
+      }
+    },
+    {
+      "prior": {
+        "trades": 0,
+        "lower_positive": 0,
+        "lower_bps": 0,
+        "upper_bps": 0,
+        "overlap_blocked": 0,
+        "invalid": 0,
+        "direction_correct": 0
+      },
+      "prior_metrics": {
+        "profit_brier": 0.1802851832436234,
+        "profit_labels": 25232,
+        "return_rmse_bps": 20.429103333749165,
+        "return_labels": 25248,
+        "vol_mae_bps": 16.64285809966353,
+        "past_vol_mae_bps": 7.591624379372614,
+        "constant_vol_mae_bps": 16.64285809966353
+      },
+      "argmax": {
+        "trades": 162,
+        "lower_positive": 45,
+        "lower_bps": -1395.1398411248344,
+        "upper_bps": -1354.380934648599,
+        "overlap_blocked": 150,
+        "invalid": 0,
+        "direction_correct": 84
+      }
+    }
+  ],
+  "results": [
+    {
+      "width": 8,
+      "lambda": 1,
+      "history": [
+        0.9401824576635222,
+        0.7194970785181808,
+        0.6393447049619263,
+        0.6086750840313725,
+        0.5914740088556565,
+        0.5777539600585445,
+        0.5652286972956527,
+        0.5534927845708725,
+        0.5425433228408236,
+        0.5325059352414819,
+        0.5232222530724298,
+        0.5147605428657307
+      ],
+      "metrics": [
+        {
+          "profit_brier": 0.20398760559121207,
+          "profit_labels": 12584,
+          "return_rmse_bps": 17.539782055229143,
+          "return_labels": 12584,
+          "vol_mae_bps": 8.435647058992311,
+          "past_vol_mae_bps": 7.7717791839842665,
+          "constant_vol_mae_bps": 7.300194374751865
+        },
+        {
+          "profit_brier": 0.21681986393071873,
+          "profit_labels": 25232,
+          "return_rmse_bps": 23.61741725195306,
+          "return_labels": 25248,
+          "vol_mae_bps": 14.06742120552295,
+          "past_vol_mae_bps": 7.591624379372614,
+          "constant_vol_mae_bps": 16.64285809966353
+        }
+      ],
+      "default": [
+        {
+          "trades": 61,
+          "lower_positive": 16,
+          "lower_bps": -738.3210452713247,
+          "upper_bps": -738.3210452713247,
+          "overlap_blocked": 60,
+          "invalid": 0,
+          "direction_correct": 31
+        },
+        {
+          "trades": 232,
+          "lower_positive": 54,
+          "lower_bps": -2384.312829205127,
+          "upper_bps": -2343.5539227288914,
+          "overlap_blocked": 60,
+          "invalid": 0,
+          "direction_correct": 111
+        }
+      ],
+      "best_min20": {
+        "p": 0.6,
+        "g": 0,
+        "folds": [
+          {
+            "trades": 2,
+            "lower_positive": 1,
+            "lower_bps": -9.433216667163883,
+            "upper_bps": -9.433216667163883,
+            "overlap_blocked": 0,
+            "invalid": 0,
+            "direction_correct": 2
+          },
+          {
+            "trades": 18,
+            "lower_positive": 8,
+            "lower_bps": 13.32970115333989,
+            "upper_bps": 13.32970115333989,
+            "overlap_blocked": 2,
+            "invalid": 0,
+            "direction_correct": 11
+          }
+        ],
+        "trades": 20,
+        "positive": 9,
+        "net": 3.896484486176007,
+        "direction": 13
+      },
+      "qualified": 0,
+      "grid": [
+        {
+          "p": 0.3,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 129,
+              "lower_positive": 28,
+              "lower_bps": -985.0290392024657,
+              "upper_bps": -985.0290392024657,
+              "overlap_blocked": 68,
+              "invalid": 0,
+              "direction_correct": 58
+            },
+            {
+              "trades": 233,
+              "lower_positive": 58,
+              "lower_bps": -2345.377126005794,
+              "upper_bps": -2304.6182195295582,
+              "overlap_blocked": 114,
+              "invalid": 0,
+              "direction_correct": 103
+            }
+          ],
+          "trades": 362,
+          "positive": 86,
+          "net": -3330.4061652082596,
+          "direction": 161
+        },
+        {
+          "p": 0.3,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 129,
+              "lower_positive": 28,
+              "lower_bps": -985.0290392024657,
+              "upper_bps": -985.0290392024657,
+              "overlap_blocked": 68,
+              "invalid": 0,
+              "direction_correct": 58
+            },
+            {
+              "trades": 232,
+              "lower_positive": 58,
+              "lower_bps": -2336.9394654914636,
+              "upper_bps": -2296.180559015228,
+              "overlap_blocked": 114,
+              "invalid": 0,
+              "direction_correct": 103
+            }
+          ],
+          "trades": 361,
+          "positive": 86,
+          "net": -3321.9685046939294,
+          "direction": 161
+        },
+        {
+          "p": 0.3,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 129,
+              "lower_positive": 28,
+              "lower_bps": -985.0290392024657,
+              "upper_bps": -985.0290392024657,
+              "overlap_blocked": 68,
+              "invalid": 0,
+              "direction_correct": 58
+            },
+            {
+              "trades": 231,
+              "lower_positive": 58,
+              "lower_bps": -2324.2008297599705,
+              "upper_bps": -2283.4419232837354,
+              "overlap_blocked": 114,
+              "invalid": 0,
+              "direction_correct": 103
+            }
+          ],
+          "trades": 360,
+          "positive": 86,
+          "net": -3309.2298689624363,
+          "direction": 161
+        },
+        {
+          "p": 0.3,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 124,
+              "lower_positive": 27,
+              "lower_bps": -949.2592461564338,
+              "upper_bps": -949.2592461564338,
+              "overlap_blocked": 56,
+              "invalid": 0,
+              "direction_correct": 57
+            },
+            {
+              "trades": 222,
+              "lower_positive": 56,
+              "lower_bps": -2244.9917629766483,
+              "upper_bps": -2204.2328565004127,
+              "overlap_blocked": 105,
+              "invalid": 0,
+              "direction_correct": 102
+            }
+          ],
+          "trades": 346,
+          "positive": 83,
+          "net": -3194.2510091330823,
+          "direction": 159
+        },
+        {
+          "p": 0.4,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 119,
+              "lower_positive": 30,
+              "lower_bps": -849.9180054499351,
+              "upper_bps": -849.9180054499351,
+              "overlap_blocked": 78,
+              "invalid": 0,
+              "direction_correct": 58
+            },
+            {
+              "trades": 217,
+              "lower_positive": 55,
+              "lower_bps": -2267.330184920095,
+              "upper_bps": -2226.5712784438597,
+              "overlap_blocked": 125,
+              "invalid": 0,
+              "direction_correct": 98
+            }
+          ],
+          "trades": 336,
+          "positive": 85,
+          "net": -3117.24819037003,
+          "direction": 156
+        },
+        {
+          "p": 0.4,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 119,
+              "lower_positive": 30,
+              "lower_bps": -849.9180054499351,
+              "upper_bps": -849.9180054499351,
+              "overlap_blocked": 78,
+              "invalid": 0,
+              "direction_correct": 58
+            },
+            {
+              "trades": 216,
+              "lower_positive": 55,
+              "lower_bps": -2249.1739982906743,
+              "upper_bps": -2208.4150918144387,
+              "overlap_blocked": 125,
+              "invalid": 0,
+              "direction_correct": 98
+            }
+          ],
+          "trades": 335,
+          "positive": 85,
+          "net": -3099.0920037406095,
+          "direction": 156
+        },
+        {
+          "p": 0.4,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 119,
+              "lower_positive": 30,
+              "lower_bps": -849.9180054499351,
+              "upper_bps": -849.9180054499351,
+              "overlap_blocked": 78,
+              "invalid": 0,
+              "direction_correct": 58
+            },
+            {
+              "trades": 216,
+              "lower_positive": 55,
+              "lower_bps": -2249.1739982906743,
+              "upper_bps": -2208.4150918144387,
+              "overlap_blocked": 124,
+              "invalid": 0,
+              "direction_correct": 98
+            }
+          ],
+          "trades": 335,
+          "positive": 85,
+          "net": -3099.0920037406095,
+          "direction": 156
+        },
+        {
+          "p": 0.4,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 111,
+              "lower_positive": 29,
+              "lower_bps": -710.7798951906777,
+              "upper_bps": -710.7798951906777,
+              "overlap_blocked": 56,
+              "invalid": 0,
+              "direction_correct": 54
+            },
+            {
+              "trades": 212,
+              "lower_positive": 54,
+              "lower_bps": -2178.604554521433,
+              "upper_bps": -2137.8456480451973,
+              "overlap_blocked": 105,
+              "invalid": 0,
+              "direction_correct": 98
+            }
+          ],
+          "trades": 323,
+          "positive": 83,
+          "net": -2889.384449712111,
+          "direction": 152
+        },
+        {
+          "p": 0.5,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 61,
+              "lower_positive": 16,
+              "lower_bps": -738.3210452713247,
+              "upper_bps": -738.3210452713247,
+              "overlap_blocked": 60,
+              "invalid": 0,
+              "direction_correct": 31
+            },
+            {
+              "trades": 232,
+              "lower_positive": 54,
+              "lower_bps": -2384.312829205127,
+              "upper_bps": -2343.5539227288914,
+              "overlap_blocked": 60,
+              "invalid": 0,
+              "direction_correct": 111
+            }
+          ],
+          "trades": 293,
+          "positive": 70,
+          "net": -3122.6338744764516,
+          "direction": 142
+        },
+        {
+          "p": 0.5,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 58,
+              "lower_positive": 12,
+              "lower_bps": -800.8624144029058,
+              "upper_bps": -800.8624144029058,
+              "overlap_blocked": 47,
+              "invalid": 0,
+              "direction_correct": 26
+            },
+            {
+              "trades": 226,
+              "lower_positive": 51,
+              "lower_bps": -2340.3683354197437,
+              "upper_bps": -2299.6094289435077,
+              "overlap_blocked": 48,
+              "invalid": 0,
+              "direction_correct": 110
+            }
+          ],
+          "trades": 284,
+          "positive": 63,
+          "net": -3141.2307498226496,
+          "direction": 136
+        },
+        {
+          "p": 0.5,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 50,
+              "lower_positive": 11,
+              "lower_bps": -624.0157472385016,
+              "upper_bps": -624.0157472385016,
+              "overlap_blocked": 30,
+              "invalid": 0,
+              "direction_correct": 25
+            },
+            {
+              "trades": 207,
+              "lower_positive": 47,
+              "lower_bps": -2000.9169644081112,
+              "upper_bps": -2000.9169644081112,
+              "overlap_blocked": 40,
+              "invalid": 0,
+              "direction_correct": 107
+            }
+          ],
+          "trades": 257,
+          "positive": 58,
+          "net": -2624.932711646613,
+          "direction": 132
+        },
+        {
+          "p": 0.5,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 28,
+              "lower_positive": 5,
+              "lower_bps": -417.858709890941,
+              "upper_bps": -417.858709890941,
+              "overlap_blocked": 4,
+              "invalid": 0,
+              "direction_correct": 15
+            },
+            {
+              "trades": 182,
+              "lower_positive": 41,
+              "lower_bps": -1738.651269630795,
+              "upper_bps": -1738.651269630795,
+              "overlap_blocked": 19,
+              "invalid": 0,
+              "direction_correct": 93
+            }
+          ],
+          "trades": 210,
+          "positive": 46,
+          "net": -2156.509979521736,
+          "direction": 108
+        },
+        {
+          "p": 0.6,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 2,
+              "lower_positive": 1,
+              "lower_bps": -9.433216667163883,
+              "upper_bps": -9.433216667163883,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 2
+            },
+            {
+              "trades": 18,
+              "lower_positive": 8,
+              "lower_bps": 13.32970115333989,
+              "upper_bps": 13.32970115333989,
+              "overlap_blocked": 2,
+              "invalid": 0,
+              "direction_correct": 11
+            }
+          ],
+          "trades": 20,
+          "positive": 9,
+          "net": 3.896484486176007,
+          "direction": 13
+        },
+        {
+          "p": 0.6,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 2,
+              "lower_positive": 1,
+              "lower_bps": -9.433216667163883,
+              "upper_bps": -9.433216667163883,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 2
+            },
+            {
+              "trades": 14,
+              "lower_positive": 7,
+              "lower_bps": 60.6450034027626,
+              "upper_bps": 60.6450034027626,
+              "overlap_blocked": 2,
+              "invalid": 0,
+              "direction_correct": 8
+            }
+          ],
+          "trades": 16,
+          "positive": 8,
+          "net": 51.211786735598714,
+          "direction": 10
+        },
+        {
+          "p": 0.6,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 1,
+              "lower_positive": 1,
+              "lower_bps": 9.630159239696393,
+              "upper_bps": 9.630159239696393,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 1
+            },
+            {
+              "trades": 13,
+              "lower_positive": 7,
+              "lower_bps": 61.797641966468234,
+              "upper_bps": 61.797641966468234,
+              "overlap_blocked": 2,
+              "invalid": 0,
+              "direction_correct": 7
+            }
+          ],
+          "trades": 14,
+          "positive": 8,
+          "net": 71.42780120616463,
+          "direction": 8
+        },
+        {
+          "p": 0.6,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 1,
+              "lower_positive": 1,
+              "lower_bps": 9.630159239696393,
+              "upper_bps": 9.630159239696393,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 1
+            },
+            {
+              "trades": 9,
+              "lower_positive": 6,
+              "lower_bps": 40.784190575967614,
+              "upper_bps": 40.784190575967614,
+              "overlap_blocked": 1,
+              "invalid": 0,
+              "direction_correct": 5
+            }
+          ],
+          "trades": 10,
+          "positive": 7,
+          "net": 50.41434981566401,
+          "direction": 6
+        },
+        {
+          "p": 0.7,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.7,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.7,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.7,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        }
+      ]
+    },
+    {
+      "width": 24,
+      "lambda": 1,
+      "history": [
+        0.9437997103557179,
+        0.7112374721237332,
+        0.6340447624982509,
+        0.6005092462455033,
+        0.5769481765823791,
+        0.5575491222886604,
+        0.5410405152919283,
+        0.5268930310534868,
+        0.5145491288145742,
+        0.5037126805793771,
+        0.4939697726956215,
+        0.48518654578381787
+      ],
+      "metrics": [
+        {
+          "profit_brier": 0.19180109951612082,
+          "profit_labels": 12584,
+          "return_rmse_bps": 20.40934242149052,
+          "return_labels": 12584,
+          "vol_mae_bps": 9.13231046700572,
+          "past_vol_mae_bps": 7.7717791839842665,
+          "constant_vol_mae_bps": 7.300194374751865
+        },
+        {
+          "profit_brier": 0.21019473530733618,
+          "profit_labels": 25232,
+          "return_rmse_bps": 27.184200373607865,
+          "return_labels": 25248,
+          "vol_mae_bps": 13.913786937180566,
+          "past_vol_mae_bps": 7.591624379372614,
+          "constant_vol_mae_bps": 16.64285809966353
+        }
+      ],
+      "default": [
+        {
+          "trades": 71,
+          "lower_positive": 14,
+          "lower_bps": -721.52609621716,
+          "upper_bps": -721.52609621716,
+          "overlap_blocked": 42,
+          "invalid": 0,
+          "direction_correct": 26
+        },
+        {
+          "trades": 214,
+          "lower_positive": 64,
+          "lower_bps": -1962.4733346089977,
+          "upper_bps": -1921.7144281327626,
+          "overlap_blocked": 83,
+          "invalid": 0,
+          "direction_correct": 110
+        }
+      ],
+      "best_min20": {
+        "p": 0.6,
+        "g": 10,
+        "folds": [
+          {
+            "trades": 4,
+            "lower_positive": 3,
+            "lower_bps": 14.790047329226656,
+            "upper_bps": 14.790047329226656,
+            "overlap_blocked": 0,
+            "invalid": 0,
+            "direction_correct": 3
+          },
+          {
+            "trades": 24,
+            "lower_positive": 11,
+            "lower_bps": -95.99810368416654,
+            "upper_bps": -95.99810368416654,
+            "overlap_blocked": 4,
+            "invalid": 0,
+            "direction_correct": 15
+          }
+        ],
+        "trades": 28,
+        "positive": 14,
+        "net": -81.20805635493988,
+        "direction": 18
+      },
+      "qualified": 0,
+      "grid": [
+        {
+          "p": 0.3,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 98,
+              "lower_positive": 23,
+              "lower_bps": -731.8604384927198,
+              "upper_bps": -731.8604384927198,
+              "overlap_blocked": 99,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 198,
+              "lower_positive": 53,
+              "lower_bps": -1732.8892066463181,
+              "upper_bps": -1692.130300170083,
+              "overlap_blocked": 149,
+              "invalid": 0,
+              "direction_correct": 91
+            }
+          ],
+          "trades": 296,
+          "positive": 76,
+          "net": -2464.749645139038,
+          "direction": 127
+        },
+        {
+          "p": 0.3,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 98,
+              "lower_positive": 23,
+              "lower_bps": -731.8604384927198,
+              "upper_bps": -731.8604384927198,
+              "overlap_blocked": 99,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 198,
+              "lower_positive": 53,
+              "lower_bps": -1732.8892066463181,
+              "upper_bps": -1692.130300170083,
+              "overlap_blocked": 148,
+              "invalid": 0,
+              "direction_correct": 91
+            }
+          ],
+          "trades": 296,
+          "positive": 76,
+          "net": -2464.749645139038,
+          "direction": 127
+        },
+        {
+          "p": 0.3,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 98,
+              "lower_positive": 23,
+              "lower_bps": -731.8604384927198,
+              "upper_bps": -731.8604384927198,
+              "overlap_blocked": 99,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 198,
+              "lower_positive": 53,
+              "lower_bps": -1732.8892066463181,
+              "upper_bps": -1692.130300170083,
+              "overlap_blocked": 146,
+              "invalid": 0,
+              "direction_correct": 91
+            }
+          ],
+          "trades": 296,
+          "positive": 76,
+          "net": -2464.749645139038,
+          "direction": 127
+        },
+        {
+          "p": 0.3,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 98,
+              "lower_positive": 23,
+              "lower_bps": -731.8604384927198,
+              "upper_bps": -731.8604384927198,
+              "overlap_blocked": 99,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 196,
+              "lower_positive": 53,
+              "lower_bps": -1711.4307211774594,
+              "upper_bps": -1670.6718147012239,
+              "overlap_blocked": 141,
+              "invalid": 0,
+              "direction_correct": 91
+            }
+          ],
+          "trades": 294,
+          "positive": 76,
+          "net": -2443.2911596701792,
+          "direction": 127
+        },
+        {
+          "p": 0.4,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 89,
+              "lower_positive": 24,
+              "lower_bps": -663.7956239100686,
+              "upper_bps": -663.7956239100686,
+              "overlap_blocked": 106,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 196,
+              "lower_positive": 51,
+              "lower_bps": -1997.4131891518248,
+              "upper_bps": -1956.6542826755897,
+              "overlap_blocked": 142,
+              "invalid": 0,
+              "direction_correct": 89
+            }
+          ],
+          "trades": 285,
+          "positive": 75,
+          "net": -2661.208813061893,
+          "direction": 125
+        },
+        {
+          "p": 0.4,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 89,
+              "lower_positive": 24,
+              "lower_bps": -663.7956239100686,
+              "upper_bps": -663.7956239100686,
+              "overlap_blocked": 105,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 196,
+              "lower_positive": 51,
+              "lower_bps": -1997.4131891518248,
+              "upper_bps": -1956.6542826755897,
+              "overlap_blocked": 141,
+              "invalid": 0,
+              "direction_correct": 89
+            }
+          ],
+          "trades": 285,
+          "positive": 75,
+          "net": -2661.208813061893,
+          "direction": 125
+        },
+        {
+          "p": 0.4,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 89,
+              "lower_positive": 24,
+              "lower_bps": -669.4639358246415,
+              "upper_bps": -669.4639358246415,
+              "overlap_blocked": 100,
+              "invalid": 0,
+              "direction_correct": 36
+            },
+            {
+              "trades": 197,
+              "lower_positive": 51,
+              "lower_bps": -2008.4190573469434,
+              "upper_bps": -1967.6601508707079,
+              "overlap_blocked": 137,
+              "invalid": 0,
+              "direction_correct": 89
+            }
+          ],
+          "trades": 286,
+          "positive": 75,
+          "net": -2677.882993171585,
+          "direction": 125
+        },
+        {
+          "p": 0.4,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 86,
+              "lower_positive": 25,
+              "lower_bps": -602.9639096406416,
+              "upper_bps": -602.9639096406416,
+              "overlap_blocked": 93,
+              "invalid": 0,
+              "direction_correct": 35
+            },
+            {
+              "trades": 194,
+              "lower_positive": 51,
+              "lower_bps": -1985.3595548514884,
+              "upper_bps": -1944.6006483752528,
+              "overlap_blocked": 131,
+              "invalid": 0,
+              "direction_correct": 88
+            }
+          ],
+          "trades": 280,
+          "positive": 76,
+          "net": -2588.32346449213,
+          "direction": 123
+        },
+        {
+          "p": 0.5,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 71,
+              "lower_positive": 14,
+              "lower_bps": -721.52609621716,
+              "upper_bps": -721.52609621716,
+              "overlap_blocked": 42,
+              "invalid": 0,
+              "direction_correct": 26
+            },
+            {
+              "trades": 214,
+              "lower_positive": 64,
+              "lower_bps": -1962.4733346089977,
+              "upper_bps": -1921.7144281327626,
+              "overlap_blocked": 83,
+              "invalid": 0,
+              "direction_correct": 110
+            }
+          ],
+          "trades": 285,
+          "positive": 78,
+          "net": -2683.9994308261575,
+          "direction": 136
+        },
+        {
+          "p": 0.5,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 70,
+              "lower_positive": 14,
+              "lower_bps": -695.6606216489845,
+              "upper_bps": -695.6606216489845,
+              "overlap_blocked": 41,
+              "invalid": 0,
+              "direction_correct": 26
+            },
+            {
+              "trades": 211,
+              "lower_positive": 64,
+              "lower_bps": -1910.6030458740784,
+              "upper_bps": -1869.8441393978433,
+              "overlap_blocked": 82,
+              "invalid": 0,
+              "direction_correct": 109
+            }
+          ],
+          "trades": 281,
+          "positive": 78,
+          "net": -2606.263667523063,
+          "direction": 135
+        },
+        {
+          "p": 0.5,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 62,
+              "lower_positive": 13,
+              "lower_bps": -581.0784338061477,
+              "upper_bps": -581.0784338061477,
+              "overlap_blocked": 36,
+              "invalid": 0,
+              "direction_correct": 27
+            },
+            {
+              "trades": 208,
+              "lower_positive": 62,
+              "lower_bps": -1898.621272141574,
+              "upper_bps": -1857.8623656653385,
+              "overlap_blocked": 80,
+              "invalid": 0,
+              "direction_correct": 106
+            }
+          ],
+          "trades": 270,
+          "positive": 75,
+          "net": -2479.6997059477217,
+          "direction": 133
+        },
+        {
+          "p": 0.5,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 47,
+              "lower_positive": 10,
+              "lower_bps": -428.24188224451495,
+              "upper_bps": -428.24188224451495,
+              "overlap_blocked": 25,
+              "invalid": 0,
+              "direction_correct": 21
+            },
+            {
+              "trades": 205,
+              "lower_positive": 62,
+              "lower_bps": -1812.0741743733338,
+              "upper_bps": -1771.3152678970987,
+              "overlap_blocked": 71,
+              "invalid": 0,
+              "direction_correct": 106
+            }
+          ],
+          "trades": 252,
+          "positive": 72,
+          "net": -2240.3160566178485,
+          "direction": 127
+        },
+        {
+          "p": 0.6,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 6,
+              "lower_positive": 5,
+              "lower_bps": 34.76370717614781,
+              "upper_bps": 34.76370717614781,
+              "overlap_blocked": 1,
+              "invalid": 0,
+              "direction_correct": 5
+            },
+            {
+              "trades": 40,
+              "lower_positive": 15,
+              "lower_bps": -292.14855533412236,
+              "upper_bps": -292.14855533412236,
+              "overlap_blocked": 7,
+              "invalid": 0,
+              "direction_correct": 24
+            }
+          ],
+          "trades": 46,
+          "positive": 20,
+          "net": -257.38484815797455,
+          "direction": 29
+        },
+        {
+          "p": 0.6,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 6,
+              "lower_positive": 5,
+              "lower_bps": 34.76370717614781,
+              "upper_bps": 34.76370717614781,
+              "overlap_blocked": 1,
+              "invalid": 0,
+              "direction_correct": 5
+            },
+            {
+              "trades": 34,
+              "lower_positive": 11,
+              "lower_bps": -349.83786667558536,
+              "upper_bps": -349.83786667558536,
+              "overlap_blocked": 7,
+              "invalid": 0,
+              "direction_correct": 19
+            }
+          ],
+          "trades": 40,
+          "positive": 16,
+          "net": -315.07415949943754,
+          "direction": 24
+        },
+        {
+          "p": 0.6,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 6,
+              "lower_positive": 5,
+              "lower_bps": 34.76370717614781,
+              "upper_bps": 34.76370717614781,
+              "overlap_blocked": 1,
+              "invalid": 0,
+              "direction_correct": 5
+            },
+            {
+              "trades": 30,
+              "lower_positive": 10,
+              "lower_bps": -296.283690501794,
+              "upper_bps": -296.283690501794,
+              "overlap_blocked": 5,
+              "invalid": 0,
+              "direction_correct": 17
+            }
+          ],
+          "trades": 36,
+          "positive": 15,
+          "net": -261.5199833256462,
+          "direction": 22
+        },
+        {
+          "p": 0.6,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 4,
+              "lower_positive": 3,
+              "lower_bps": 14.790047329226656,
+              "upper_bps": 14.790047329226656,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 3
+            },
+            {
+              "trades": 24,
+              "lower_positive": 11,
+              "lower_bps": -95.99810368416654,
+              "upper_bps": -95.99810368416654,
+              "overlap_blocked": 4,
+              "invalid": 0,
+              "direction_correct": 15
+            }
+          ],
+          "trades": 28,
+          "positive": 14,
+          "net": -81.20805635493988,
+          "direction": 18
+        },
+        {
+          "p": 0.7,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 3,
+              "lower_positive": 1,
+              "lower_bps": -45.029524514832225,
+              "upper_bps": -45.029524514832225,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 1
+            }
+          ],
+          "trades": 3,
+          "positive": 1,
+          "net": -45.029524514832225,
+          "direction": 1
+        },
+        {
+          "p": 0.7,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 2,
+              "lower_positive": 1,
+              "lower_bps": -20.029808928234786,
+              "upper_bps": -20.029808928234786,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 1
+            }
+          ],
+          "trades": 2,
+          "positive": 1,
+          "net": -20.029808928234786,
+          "direction": 1
+        },
+        {
+          "p": 0.7,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 2,
+              "lower_positive": 1,
+              "lower_bps": -20.029808928234786,
+              "upper_bps": -20.029808928234786,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 1
+            }
+          ],
+          "trades": 2,
+          "positive": 1,
+          "net": -20.029808928234786,
+          "direction": 1
+        },
+        {
+          "p": 0.7,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 1,
+              "lower_positive": 0,
+              "lower_bps": -25.05072018254525,
+              "upper_bps": -25.05072018254525,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 1,
+          "positive": 0,
+          "net": -25.05072018254525,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        }
+      ]
+    },
+    {
+      "width": 24,
+      "lambda": 4,
+      "history": [
+        1.1022168348550816,
+        0.8279188535677677,
+        0.726328750766685,
+        0.6802749019681037,
+        0.6515853003263149,
+        0.6305021893284188,
+        0.6134537344691463,
+        0.5992085456661401,
+        0.5866926269402227,
+        0.5756100271636652,
+        0.5653894561700333,
+        0.5558804973504956
+      ],
+      "metrics": [
+        {
+          "profit_brier": 0.18717576509182687,
+          "profit_labels": 12584,
+          "return_rmse_bps": 17.051021198137644,
+          "return_labels": 12584,
+          "vol_mae_bps": 8.746137802474516,
+          "past_vol_mae_bps": 7.7717791839842665,
+          "constant_vol_mae_bps": 7.300194374751865
+        },
+        {
+          "profit_brier": 0.20878056281244653,
+          "profit_labels": 25232,
+          "return_rmse_bps": 24.041243213440374,
+          "return_labels": 25248,
+          "vol_mae_bps": 14.278353200107079,
+          "past_vol_mae_bps": 7.591624379372614,
+          "constant_vol_mae_bps": 16.64285809966353
+        }
+      ],
+      "default": [
+        {
+          "trades": 57,
+          "lower_positive": 13,
+          "lower_bps": -600.0839009118316,
+          "upper_bps": -600.0839009118316,
+          "overlap_blocked": 24,
+          "invalid": 0,
+          "direction_correct": 23
+        },
+        {
+          "trades": 189,
+          "lower_positive": 51,
+          "lower_bps": -1930.3978362802777,
+          "upper_bps": -1889.6389298040426,
+          "overlap_blocked": 91,
+          "invalid": 0,
+          "direction_correct": 97
+        }
+      ],
+      "best_min20": {
+        "p": 0.6,
+        "g": 5,
+        "folds": [
+          {
+            "trades": 2,
+            "lower_positive": 2,
+            "lower_bps": 27.040143497011552,
+            "upper_bps": 27.040143497011552,
+            "overlap_blocked": 0,
+            "invalid": 0,
+            "direction_correct": 2
+          },
+          {
+            "trades": 19,
+            "lower_positive": 8,
+            "lower_bps": -33.537119562736436,
+            "upper_bps": -33.537119562736436,
+            "overlap_blocked": 1,
+            "invalid": 0,
+            "direction_correct": 11
+          }
+        ],
+        "trades": 21,
+        "positive": 10,
+        "net": -6.496976065724883,
+        "direction": 13
+      },
+      "qualified": 0,
+      "grid": [
+        {
+          "p": 0.3,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 96,
+              "lower_positive": 18,
+              "lower_bps": -945.6132637884175,
+              "upper_bps": -945.6132637884175,
+              "overlap_blocked": 100,
+              "invalid": 0,
+              "direction_correct": 34
+            },
+            {
+              "trades": 174,
+              "lower_positive": 50,
+              "lower_bps": -1332.5750298585324,
+              "upper_bps": -1291.8161233822973,
+              "overlap_blocked": 167,
+              "invalid": 0,
+              "direction_correct": 76
+            }
+          ],
+          "trades": 270,
+          "positive": 68,
+          "net": -2278.18829364695,
+          "direction": 110
+        },
+        {
+          "p": 0.3,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 93,
+              "lower_positive": 18,
+              "lower_bps": -897.5133105027892,
+              "upper_bps": -897.5133105027892,
+              "overlap_blocked": 98,
+              "invalid": 0,
+              "direction_correct": 34
+            },
+            {
+              "trades": 170,
+              "lower_positive": 50,
+              "lower_bps": -1269.2309889478972,
+              "upper_bps": -1228.4720824716621,
+              "overlap_blocked": 167,
+              "invalid": 0,
+              "direction_correct": 76
+            }
+          ],
+          "trades": 263,
+          "positive": 68,
+          "net": -2166.7442994506864,
+          "direction": 110
+        },
+        {
+          "p": 0.3,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 93,
+              "lower_positive": 22,
+              "lower_bps": -790.5779788035536,
+              "upper_bps": -790.5779788035536,
+              "overlap_blocked": 79,
+              "invalid": 0,
+              "direction_correct": 38
+            },
+            {
+              "trades": 164,
+              "lower_positive": 50,
+              "lower_bps": -1224.872930395272,
+              "upper_bps": -1184.1140239190365,
+              "overlap_blocked": 162,
+              "invalid": 0,
+              "direction_correct": 74
+            }
+          ],
+          "trades": 257,
+          "positive": 72,
+          "net": -2015.4509091988257,
+          "direction": 112
+        },
+        {
+          "p": 0.3,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 78,
+              "lower_positive": 18,
+              "lower_bps": -616.3956149983517,
+              "upper_bps": -616.3956149983517,
+              "overlap_blocked": 54,
+              "invalid": 0,
+              "direction_correct": 33
+            },
+            {
+              "trades": 151,
+              "lower_positive": 47,
+              "lower_bps": -1177.808485892848,
+              "upper_bps": -1137.049579416612,
+              "overlap_blocked": 148,
+              "invalid": 0,
+              "direction_correct": 69
+            }
+          ],
+          "trades": 229,
+          "positive": 65,
+          "net": -1794.2041008911997,
+          "direction": 102
+        },
+        {
+          "p": 0.4,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 86,
+              "lower_positive": 21,
+              "lower_bps": -788.0082062958849,
+              "upper_bps": -788.0082062958849,
+              "overlap_blocked": 94,
+              "invalid": 0,
+              "direction_correct": 35
+            },
+            {
+              "trades": 166,
+              "lower_positive": 50,
+              "lower_bps": -1299.7457408789805,
+              "upper_bps": -1258.9868344027454,
+              "overlap_blocked": 161,
+              "invalid": 0,
+              "direction_correct": 75
+            }
+          ],
+          "trades": 252,
+          "positive": 71,
+          "net": -2087.7539471748655,
+          "direction": 110
+        },
+        {
+          "p": 0.4,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 84,
+              "lower_positive": 22,
+              "lower_bps": -749.2773606580031,
+              "upper_bps": -749.2773606580031,
+              "overlap_blocked": 87,
+              "invalid": 0,
+              "direction_correct": 37
+            },
+            {
+              "trades": 163,
+              "lower_positive": 50,
+              "lower_bps": -1234.3115921099625,
+              "upper_bps": -1193.5526856337274,
+              "overlap_blocked": 158,
+              "invalid": 0,
+              "direction_correct": 75
+            }
+          ],
+          "trades": 247,
+          "positive": 72,
+          "net": -1983.5889527679656,
+          "direction": 112
+        },
+        {
+          "p": 0.4,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 80,
+              "lower_positive": 19,
+              "lower_bps": -785.7353509074716,
+              "upper_bps": -785.7353509074716,
+              "overlap_blocked": 70,
+              "invalid": 0,
+              "direction_correct": 32
+            },
+            {
+              "trades": 156,
+              "lower_positive": 51,
+              "lower_bps": -1104.1340176054068,
+              "upper_bps": -1063.3751111291717,
+              "overlap_blocked": 149,
+              "invalid": 0,
+              "direction_correct": 73
+            }
+          ],
+          "trades": 236,
+          "positive": 70,
+          "net": -1889.8693685128783,
+          "direction": 105
+        },
+        {
+          "p": 0.4,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 60,
+              "lower_positive": 14,
+              "lower_bps": -585.8350987552427,
+              "upper_bps": -585.8350987552427,
+              "overlap_blocked": 44,
+              "invalid": 0,
+              "direction_correct": 23
+            },
+            {
+              "trades": 143,
+              "lower_positive": 45,
+              "lower_bps": -1044.007689480794,
+              "upper_bps": -1003.2487830045585,
+              "overlap_blocked": 133,
+              "invalid": 0,
+              "direction_correct": 67
+            }
+          ],
+          "trades": 203,
+          "positive": 59,
+          "net": -1629.8427882360365,
+          "direction": 90
+        },
+        {
+          "p": 0.5,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 57,
+              "lower_positive": 13,
+              "lower_bps": -600.0839009118316,
+              "upper_bps": -600.0839009118316,
+              "overlap_blocked": 24,
+              "invalid": 0,
+              "direction_correct": 23
+            },
+            {
+              "trades": 189,
+              "lower_positive": 51,
+              "lower_bps": -1930.3978362802777,
+              "upper_bps": -1889.6389298040426,
+              "overlap_blocked": 91,
+              "invalid": 0,
+              "direction_correct": 97
+            }
+          ],
+          "trades": 246,
+          "positive": 64,
+          "net": -2530.4817371921094,
+          "direction": 120
+        },
+        {
+          "p": 0.5,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 54,
+              "lower_positive": 11,
+              "lower_bps": -608.4472114064414,
+              "upper_bps": -608.4472114064414,
+              "overlap_blocked": 20,
+              "invalid": 0,
+              "direction_correct": 21
+            },
+            {
+              "trades": 185,
+              "lower_positive": 51,
+              "lower_bps": -1782.6792993947652,
+              "upper_bps": -1741.9203929185296,
+              "overlap_blocked": 84,
+              "invalid": 0,
+              "direction_correct": 99
+            }
+          ],
+          "trades": 239,
+          "positive": 62,
+          "net": -2391.1265108012067,
+          "direction": 120
+        },
+        {
+          "p": 0.5,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 42,
+              "lower_positive": 7,
+              "lower_bps": -484.65185936942845,
+              "upper_bps": -484.65185936942845,
+              "overlap_blocked": 13,
+              "invalid": 0,
+              "direction_correct": 15
+            },
+            {
+              "trades": 175,
+              "lower_positive": 52,
+              "lower_bps": -1543.5068792302654,
+              "upper_bps": -1502.7479727540301,
+              "overlap_blocked": 71,
+              "invalid": 0,
+              "direction_correct": 96
+            }
+          ],
+          "trades": 217,
+          "positive": 59,
+          "net": -2028.1587385996938,
+          "direction": 111
+        },
+        {
+          "p": 0.5,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 22,
+              "lower_positive": 2,
+              "lower_bps": -290.253309632293,
+              "upper_bps": -290.253309632293,
+              "overlap_blocked": 9,
+              "invalid": 0,
+              "direction_correct": 5
+            },
+            {
+              "trades": 149,
+              "lower_positive": 41,
+              "lower_bps": -1394.304035134072,
+              "upper_bps": -1353.5451286578366,
+              "overlap_blocked": 48,
+              "invalid": 0,
+              "direction_correct": 79
+            }
+          ],
+          "trades": 171,
+          "positive": 43,
+          "net": -1684.5573447663648,
+          "direction": 84
+        },
+        {
+          "p": 0.6,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 5,
+              "lower_positive": 3,
+              "lower_bps": -0.5120604913587528,
+              "upper_bps": -0.5120604913587528,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 3
+            },
+            {
+              "trades": 28,
+              "lower_positive": 10,
+              "lower_bps": -95.89991486940285,
+              "upper_bps": -95.89991486940285,
+              "overlap_blocked": 7,
+              "invalid": 0,
+              "direction_correct": 15
+            }
+          ],
+          "trades": 33,
+          "positive": 13,
+          "net": -96.4119753607616,
+          "direction": 18
+        },
+        {
+          "p": 0.6,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 3,
+              "lower_positive": 3,
+              "lower_bps": 35.36848992017815,
+              "upper_bps": 35.36848992017815,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 3
+            },
+            {
+              "trades": 25,
+              "lower_positive": 9,
+              "lower_bps": -68.47847555275764,
+              "upper_bps": -68.47847555275764,
+              "overlap_blocked": 5,
+              "invalid": 0,
+              "direction_correct": 13
+            }
+          ],
+          "trades": 28,
+          "positive": 12,
+          "net": -33.109985632579495,
+          "direction": 16
+        },
+        {
+          "p": 0.6,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 2,
+              "lower_positive": 2,
+              "lower_bps": 27.040143497011552,
+              "upper_bps": 27.040143497011552,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 2
+            },
+            {
+              "trades": 19,
+              "lower_positive": 8,
+              "lower_bps": -33.537119562736436,
+              "upper_bps": -33.537119562736436,
+              "overlap_blocked": 1,
+              "invalid": 0,
+              "direction_correct": 11
+            }
+          ],
+          "trades": 21,
+          "positive": 10,
+          "net": -6.496976065724883,
+          "direction": 13
+        },
+        {
+          "p": 0.6,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 14,
+              "lower_positive": 6,
+              "lower_bps": -16.96978284285288,
+              "upper_bps": -16.96978284285288,
+              "overlap_blocked": 1,
+              "invalid": 0,
+              "direction_correct": 8
+            }
+          ],
+          "trades": 14,
+          "positive": 6,
+          "net": -16.96978284285288,
+          "direction": 8
+        },
+        {
+          "p": 0.7,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.7,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.7,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.7,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.8,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 0,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 2,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 5,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        },
+        {
+          "p": 0.85,
+          "g": 10,
+          "folds": [
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            },
+            {
+              "trades": 0,
+              "lower_positive": 0,
+              "lower_bps": 0,
+              "upper_bps": 0,
+              "overlap_blocked": 0,
+              "invalid": 0,
+              "direction_correct": 0
+            }
+          ],
+          "trades": 0,
+          "positive": 0,
+          "net": 0,
+          "direction": 0
+        }
+      ]
+    }
+  ],
+  "test_evaluated": false,
+  "production_qualified": false
+}
