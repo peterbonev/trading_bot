@@ -1,5 +1,5 @@
 """Offline ABI2 expert-to-consultant features. No acquisition or order authority."""
-from dataclasses import dataclass
+from dataclasses import dataclass, asdict
 from hashlib import sha256
 import json
 import math
@@ -86,6 +86,7 @@ def predict(weights,x,method,h1_mask):
 
 @dataclass(frozen=True)
 class Market:
+    symbol: str
     now_ms: int
     quote_ms: int
     bid: float
@@ -100,6 +101,9 @@ class Market:
 
 @dataclass(frozen=True)
 class Position:
+    position_id: int
+    revision: int
+    dependency_start: int
     side: int
     opened_ms: int
     deadline_ms: int
@@ -121,6 +125,8 @@ class Features:
     scope: str
     expert_sha256: str
     packet_sha256: str
+    symbol: str
+    state_sha256: str
     dependency_start: int
     origin: int
     now_ms: int
@@ -129,7 +135,7 @@ class Features:
     @property
     def identity(self):
         return digest(canonical([self.kind,self.scope,self.expert_sha256,self.packet_sha256,
-                                 self.dependency_start,self.origin,self.now_ms,digest(self.values)]))
+                                 self.symbol,self.state_sha256,self.dependency_start,self.origin,self.now_ms,digest(self.values)]))
 
     def array(self): return np.frombuffer(self.values,dtype='<f8')
 
@@ -138,6 +144,7 @@ def build(bank,wire,market,*,scope,session_end_ms=None,position=None):
     """Current-state inputs only. Deterministic guard failures are not NN labels."""
     need(scope==bank.scope,'market-maker mismatch')
     p=decode(wire);q=market
+    need(type(q.symbol) is str and 0<len(q.symbol)<=32 and q.symbol.isascii() and q.symbol.isalnum(),'instrument identity')
     need(bank.fit_end<p.calendar[1]<p.origin,'expert selection/feature overlap')
     need(all(type(t) is int and 0<t<2**64 for t in (q.now_ms,q.quote_ms,q.max_quote_age_ms)) and
          q.quote_ms<=q.now_ms and q.now_ms-q.quote_ms<=q.max_quote_age_ms and
@@ -153,8 +160,8 @@ def build(bank,wire,market,*,scope,session_end_ms=None,position=None):
     else:
         z=position;d=z.side
         need(session_end_ms is None and type(d) is int and d in (-1,1) and z.protected_ack is True and z.halted is False,'position guard')
-        need(all(type(t) is int and 0<t<2**64 for t in (z.opened_ms,z.deadline_ms,z.asof_ms,z.max_state_age_ms)) and
-             bank.fit_end<z.opened_ms//60000 and z.opened_ms<=z.asof_ms<=q.now_ms<z.deadline_ms and
+        need(all(type(t) is int and 0<t<2**64 for t in (z.position_id,z.revision,z.dependency_start,z.opened_ms,z.deadline_ms,z.asof_ms,z.max_state_age_ms)) and
+             bank.fit_end<z.dependency_start<=z.opened_ms//60000 and z.opened_ms<=z.asof_ms<=q.now_ms<z.deadline_ms and
              q.now_ms-z.asof_ms<=z.max_state_age_ms and z.band_origin==p.origin,'position chronology')
         need(all(math.isfinite(v) and v>0 for v in (z.entry,z.sl,z.tp,z.lower,z.upper)) and z.lower<z.upper,'position geometry')
         x=q.bid if d==1 else q.ask
@@ -162,9 +169,10 @@ def build(bank,wire,market,*,scope,session_end_ms=None,position=None):
         context=(d,d*(x-z.entry)/scale,d*(x-z.sl)/scale,d*(z.tp-x)/scale,spread/scale,
                  min(1.,(z.deadline_ms-q.now_ms)/3600000),min(1.,(q.now_ms-z.opened_ms)/3600000),
                  cost,q.min_distance/scale,(x-z.lower)/scale,(z.upper-x)/scale,q.tick/scale)
-        kind='position';dep=min(p.calendar[1],z.opened_ms//60000)
+        kind='position';dep=min(p.calendar[1],z.dependency_start)
     x=np.asarray(prepare(wire,bank.mean,bank.scale,bank.required,bank.fit_end),dtype=np.float64)
     pairs=[predict(w,x,i,p.masks[4]) for i,w in enumerate(bank.weights)]
     v=np.concatenate((x,np.concatenate([a for a,b in pairs]),np.concatenate([b for a,b in pairs]),context))
     need(v.shape==((2840 if kind=='entry' else 2848),) and np.isfinite(v).all(),'consultant ABI')
-    return Features(kind,scope,bank.expert_sha256,digest(wire),dep,p.origin,q.now_ms,v.astype('<f8').tobytes())
+    state=digest(canonical([asdict(q),session_end_ms,asdict(position) if position else None]))
+    return Features(kind,scope,bank.expert_sha256,digest(wire),q.symbol,state,dep,p.origin,q.now_ms,v.astype('<f8').tobytes())
