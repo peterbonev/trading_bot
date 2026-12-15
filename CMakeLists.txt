@@ -737,3 +737,10 @@ if(TB_TEST_PRIVILEGED_AUTHORITY)
     "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_monotonic_store_test.py")
   set_tests_properties(retention_monotonic_store_contracts PROPERTIES TIMEOUT 120)
 endif()
+
+# 7q.7f: simulated exact-record monotonic anchor; never a hardware qualification.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME retention_anchor_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_retention_anchor.py")
+  set_tests_properties(retention_anchor_contracts PROPERTIES TIMEOUT 30)
+endif()
