@@ -28,17 +28,21 @@ def roster_for(store, trusted_descriptor):
     return roster, digest(canonical(roster)), members
 
 
+def _match(store, descriptor, roster_pin, artifacts):
+    _, expected, members = roster_for(store, pin(descriptor))
+    need(expected == roster_pin and artifacts == members, 'generation roster mismatch')
+
+
 def _verify(store, evidence, descriptor, roster_pin):
-    roster, expected, members = roster_for(store, pin(descriptor))
-    need(expected == roster_pin and evidence.load(roster_pin, durable=True) == members,
-         'generation roster mismatch')
+    # Preflight only. The authority's resolve/advance owns durability barriers.
+    _match(store, descriptor, roster_pin, evidence.load(roster_pin))
 
 
 def _latest(store, evidence, authority, descriptor, floor, roster_pin):
     anchor, actual_pin, artifacts = authority.resolve(descriptor['scope_sha256'], floor, evidence)
     need(anchor[0] == descriptor['number'] and actual_pin == roster_pin,
          'authority generation mismatch')
-    _verify(store, evidence, descriptor, roster_pin)
+    _match(store, descriptor, roster_pin, artifacts)
     return anchor
 
 
