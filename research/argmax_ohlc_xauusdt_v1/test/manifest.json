@@ -1,0 +1,92 @@
+{
+  "schema": "TBARGMAXOHLC_RESEARCH01",
+  "venue": "binance_usdm",
+  "symbol": "XAUUSDT",
+  "frames": [
+    1,
+    5,
+    15,
+    30,
+    60,
+    240
+  ],
+  "feature_bars_per_frame": 50,
+  "horizons": [
+    5,
+    15,
+    30,
+    60
+  ],
+  "stops_atr": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "targets_atr": [
+    0.5,
+    1,
+    1.5,
+    2
+  ],
+  "cost_scenario_bps": 10,
+  "min_scenario_reward_risk": 1.1,
+  "decision_cadence_minutes": 15,
+  "source_m1": 6000,
+  "source_h4_warmup": 50,
+  "first_m1_ms": 1778457600000,
+  "end_ms": 1778817600000,
+  "eligible_for_executable_training": false,
+  "cube_axis_order": [
+    "side_BUY_SELL",
+    "horizon",
+    "stop",
+    "target"
+  ],
+  "cube_cell": [
+    "lower_net_bps",
+    "upper_net_bps",
+    "exit_minute_offset",
+    "reason"
+  ],
+  "label": [
+    "horizon_index",
+    "stop_index",
+    "target_index",
+    "known_scenario_net_bps"
+  ],
+  "stats": {
+    "buy": 68,
+    "sell": 83,
+    "hold": 46,
+    "unresolved": 0,
+    "eligible": 12000,
+    "ambiguous": 0,
+    "rejected": 13216,
+    "candidates": 25216,
+    "origins_no_eligible": 0
+  },
+  "fold": "test",
+  "rows": 197,
+  "m1_files": [
+    "m1_00.json",
+    "m1_01.json",
+    "m1_02.json",
+    "m1_03.json"
+  ],
+  "h4_file": "h4_warmup.json",
+  "labels_file": "decisions.json",
+  "source_commits": {
+    "m1_00.json": "b65e36e3aaea43372f99a99d0be9afae6806e195",
+    "m1_01.json": "41851ea7adea0dd71bb665f4e0e4780142e15141",
+    "m1_02.json": "1ace522971f2f4771d030d6918cd7a5e4af48508",
+    "m1_03.json": "404e4da81acc3f29da57fdec1da9aa9d50451f37",
+    "h4_warmup.json": "4b1fa548ad56fec71ccb391c919248f0ee252365",
+    "decisions.json": "24f8fc9a122437891f3e768f5b0b23ab58151088"
+  },
+  "builder_git_blob": "4620ebb9c5087d218ac80bfcd91fea657e8324c4",
+  "feature_start_min": 1777910400000,
+  "first_origin": 1778637600000,
+  "last_origin": 1778814000000,
+  "data_status": "RESEARCH_ONLY"
+}
