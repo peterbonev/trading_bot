@@ -88,5 +88,13 @@
   "feature_start_min": 1772467200000,
   "first_origin": 1773194400000,
   "last_origin": 1773370800000,
-  "data_status": "RESEARCH_ONLY"
+  "data_status": "RESEARCH_ONLY",
+  "source_git_blobs": {
+    "m1_00.json": "2b2b0f4eec49a442bc9c13a75de502e7da4551e8",
+    "m1_01.json": "7f4406d624f865727d2070d0618c61e2c19f401a",
+    "m1_02.json": "16ef8bd4d64d1a2cb824814adab9f427e4acdd60",
+    "m1_03.json": "fa2fa07691f8fa56e34f707fb815fa4c01b59b41",
+    "h4_warmup.json": "8d48202fb94ea0b753f1263977d91439cda7d71c"
+  },
+  "labels_git_blob": "f4e1dfe89b3be88888717d0aabd1659b4e88ac00"
 }
