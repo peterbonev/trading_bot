@@ -13,6 +13,28 @@ from multifill_replay_review import sha
 from review_evidence_store import pin
 from retained_artifact_roster import Store, canonical, digest
 from retained_multifill_replay import prepare, retain, verify
+from retention_pin_authority import Authority, Floor, record, signing_bytes
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, PublicFormat, NoEncryption
+
+
+def fixture_authority(root, session, rp, review, *, enroll=False):
+    # Synthetic test authority only. Neither the fixture key nor floor is a deployment trust root.
+    key_path = root/'test-authority-key'
+    row_path = root/'test-authority-record'
+    if enroll:
+        key = Ed25519PrivateKey.generate()
+        key_path.write_bytes(key.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption()))
+        row_path.write_bytes(canonical(record(session.store.scope, session.store.committed, 1, review, rp)))
+    key = Ed25519PrivateKey.from_private_bytes(key_path.read_bytes())
+    raw = row_path.read_bytes()
+    row = json.loads(raw)
+    public = key.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
+    def fetch(scope, challenge, purpose):
+        current = json.loads(row_path.read_bytes())
+        return current, key.sign(signing_bytes(current, challenge, purpose))
+    return Authority(public, digest(public), Floor(row['generation'], digest(raw)), fetch)
+
 
 
 def inputs(f):
@@ -29,7 +51,7 @@ def refuse(fn):
 
 def worker(root, roster_pin, review_pin):
     with Session(root/'journal',root/'head',S) as session, Store(root/'evidence') as store:
-        return verify(session,store,roster_pin,review_pin)
+        return verify(session,store,roster_pin,review_pin,authority=fixture_authority(root,session,roster_pin,review_pin))
 
 
 def run(exe):
@@ -44,15 +66,16 @@ def run(exe):
         with Session(f.j,f.h,S) as s, Store(root/'evidence') as store:
             roster,rp,members=prepare(s,inputs(f),request_pin)
             assert len(members)==13
-            refuse(lambda:retain(s,store,roster,'0'*64,members,request_pin))
+            authority=fixture_authority(root,s,rp,request_pin,enroll=True)
+            refuse(lambda:retain(s,store,roster,'0'*64,members,request_pin,authority=authority))
             bad=dict(members);bad['result.json']=b'{}'
-            refuse(lambda:retain(s,store,roster,rp,bad,request_pin))
-            result=retain(s,store,roster,rp,members,request_pin)
-            assert result==retain(s,store,roster,rp,members,request_pin)
+            refuse(lambda:retain(s,store,roster,rp,bad,request_pin,authority=authority))
+            result=retain(s,store,roster,rp,members,request_pin,authority=authority)
+            assert result==retain(s,store,roster,rp,members,request_pin,authority=authority)
             assert result['result']['actual']['realized_gross']=='-10'
             assert all(a['exit_sequence']==1004 for a in result['result']['replay']['result'])
             assert not result['order_authorized'] and not result['result']['comparable_net']
-            refuse(lambda:verify(s,store,rp,'0'*64))
+            refuse(lambda:verify(s,store,rp,'0'*64,authority=authority))
         segment.unlink();receipt.unlink()
         out=subprocess.check_output([sys.executable,'-B',__file__,'--worker',str(root),rp,request_pin],text=True,timeout=30)
         assert json.loads(out)==result and before==(f.j.read_bytes(),f.h.read_bytes())
@@ -60,7 +83,7 @@ def run(exe):
         with Session(f.j,f.h,S) as s, Store(root/'evidence') as store:
             e=dict(seq=16,order_id=6,kind='INTENT',symbol='EURUSD',side='LONG',quantity='1')
             s.append(e,[],proposed(s.store.scope,s.store.committed,e,[])[0])
-            refuse(lambda:verify(s,store,rp,request_pin))
+            refuse(lambda:verify(s,store,rp,request_pin,authority=authority))
         return dict(roster_sha256=rp,review_sha256=request_pin,member_count=len(members),
                     executable_sha256=sha(f.exe),receipt_sha256=sha(f.raw),segment_sha256=sha(f.segment),
                     result_sha256=digest(canonical(result)),fresh_process=True,adverse_cases=4,
