@@ -75,9 +75,9 @@ class SocketProvider:
         return obj['record'], bytes.fromhex(obj['signature'])
 
 
-def serve(path, key_path, record_path, client_uid, *, count=0, protected_state=None):
+def serve(path, key_path, record_path, client_uid, *, count=0, protected_state=None, record_loader=None):
     """Never signs a record supplied by the requester. Trusted directory required."""
-    need((record_path is None) != (protected_state is None), 'exactly one authority state source')
+    need(sum(x is not None for x in (record_path, protected_state, record_loader)) == 1, 'exactly one authority state source')
     key = Ed25519PrivateKey.from_private_bytes(_private_read(key_path,32))
     with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as server:
         # Never unlink a pre-existing endpoint. Supervisor owns crash cleanup.
@@ -95,7 +95,9 @@ def serve(path, key_path, record_path, client_uid, *, count=0, protected_state=N
                         deadline=time.monotonic()+5
                         req=_receive(conn,deadline)
                         need(type(req) is dict and set(req)=={'scope','challenge','purpose'},'authority IPC request')
-                        if protected_state is not None:
+                        if record_loader is not None:
+                            row=record_loader()
+                        elif protected_state is not None:
                             row=read_current(protected_state)
                         else:
                             raw=_private_read(record_path,LIMIT)
