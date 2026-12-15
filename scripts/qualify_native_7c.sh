@@ -10,7 +10,7 @@ done
 out=$(mktemp -d "${TMPDIR:-/tmp}/tb7c-qualification.XXXXXXXX")
 echo "evidence_directory=$out"
 # This roster is explicitly the 7c minimum; it does not reconstruct the undocumented historical eight.
-required=(behavior_native_lifecycle behavior_paired_quote_lifecycle behavior_native_stream_replay quote_calendar_ratio_python_parity dynamic_native_ratio_component ctrader_native_diagnostic_contracts native_v2_multifill_review_contracts ratio_native_node_recovery retention_pin_authority_contracts retained_native_multifill_authority_contracts)
+required=(behavior_native_lifecycle behavior_paired_quote_lifecycle behavior_native_stream_replay quote_calendar_ratio_python_parity dynamic_native_ratio_component ctrader_native_diagnostic_contracts native_v2_multifill_review_contracts ratio_native_node_recovery retention_pin_authority_contracts retained_native_multifill_authority_contracts retention_authority_ipc_contracts)
 printf '%s\n' "${required[@]}" > "$out/required-tests.txt"
 git -C "$root" rev-parse HEAD > "$out/trading-commit.txt"
 git -C "$hr" rev-parse HEAD > "$out/hyperroot-commit.txt"
