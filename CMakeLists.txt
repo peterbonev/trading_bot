@@ -725,3 +725,15 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "L
     "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_authority_ipc_test.py")
   set_tests_properties(retention_authority_ipc_contracts PROPERTIES TIMEOUT 30)
 endif()
+
+# 7q.7d: privileged qualification is explicit; never silently skip as a pass.
+option(TB_TEST_PRIVILEGED_AUTHORITY "Enable disposable root-only authority isolation tests" OFF)
+if(TB_TEST_PRIVILEGED_AUTHORITY)
+  if(NOT BUILD_TESTING OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "Privileged authority qualification requires Linux and BUILD_TESTING")
+  endif()
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME retention_monotonic_store_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_monotonic_store_test.py")
+  set_tests_properties(retention_monotonic_store_contracts PROPERTIES TIMEOUT 120)
+endif()
