@@ -42,7 +42,7 @@ def run(repo,build,expected,sanitize=False,jobs=2):
     if sanitize:
         env.update(ASAN_OPTIONS='detect_leaks=1:halt_on_error=1',UBSAN_OPTIONS='halt_on_error=1')
     subprocess.run(['cmake','-S',str(repo),'-B',str(build),'-DBUILD_TESTING=ON','-DTB_BUILD_SHADOW=ON',
-                    '-DPython3_EXECUTABLE='+sys.executable,
+                    '-DPython3_EXECUTABLE='+sys.executable,'-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
                     '-DTB_SANITIZE='+('ON' if sanitize else 'OFF'),'-DCMAKE_BUILD_TYPE='+('Debug' if sanitize else 'Release')],check=True,env=env,stdout=sys.stderr)
     subprocess.run(['cmake','--build',str(build),'--parallel',str(jobs),'--target',*TARGETS],check=True,env=env,stdout=sys.stderr)
     base=['ctest','--test-dir',str(build)]
