@@ -1,5 +1,5 @@
 """Synthetic qualification using actual execution, protection and active pointer files."""
-import copy,errno,os,tempfile,unittest
+import copy,errno,os,tempfile,unittest,traceback
 from pathlib import Path
 from unittest.mock import patch
 from combined_execution_journal import create as execution_create,proposed
@@ -11,6 +11,8 @@ from durable_protection_journal import Journal,binding,create,proposal
 from protection_checkpoint_migration import plan
 from active_protection_generation import Active,descriptor
 from protection_generation_bootstrap import ensure_transition,ensure_successor,planned_successor
+from review_evidence_store import Store
+from retained_protection_generation import open_active
 
 S=dict(schema='TBDEMOJOURNALSCOPE02',environment='demo',broker='synthetic',account_alias='A',journal_id='generation-fault')
 H='1'*64
@@ -34,17 +36,32 @@ def manifest(s,records,watermark):
 
 def scenario(case,root,fault=None,damage=None):
     root=Path(root);jp,hp,ap=[root/x for x in ('execution','execution.head','active')];op=(root/'old',root/'old.head');np=(root/'new',root/'new.head');tp=root/'transition'
-    records=rows(1,1,1,5)+rows(2,4,7,8)
+    records=rows(1,1,1,5)+rows(2,4,7,8);evidence_root=root/'evidence';evidence_root.mkdir()
     def session():return Session(jp,hp,S)
     def attempt(phase,fn):
         if fault is None or fault[0]!=phase:fn();return
         _,n,after,code=fault;real=os.fsync;calls=0
+        def interrupt():
+            if code is None:os._exit(23)
+            raise OSError(code,'injected combined publication fault')
         def sync(fd):
             nonlocal calls;calls+=1
-            if calls==n and not after:raise OSError(code,'injected combined publication fault')
+            if calls==n and not after:interrupt()
             real(fd)
-            if calls==n and after:raise OSError(code,'injected combined publication fault')
-        with case.assertRaises(OSError),patch('os.fsync',side_effect=sync):fn()
+            if calls==n and after:interrupt()
+        if code is not None:
+            with case.assertRaises(OSError),patch('os.fsync',side_effect=sync):fn()
+        else:
+            # Fork the writer with inherited locks; parent discards mutable
+            # writer handles on leaving the phase, then opens fresh journals.
+            pid=os.fork()
+            if pid==0:
+                try:
+                    with patch('os.fsync',side_effect=sync):fn()
+                except BaseException:traceback.print_exc();os._exit(24)
+                os._exit(25)
+            _,status=os.waitpid(pid,0)
+            case.assertTrue(os.WIFEXITED(status));case.assertEqual(os.WEXITSTATUS(status),23)
     initial=execution_create(jp,S)
     with HeadStore(hp,initial[0],initialize=initial):pass
     with session() as s:
@@ -53,7 +70,9 @@ def scenario(case,root,fault=None,damage=None):
         create(*op,binding(s,ow,pin(ow),roster,pin(roster)))
         with Journal(*op,s,ow,pin(ow),roster,pin(roster)) as j:
             d=descriptor(j,1)
-            with Active(ap,d,pin(d),initialize=True,journal=j):pass
+            with Store(evidence_root) as es:
+                es.retain(d,pin(d),d['schema'])
+                with open_active(es,ap,pin(d),initialize=True,journal=j):pass
             req=dict(seq=1,position_id=5,amend_id=1,kind='REQUEST',revision=0,sl='9.5',tp='13',watermark=5,evidence_sha256=H)
             conf=dict(req,seq=2,kind='CONFIRMED',watermark=6)
             j.append(req,proposal(j.store.committed,req)[0]);old_heads=proposal(j.store.committed,conf)[0]
@@ -72,6 +91,8 @@ def scenario(case,root,fault=None,damage=None):
         with case.assertRaises(ValueError):Journal(*op,s,ow,pin(ow),roster,pin(roster))
         review=dict(schema='TBPROTECTIONMIGRATIONREVIEW01',old_mapping=pin(om),new_mapping=pin(nm),old_roster=pin(roster),new_roster=pin(nr),old_protection_heads=list(old_heads),old_migration=None,interval_evidence_sha256=H,interval_reviewed=True)
         m=plan(s,S,om,nm,roster,nr,op,review,pin(review));base=binding(s,nw,pin(nw),nr,pin(nr));n=planned_successor(base,nr,m,pin(m),d)
+        with Store(evidence_root) as es:
+            for obj in (review,m,n):es.retain(obj,pin(obj),obj['schema'])
         def bootstrap(s):return ensure_successor(*np,ap,s,nw,pin(nw),nr,pin(nr),m,pin(m),d,pin(d),n,pin(n))
         attempt('transition',lambda:ensure_transition(tp,m,pin(m)));ensure_transition(tp,m,pin(m))
         attempt('bootstrap',lambda:bootstrap(s));bootstrap(s)
@@ -86,10 +107,17 @@ def scenario(case,root,fault=None,damage=None):
             case.assertFalse(np[0].exists());return
         with Journal(*np,s,nw,pin(nw),nr,pin(nr),migration=m,trusted_migration=pin(m)) as j:
             case.assertEqual(descriptor(j,2,d,m),n)
-            with Active(ap,d,pin(d),successor=n,trusted_successor=pin(n)) as a:attempt('active',lambda:a.activate(j))
-    with session() as s,Journal(*np,s,nw,pin(nw),nr,pin(nr),migration=m,trusted_migration=pin(m)) as j,Active(ap,d,pin(d),successor=n,trusted_successor=pin(n)) as a:
+            with Store(evidence_root) as es,open_active(es,ap,pin(d),trusted_successor=pin(n)) as a:attempt('active',lambda:a.activate(j))
+    with session() as s,Journal(*np,s,nw,pin(nw),nr,pin(nr),migration=m,trusted_migration=pin(m)) as j,Store(evidence_root) as es,open_active(es,ap,pin(d),trusted_successor=pin(n)) as a:
         a.activate(j);case.assertEqual(a.reconcile(j,n['initial_heads'])['status'],'MATCH_DIAGNOSTIC_ONLY')
         case.assertEqual(j.status()['positions'],{5:('9.5','13',1),8:('8','14',0)});case.assertEqual(j.ledger.used,{1})
+    with Store(evidence_root) as es:
+        if damage=='retained_missing':
+            (evidence_root/(pin(review)+'.json')).unlink();before=ap.read_bytes()
+            with case.assertRaises(FileNotFoundError):open_active(es,ap,pin(n))
+            case.assertEqual(before,ap.read_bytes());es.retain(review,pin(review),review['schema'])
+        with open_active(es,ap,pin(n)) as a:case.assertEqual(a.status()['active'],pin(n))
+        with case.assertRaises(ValueError):open_active(es,ap,pin(d))
     with session() as s:
         if damage=='active_missing':np[1].unlink()
         with case.assertRaises(ValueError):bootstrap(s)
@@ -105,6 +133,13 @@ class Tests(unittest.TestCase):
                 for after in (False,True):
                     for code in (errno.EIO,errno.ENOSPC):
                         with self.subTest(phase=phase,n=n,after=after,code=code),tempfile.TemporaryDirectory() as td:scenario(self,td,(phase,n,after,code))
+    def test_combined_process_death(self):
+        for phase,count in [('protection',5),('execution',5),('transition',2),('bootstrap',5),('active',4)]:
+            for n in range(1,count+1):
+                for after in (False,True):
+                    with self.subTest(phase=phase,n=n,after=after),tempfile.TemporaryDirectory() as td:scenario(self,td,(phase,n,after,None))
+    def test_missing_retained_review_refused(self):
+        with tempfile.TemporaryDirectory() as td:scenario(self,td,damage='retained_missing')
     def test_torn_or_missing_artifacts_not_repaired(self):
         with tempfile.TemporaryDirectory() as td:scenario(self,td,damage='torn')
     def test_missing_active_head_not_recreated(self):
