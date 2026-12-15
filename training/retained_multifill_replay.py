@@ -37,15 +37,15 @@ def prepare(session, inputs, trusted_review):
     return roster, proposed, members
 
 
-def retain(session, store, roster, trusted_roster, members, trusted_review):
+def _retain_diagnostic(session, store, roster, trusted_roster, members, trusted_review):
     """Publish only after a separately reviewed roster and semantic verification."""
     Store.validate(roster, trusted_roster)
     _review(session, members, trusted_review)
     store.retain(roster, trusted_roster, members)
-    return verify(session, store, trusted_roster, trusted_review)
+    return _verify_diagnostic(session, store, trusted_roster, trusted_review)
 
 
-def verify(session, store, trusted_roster, trusted_review):
+def _verify_diagnostic(session, store, trusted_roster, trusted_review):
     """Recheck retained bytes against the current locked execution journal.
 
     Does not execute retained binaries or restore a journal from evidence.
@@ -56,3 +56,15 @@ def verify(session, store, trusted_roster, trusted_review):
                 status='RETAINED_DIAGNOSTIC_ONLY',result=result,source_authenticated=False,
                 native_execution_authenticated=False,execution_qualified=False,training_qualified=False,
                 order_authorized=False,production_qualified=False)
+
+
+def retain(session, store, roster, trusted_roster, members, trusted_review, *, authority):
+    """Public retention entry point: independent current authority is mandatory."""
+    from retention_pin_authority import protected_retain
+    return protected_retain(session, store, roster, trusted_roster, members, trusted_review, authority)
+
+
+def verify(session, store, trusted_roster, trusted_review, *, authority):
+    """Public verification entry point: no cached or self-issued authorization."""
+    from retention_pin_authority import protected_verify
+    return protected_verify(session, store, trusted_roster, trusted_review, authority)
