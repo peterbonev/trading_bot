@@ -118,9 +118,9 @@ class Tests(unittest.TestCase):
             root=Path(td);floor=setup(root)
             with patch('os.fsync',wraps=os.fsync) as sync:advance(root,floor)
             count=sync.call_count
-        # Pin the six publication syncs in the measured 49-sync path.
-        self.assertEqual(count,49)
-        boundaries=(20,21,34,35,36,37)
+        # All syncs in the optimized activation path, not only publication.
+        self.assertEqual(count,31)
+        boundaries=range(1,count+1)
         for ordinal in boundaries:
             for phase in ('before','after'):
                 with self.subTest(ordinal=ordinal,phase=phase),tempfile.TemporaryDirectory() as td:
@@ -129,6 +129,6 @@ class Tests(unittest.TestCase):
                     self.assertEqual(death.returncode,23)
                     fresh=subprocess.run([sys.executable,'-B','-c',RECOVER,*args],capture_output=True,text=True,timeout=10)
                     self.assertEqual(fresh.returncode,0,fresh.stderr);self.assertEqual(fresh.stdout.strip(),'2')
-        print('publication fsync boundaries:',len(boundaries), 'death cases:',len(boundaries)*2,flush=True)
+        print('activation fsync boundaries:',len(boundaries), 'death cases:',len(boundaries)*2,flush=True)
 
 if __name__=='__main__':unittest.main()
