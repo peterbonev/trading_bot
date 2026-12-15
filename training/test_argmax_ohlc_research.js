@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');
+const {build}=require('./argmax_ohlc_research.js');
+const start=Date.UTC(2026,0,12),M=60000,FOUR=240*M;
+const fixture=(range=5)=>({raw:Array.from({length:3060},(_,i)=>[start+i*M,100,i<3000?100+range:100.01,i<3000?100-range:99.99,100,1]),h4:Array.from({length:50},(_,i)=>[start-(50-i)*FOUR,100,100+range,100-range,100,1])});
+let a=fixture();a.raw[3000]=[start+3000*M,100,125,75,100,1];let b=build(a.raw,a.h4,true);assert(b.rows.length===1&&b.rows[0].action===null&&b.stats.ambiguous>0,'dual barrier unresolved');
+a=fixture();a.raw[3000]=[start+3000*M,100,125,100,120,1];b=build(a.raw,a.h4,true);assert(b.rows[0].action===1&&b.rows[0].label[2]===3,'BUY winner');
+a=fixture();a.raw[3000]=[start+3000*M,100,100,75,80,1];b=build(a.raw,a.h4,true);assert(b.rows[0].action===2&&b.rows[0].label[2]===3,'SELL winner');
+a=fixture(.0001);b=build(a.raw,a.h4,true);assert(b.rows[0].action===0&&b.stats.origins_no_eligible===1,'no eligible candidate HOLD');
+a=fixture();a.raw[3001][0]+=M;assert.throws(()=>build(a.raw,a.h4),'missing minute refusal');
+a=fixture();b=build(a.raw,a.h4,true);a.raw[3001]=[start+3001*M,130,131,129,130,1];const c=build(a.raw,a.h4,true);assert.deepEqual(b.rows[0].feature_window_starts,c.rows[0].feature_window_starts);assert.equal(b.rows[0].atr_h1_sma14,c.rows[0].atr_h1_sma14);
+assert(c.rows[0].cube.some(v=>v?.[3]==='STOP_OPEN')&&c.rows[0].cube.some(v=>v?.[3]==='TARGET_OPEN'),'gap at open');
+console.log('7 synthetic oracle cases PASS');
