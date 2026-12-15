@@ -699,3 +699,10 @@ if(TARGET test_dynamic_ratio_dump AND TARGET test_real_quote_parity_dump AND TAR
     $<TARGET_FILE:test_real_quote_parity_dump> $<TARGET_FILE:test_real_h1_parity_dump> $<TARGET_FILE:test_dynamic_ratio_dump>)
   set_tests_properties(ctrader_native_diagnostic_contracts PROPERTIES TIMEOUT 900)
 endif()
+
+# 7q.6t: actual C-generated V2 receipt/segment -> Python execution review.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TARGET test_behavior_stream_replay)
+  add_test(NAME native_v2_multifill_review_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/multifill_replay_review_test.py" --native-exe $<TARGET_FILE:test_behavior_stream_replay>)
+  set_tests_properties(native_v2_multifill_review_contracts PROPERTIES TIMEOUT 180)
+endif()
