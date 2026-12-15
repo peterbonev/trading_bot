@@ -1,0 +1,24 @@
+{
+  "schema": "TBARGMAXOHLC_FEATURES01",
+  "scope": "binance_usdm:XAUUSDT:ohlc_research",
+  "fold": "calibration",
+  "source_manifest_blob": "dc4499f1523ab69c8c60b78bc760b308d7a54ed8",
+  "compiler_blob": "5e507df1d86653ceb87635c91d0d75e1867e6483",
+  "features": 96,
+  "rows": 197,
+  "shards": [
+    {
+      "file": "features_00.json",
+      "rows": 150,
+      "commit": "2ecab01e716e5d6b3a0979e2b3e5c46b515cec42"
+    },
+    {
+      "file": "features_01.json",
+      "rows": 47,
+      "commit": "8305b2bf95d80200d8725de7b32505ded81eb97f"
+    }
+  ],
+  "future_mutation_check": "PASS",
+  "native_parity": false,
+  "production_qualified": false
+}
