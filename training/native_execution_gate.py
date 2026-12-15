@@ -1,6 +1,7 @@
 """Fail-closed local native ratio/lifecycle qualification, synthetic fixtures only."""
-import argparse, json, re, subprocess, xml.etree.ElementTree as ET
+import argparse, json, os, re, subprocess, sys, xml.etree.ElementTree as ET
 from pathlib import Path
+from native_gate_artifacts import command_inventory, artifact_inventory, strict_report, file_record
 
 TARGETS=('test_dynamic_ratio_dump','test_real_quote_parity_dump','test_real_h1_parity_dump',
          'test_behavior_lifecycle','test_behavior_paired_replay','test_behavior_stream_replay')
@@ -29,12 +30,7 @@ def registered(raw):
 
 
 def report(path):
-    rows=ET.parse(path).getroot().findall('.//testcase');names=[x.get('name') for x in rows]
-    need(len(names)==len(TESTS) and set(names)==set(TESTS),'incorrect executed test inventory')
-    for x in rows:
-        need(x.get('status') in (None,'run') and not any(x.find(k) is not None for k in ('failure','error','skipped')),
-             'test did not pass: '+str(x.get('name')))
-    return {x.get('name'):float(x.get('time','0')) for x in rows}
+    return strict_report(path)
 
 
 def run(repo,build,expected,sanitize=False,jobs=2):
@@ -42,15 +38,28 @@ def run(repo,build,expected,sanitize=False,jobs=2):
     need(type(jobs) is int and 1<=jobs<=64,'jobs')
     need(not build.exists() and not build.is_relative_to(repo),'fresh out-of-tree build required')
     revision(repo,expected)
+    env=dict(os.environ,PYTHONDONTWRITEBYTECODE='1')
+    if sanitize:
+        env.update(ASAN_OPTIONS='detect_leaks=1:halt_on_error=1',UBSAN_OPTIONS='halt_on_error=1')
     subprocess.run(['cmake','-S',str(repo),'-B',str(build),'-DBUILD_TESTING=ON','-DTB_BUILD_SHADOW=ON',
-                    '-DTB_SANITIZE='+('ON' if sanitize else 'OFF'),'-DCMAKE_BUILD_TYPE='+('Debug' if sanitize else 'Release')],check=True)
-    subprocess.run(['cmake','--build',str(build),'--parallel',str(jobs),'--target',*TARGETS],check=True)
+                    '-DPython3_EXECUTABLE='+sys.executable,
+                    '-DTB_SANITIZE='+('ON' if sanitize else 'OFF'),'-DCMAKE_BUILD_TYPE='+('Debug' if sanitize else 'Release')],check=True,env=env,stdout=sys.stderr)
+    subprocess.run(['cmake','--build',str(build),'--parallel',str(jobs),'--target',*TARGETS],check=True,env=env,stdout=sys.stderr)
     base=['ctest','--test-dir',str(build)]
-    registered(capture(base+['--show-only=json-v1']))
+    raw=capture(base+['--show-only=json-v1']);registered(raw)
+    commands=command_inventory(raw,repo,build,sys.executable)
+    artifacts=artifact_inventory(commands,repo,build)
+    metadata=build/'native-execution-commands.json';metadata.write_text(raw+'\n')
     junit=build/'native-execution-gate.xml'
-    subprocess.run(base+['--output-on-failure','--output-junit',str(junit),'-R','^('+ '|'.join(TESTS)+')$'],check=True)
-    result=report(junit);revision(repo,expected)
+    subprocess.run(base+['--output-on-failure','--output-junit',str(junit),'-R','^('+ '|'.join(TESTS)+')$'],check=True,env=env,stdout=sys.stderr)
+    junit_record=file_record(junit);result=report(junit)
+    need(junit_record==file_record(junit),'JUnit changed during review')
+    need(commands==command_inventory(capture(base+['--show-only=json-v1']),repo,build,sys.executable),'test commands changed')
+    need(artifacts==artifact_inventory(commands,repo,build),'test artifacts changed')
+    revision(repo,expected)
     return dict(schema='TBNATIVEEXECGATE01',revision=expected,sanitized=sanitize,tests=result,
+                commands=commands,artifacts=artifacts,command_metadata=file_record(metadata),junit=junit_record,
+                cmake_cache=file_record(build/'CMakeCache.txt'),
                 status='SYNTHETIC_NATIVE_GATE_PASS',real_data=False,source_authenticated=False,
                 training_qualified=False,order_authorized=False,production_qualified=False)
 
