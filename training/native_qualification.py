@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -58,6 +59,18 @@ def verify_results(path, names):
     return len(cases)
 
 
+def verify_compile(path, sanitized):
+    commands = json.loads(path.read_text())
+    require(bool(commands), 'empty compile database')
+    for entry in commands:
+        args = entry.get('arguments') or shlex.split(entry['command'])
+        if sanitized:
+            require('-fsanitize=address,undefined' in args, 'missing sanitizer flags: ' + entry['file'])
+        else:
+            opts = [x for x in args if re.fullmatch(r'-O(?:[0-3sgz]|fast)?', x)]
+            require(bool(opts) and opts[-1] in ('-O2', '-O3'), 'not optimized: ' + entry['file'])
+
+
 def checkout(path, revision):
     require(re.fullmatch('[0-9a-f]{40}', revision), 'full lowercase commit SHA required')
     def git(*args):
@@ -97,9 +110,12 @@ def main():
         for mode, buildtype, sanitize in [('optimized', 'Release', 'OFF'), ('sanitized', 'Debug', 'ON')]:
             b = out / mode
             run(['cmake', '-S', str(source), '-B', str(b), '-DCMAKE_BUILD_TYPE=' + buildtype,
-                 '-DBUILD_TESTING=ON', '-DTB_BUILD_SHADOW=ON', '-DTB_SANITIZE=' + sanitize,
+                 '-DBUILD_TESTING=ON', '-DCMAKE_EXPORT_COMPILE_COMMANDS=ON',
+                 '-DTB_BUILD_SHADOW=ON', '-DTB_SANITIZE=' + sanitize,
                  '-DTB_TEST_PRIVILEGED_AUTHORITY=OFF', '-DTB_TEST_TRAINING_PYTORCH=OFF',
                  '-DTB_HYPERROOT_DEV=' + str(hyperroot)], out / (mode + '.configure.log'), env)
+            verify_compile(b / 'compile_commands.json', sanitize == 'ON')
+            (out / (mode + '.compile_commands.json')).write_bytes((b / 'compile_commands.json').read_bytes())
             run(['cmake', '--build', str(b), '--parallel', str(a.jobs)], out / (mode + '.build.log'), env)
             listing = out / (mode + '.roster.json')
             run(['ctest', '--test-dir', str(b), '--show-only=json-v1'], listing, env)
