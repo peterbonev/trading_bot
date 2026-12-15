@@ -763,3 +763,8 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
   add_test(NAME calendar_decision_training_contracts COMMAND "${Python3_EXECUTABLE}" -B
     "${CMAKE_CURRENT_SOURCE_DIR}/training/test_fit_calendar_decision.py")
 endif()
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_economics_training_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_fit_calendar_economics.py")
+endif()
