@@ -3,6 +3,11 @@ import argparse,json,os,re,subprocess,sys,tempfile
 from pathlib import Path
 from demo_position_reconciliation import need
 
+FAULT_TESTS=('execution_storage_fault_test','recovery_scale_test','publication_prepare_test',
+             'durable_protection_journal_test','protection_checkpoint_migration_test',
+             'active_protection_generation_test','protection_generation_integration_test',
+             'native_receipt_execution_review_test')
+
 
 def unescape(s):return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),s)
 
@@ -39,12 +44,12 @@ def run(root,expected_device,operator_reviewed,events=100000):
     pre=preflight(root,expected_device);here=Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix='tb-ssd-',dir=root) as work:
         env=dict(os.environ,TMPDIR=work,TEMP=work,TMP=work,PYTHONDONTWRITEBYTECODE='1')
-        r=subprocess.run([sys.executable,'-B','-m','unittest','-v','execution_storage_fault_test','recovery_scale_test','publication_prepare_test','durable_protection_journal_test'],cwd=here,env=env,check=True,capture_output=True,text=True)
+        r=subprocess.run([sys.executable,'-B','-m','unittest','-v',*FAULT_TESTS],cwd=here,env=env,check=True,capture_output=True,text=True)
         raw=subprocess.check_output([sys.executable,'-B',str(here/'external_execution_head_bench.py'),'--events',str(events),'--root',work],env=env,text=True)
         result=json.loads(raw);need(result['events']==events and result['positions']==events//3 and result['production_qualified'] is False,'benchmark result')
         need(preflight(root,expected_device)==pre,'storage changed during run')
     return dict(schema='TBLOCALSSDQUAL01',status='FILESYSTEM_SOFTWARE_QUALIFIED_ONLY',device=pre,benchmark=result,
-                software_fault_tests_passed=True,test_log=r.stderr,physical_power_loss_qualified=False,
+                software_fault_tests_passed=True,test_modules=list(FAULT_TESTS),test_log=r.stderr,physical_power_loss_qualified=False,
                 storage_controller_failure_qualified=False,order_authorized=False,production_qualified=False)
 
 if __name__=='__main__':
