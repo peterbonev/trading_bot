@@ -8,7 +8,8 @@ FAULT_TESTS=('execution_storage_fault_test','recovery_scale_test','publication_p
              'active_protection_generation_test','protection_generation_integration_test',
              'native_receipt_execution_review_test','review_evidence_store_test',
              'multifill_execution_attribution_test','multifill_execution_integration_test',
-             'multifill_replay_review_test')
+             'multifill_replay_review_test','execution_retention_qualification_test',
+             'execution_authority_restart_test')
 
 
 def unescape(s):return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),s)
