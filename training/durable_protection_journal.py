@@ -57,7 +57,8 @@ class Ledger:
             if k=='UNKNOWN':
                 need(not pending[2],'duplicate unknown');self.pending[pid]=(aid,pending[1],True)
             elif k in ('CONFIRMED','REJECTED'):
-                if k=='CONFIRMED':self.positions[pid]=(*pending[1],cur[2]+1)
+                if k=='CONFIRMED':
+                    need(cur[2]<2**64-1,'revision overflow');self.positions[pid]=(*pending[1],cur[2]+1)
                 del self.pending[pid]
             else:raise ValueError('amendment event kind')
         self.sequence=e['seq'];self.watermark=e['watermark']
@@ -76,11 +77,23 @@ def create(path,head_path,b):
 
 class Journal:
     """One fixed execution scope. Caller retains reviewed successor independently."""
-    def __init__(self,path,head_path,session,watermark,trusted_watermark,roster,trusted_roster):
-        self.session=session;self.b=binding(session,watermark,trusted_watermark,roster,trusted_roster);self.ledger=Ledger(self.b,roster)
+    def __init__(self,path,head_path,session,watermark,trusted_watermark,roster,trusted_roster,*,
+                 migration=None,trusted_migration=None,expected_heads=None):
+        self.session=session;self.b=binding(session,watermark,trusted_watermark,roster,trusted_roster)
+        need((migration is None)==(trusted_migration is None),'migration pin required')
+        revisions,used={},set()
+        if migration is not None:
+            from protection_checkpoint_migration import initialize
+            self.b,revisions,used=initialize(self.b,roster,migration,trusted_migration)
+        self.ledger=Ledger(self.b,roster)
+        self.ledger.positions={pid:(sl,tp,revisions.get(pid,0)) for pid,(sl,tp,_) in self.ledger.positions.items()}
+        self.ledger.used=used
         self.store=HeadStore(head_path,genesis(self.b)[0]);self.f=None;self.poisoned=True
         try:
-            old,nxt=self.store.committed,self.store.pending;heads=genesis(self.b);reached=heads==old;recovered=False
+            old,nxt=self.store.committed,self.store.pending
+            if expected_heads is not None:
+                need(old==expected_heads and nxt is None,'unreviewed or pending predecessor head')
+            heads=genesis(self.b);reached=heads==old;recovered=False
             fd=os.open(path,os.O_RDWR|os.O_NOFOLLOW|os.O_NONBLOCK);self.f=os.fdopen(fd,'r+b',buffering=0)
             fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB);need(stat.S_ISREG(os.fstat(fd).st_mode),'journal type')
             with os.fdopen(os.dup(fd),'rb',buffering=65536) as reader:
