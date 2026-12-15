@@ -1,0 +1,380 @@
+{
+  "schema": "TBRESEARCH_EXPERT_CAMPAIGN01",
+  "scope": "binance_usdm:XAUUSDT:ohlc_research",
+  "status": "CALIBRATION_RESEARCH_ONLY",
+  "model_blob": "ec52443a63b25f1ee1a2a98557f2695f097afe91",
+  "model_commit": "e01cc2dd87c44c85c8569424ba793cf4cbc0a03f",
+  "folds": [
+    {
+      "name": "jan_train",
+      "manifest_blob": "9e38eb0284856c263c0f80ce3911f568be7de831",
+      "rows": 597,
+      "source_m1": 12000,
+      "first_dependency": 1767628800000,
+      "last_label": 1768895999999
+    },
+    {
+      "name": "feb_train",
+      "manifest_blob": "926af7239c694075b46fc32db1e87785eef9f0bd",
+      "rows": 597,
+      "source_m1": 12000,
+      "first_dependency": 1769443200000,
+      "last_label": 1770710399999
+    },
+    {
+      "name": "apr_cal",
+      "manifest_blob": "4f04ffa0c0fcd1a8285719257d534365c334f992",
+      "rows": 397,
+      "source_m1": 9000,
+      "first_dependency": 1774886400000,
+      "last_label": 1775973599999
+    }
+  ],
+  "new_m1": 21000,
+  "total_unique_m1_across_versions": 45000,
+  "used_m1": 33000,
+  "used_h4_warmup": 150,
+  "train_rows": 1194,
+  "calibration_rows": 397,
+  "volatility_thresholds_h1_atr_bps": [
+    22.269742017892355,
+    48.543885002287425
+  ],
+  "training_counts": [
+    398,
+    398,
+    398
+  ],
+  "calibration_counts": [
+    97,
+    192,
+    108
+  ],
+  "experts": [
+    {
+      "name": "trend",
+      "epoch": 8,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 0.9101744757009236,
+        "constant_mse": 0.96602471435556,
+        "skill": 0.057814502905233045,
+        "categorical_accuracy": 0.47103274559193953,
+        "constant_categorical_accuracy": 0.3979848866498741
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 1.0895874778324837,
+          "constant_mse": 1.3349371746708731,
+          "skill": 0.18379119369335117,
+          "categorical_accuracy": 0.42783505154639173,
+          "constant_categorical_accuracy": 0.23969072164948454
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 0.8648767447184821,
+          "constant_mse": 0.8698278553937967,
+          "skill": 0.005692058083232143,
+          "categorical_accuracy": 0.4583333333333333,
+          "constant_categorical_accuracy": 0.4440104166666667
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.8295643196071129,
+          "constant_mse": 0.8057033094488312,
+          "skill": -0.02961513236752711,
+          "categorical_accuracy": 0.5324074074074074,
+          "constant_categorical_accuracy": 0.4583333333333333
+        }
+      ],
+      "improved_over_constant": true
+    },
+    {
+      "name": "momentum",
+      "epoch": 14,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 0.43664426184105465,
+        "constant_mse": 0.5531284073695599,
+        "skill": 0.2105915081860532,
+        "categorical_accuracy": null,
+        "constant_categorical_accuracy": null
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 0.2501183633808245,
+          "constant_mse": 0.2639764409932009,
+          "skill": 0.05249740302670913,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 0.41902516126793987,
+          "constant_mse": 0.5384467150686048,
+          "skill": 0.22178899129405794,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.6354949975880945,
+          "constant_mse": 0.8389304968166525,
+          "skill": 0.24249386570222475,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        }
+      ],
+      "improved_over_constant": true
+    },
+    {
+      "name": "volatility",
+      "epoch": 17,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 0.7914793407732003,
+        "constant_mse": 0.8412936141168209,
+        "skill": 0.05921151962613558,
+        "categorical_accuracy": 0.48614609571788414,
+        "constant_categorical_accuracy": 0.4452141057934509
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 0.6652193640106875,
+          "constant_mse": 0.876906941233426,
+          "skill": 0.2414025562678137,
+          "categorical_accuracy": 0.5618556701030928,
+          "constant_categorical_accuracy": 0.49226804123711343
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 0.831913884111925,
+          "constant_mse": 0.8363691299486428,
+          "skill": 0.005326889380758648,
+          "categorical_accuracy": 0.4440104166666667,
+          "constant_categorical_accuracy": 0.4231770833333333
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.8329958724854933,
+          "constant_mse": 0.8180622088387545,
+          "skill": -0.018254924240953985,
+          "categorical_accuracy": 0.4930555555555556,
+          "constant_categorical_accuracy": 0.44212962962962965
+        }
+      ],
+      "improved_over_constant": true
+    },
+    {
+      "name": "fibonacci",
+      "epoch": 21,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 0.7719593220536811,
+        "constant_mse": 0.7897052939161965,
+        "skill": 0.02247163846972844,
+        "categorical_accuracy": null,
+        "constant_categorical_accuracy": null
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 0.7748820975757784,
+          "constant_mse": 0.8086516842162164,
+          "skill": 0.04176036147524875,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 0.7579968163670338,
+          "constant_mse": 0.7653498533814896,
+          "skill": 0.009607419380782023,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.7941564689628723,
+          "constant_mse": 0.8159871895047486,
+          "skill": 0.02675375400822899,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        }
+      ],
+      "improved_over_constant": true
+    },
+    {
+      "name": "candles",
+      "epoch": 8,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 1.1622023193480495,
+        "constant_mse": 1.1580008440222125,
+        "skill": -0.0036282143899339925,
+        "categorical_accuracy": null,
+        "constant_categorical_accuracy": null
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 1.720053253290522,
+          "constant_mse": 1.7871566232461258,
+          "skill": 0.037547559672593045,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 1.009274282260474,
+          "constant_mse": 0.9862113959473775,
+          "skill": -0.02338533747213689,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.9330416020183833,
+          "constant_mse": 0.8983292092596711,
+          "skill": -0.03864105987082311,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        }
+      ],
+      "improved_over_constant": false
+    },
+    {
+      "name": "wave",
+      "epoch": 20,
+      "calibration": {
+        "target_count": 6039,
+        "normalized_mse": 3.2368007370788883,
+        "constant_mse": 3.446273589486692,
+        "skill": 0.060782421061063796,
+        "categorical_accuracy": 0.4552896725440806,
+        "constant_categorical_accuracy": 0.4924433249370277
+      },
+      "by_regime": [
+        {
+          "target_count": 1363,
+          "normalized_mse": 9.63109664660843,
+          "constant_mse": 10.529046526922714,
+          "skill": 0.08528311447938153,
+          "categorical_accuracy": 0.4896907216494845,
+          "constant_categorical_accuracy": 0.48195876288659795
+        },
+        {
+          "target_count": 2973,
+          "normalized_mse": 1.766842334153016,
+          "constant_mse": 1.7765513954670908,
+          "skill": 0.005465117045782009,
+          "categorical_accuracy": 0.4010416666666667,
+          "constant_categorical_accuracy": 0.4921875
+        },
+        {
+          "target_count": 1703,
+          "normalized_mse": 0.6852804829449158,
+          "constant_mse": 0.6924653505522802,
+          "skill": 0.010375779238100513,
+          "categorical_accuracy": 0.5208333333333334,
+          "constant_categorical_accuracy": 0.5023148148148148
+        }
+      ],
+      "improved_over_constant": true
+    },
+    {
+      "name": "confluence",
+      "epoch": 4,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 0.758508939335719,
+        "constant_mse": 0.7330862415946552,
+        "skill": -0.034678999957443946,
+        "categorical_accuracy": 0.9426952141057935,
+        "constant_categorical_accuracy": 0.9426952141057935
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 0.426181317182614,
+          "constant_mse": 0.4365879846012897,
+          "skill": 0.023836357814976394,
+          "categorical_accuracy": 0.9768041237113402,
+          "constant_categorical_accuracy": 0.9768041237113402
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 1.0698138191433704,
+          "constant_mse": 1.042699547051109,
+          "skill": -0.026003916630580992,
+          "categorical_accuracy": 0.91015625,
+          "constant_categorical_accuracy": 0.91015625
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.5035574803151854,
+          "constant_mse": 0.44896194789761423,
+          "skill": -0.12160391915891666,
+          "categorical_accuracy": 0.9699074074074074,
+          "constant_categorical_accuracy": 0.9699074074074074
+        }
+      ],
+      "improved_over_constant": false
+    },
+    {
+      "name": "excursion",
+      "epoch": 6,
+      "calibration": {
+        "target_count": 6352,
+        "normalized_mse": 0.5090266205777534,
+        "constant_mse": 0.5318472459657246,
+        "skill": 0.04290823269477262,
+        "categorical_accuracy": null,
+        "constant_categorical_accuracy": null
+      },
+      "by_regime": [
+        {
+          "target_count": 1552,
+          "normalized_mse": 0.29128434772042544,
+          "constant_mse": 0.4565286989399681,
+          "skill": 0.3619582987953003,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 3072,
+          "normalized_mse": 0.5004588186673734,
+          "constant_mse": 0.49560052273116545,
+          "skill": -0.009802846674645815,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        },
+        {
+          "target_count": 1728,
+          "normalized_mse": 0.7198230875587976,
+          "constant_mse": 0.663933078581774,
+          "skill": -0.08418018438908059,
+          "categorical_accuracy": null,
+          "constant_categorical_accuracy": null
+        }
+      ],
+      "improved_over_constant": true
+    }
+  ],
+  "native_parity": false,
+  "stacking_qualified": false,
+  "test_evaluated": false,
+  "production_qualified": false,
+  "limits": [
+    "Diagnostic 96-12-16 tanh FP64 models, not the frozen native architecture",
+    "Fibonacci-named target uses classical P/R1/S1 pivots as a research proxy, not native Fibonacci semantics",
+    "No ARIMA auxiliary teacher in this experiment",
+    "Single chronological calibration block; no rolling validation or independent expert holdout yet",
+    "Volatility strata are diagnostic groups; not independently fitted expert banks",
+    "Existing May test not accessed this cycle; not a blind external holdout",
+    "OHLC trade-price research, no executable quote or profitability qualification"
+  ]
+}
