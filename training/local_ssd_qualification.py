@@ -6,7 +6,9 @@ from demo_position_reconciliation import need
 FAULT_TESTS=('execution_storage_fault_test','recovery_scale_test','publication_prepare_test',
              'durable_protection_journal_test','protection_checkpoint_migration_test',
              'active_protection_generation_test','protection_generation_integration_test',
-             'native_receipt_execution_review_test')
+             'native_receipt_execution_review_test','review_evidence_store_test',
+             'multifill_execution_attribution_test','multifill_execution_integration_test',
+             'multifill_replay_review_test')
 
 
 def unescape(s):return re.sub(r'\\([0-7]{3})',lambda m:chr(int(m[1],8)),s)
