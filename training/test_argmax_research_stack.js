@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict');
+const {eligible,assemble,ordered,fitHeads,fitGate,evaluate}=require('./fit_argmax_research_stack.js');
+const bank={scope:'binance_usdm:XAUUSDT:ohlc_research',normalizer:{mean:Array(96).fill(0),scale:Array(96).fill(1)},experts:Array.from({length:8},()=>({weights:Array(1372).fill(0)})),fit_end_ms:100,volatility_thresholds_h1_atr_bps:[10,20]};
+const row={origin_ms:300,feature_start_ms:200,label_end_ms:400,atr_bps:15,x:Array(96).fill(0)};
+const mask=eligible(100,2),t={origin_ms:300,feature_start_ms:200,label_end_ms:400,entry_trade_open:100,atr_h1_sma14:2,action:1,cube:mask.map((a,j)=>a?[j<64?1:-2,j<64?1:-2,0,'TIME']:null)};
+const pre=JSON.stringify(bank),r=assemble(bank,[row],[t])[0];assert.equal(JSON.stringify(bank),pre);assert(r.expert_z.flat().every(v=>v===0)&&r.regime===1);
+const mutation={...t,cube:t.cube.map(c=>c?[c[0]+100,c[1]+100,c[2],c[3]]:null),action:2};assert.deepEqual(assemble(bank,[row],[mutation])[0].expert_z,r.expert_z);
+assert.throws(()=>assemble(bank,[{...row,feature_start_ms:100}],[{...t,feature_start_ms:100}]));
+const changed=t.cube.slice();changed[0]=changed[0]?null:[1,1,0,'TIME'];assert.throws(()=>assemble(bank,[row],[{...t,cube:changed}]));
+assert.throws(()=>ordered([r],[{...r,feature_start_ms:400}]));
+const model=fitHeads([r],2);model.gate=fitGate(model,[r]);assert(model.gate.every(w=>w.every(v=>v>=0)&&Math.abs(w.reduce((a,b)=>a+b,0)-1)<1e-12));assert.equal(evaluate(model,[r],'adaptive').invalid,0);
+const actual=require('../research/argmax_ohlc_xauusdt_v3/stack_model_v1.json');assert(actual.model.gate.every(w=>w.every(v=>v>=0)&&Math.abs(w.reduce((a,b)=>a+b,0)-1)<1e-12)&&actual.threshold_options.every(x=>x.invalid===0)&&actual.admitted===false&&actual.selected_threshold===null);
+console.log('8 research stack contracts PASS');
