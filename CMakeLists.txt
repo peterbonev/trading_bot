@@ -768,3 +768,11 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
   add_test(NAME calendar_economics_training_contracts COMMAND "${Python3_EXECUTABLE}" -B
     "${CMAKE_CURRENT_SOURCE_DIR}/training/test_fit_calendar_economics.py")
 endif()
+
+# NN.2: local prepared expert-to-consultant features and supervision contracts.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_decision_feature_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_calendar_decision_features.py")
+  add_test(NAME calendar_decision_fold_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_calendar_decision_fold.py")
+endif()
