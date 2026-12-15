@@ -103,15 +103,18 @@
       "file": "tensor_00.json",
       "rows": 100,
       "commit": "8b8ab7924ad65b235ff032682b8cdb5f695fdb04",
-      "bytes": 84746
+      "bytes": 84746,
+      "git_blob": "42093a36ed61d51b937571c30fe7bfb6601bf29b"
     },
     {
       "file": "tensor_01.json",
       "rows": 97,
       "commit": "926790cdfb068231f578f20c56381dbe944821ee",
-      "bytes": 82261
+      "bytes": 82261,
+      "git_blob": "a24f1d37ed3c60f7a178ef94af63676b96a34498"
     }
   ],
   "tensor_cells": 25216,
-  "tensor_roundtrip": "PASS"
+  "tensor_roundtrip": "PASS",
+  "tensor_readback": "PASS"
 }
