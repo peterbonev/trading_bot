@@ -776,3 +776,14 @@ if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
   add_test(NAME calendar_decision_fold_contracts COMMAND "${Python3_EXECUTABLE}" -B
     "${CMAKE_CURRENT_SOURCE_DIR}/training/test_calendar_decision_fold.py")
 endif()
+
+# NN.3I: isolated native research evidence, no production linkage.
+if(BUILD_TESTING)
+  add_executable(test_nn3i_evidence tests/unit/nn3i_evidence_test.c)
+  target_include_directories(test_nn3i_evidence PRIVATE training/native)
+  target_link_libraries(test_nn3i_evidence PRIVATE m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_nn3i_evidence PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  add_test(NAME nn3i_research_evidence COMMAND test_nn3i_evidence)
+endif()
