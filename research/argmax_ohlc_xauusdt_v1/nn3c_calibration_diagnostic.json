@@ -1,0 +1,36 @@
+{
+  "schema": "TB_NN3C_CALIBRATION_DIAGNOSTIC01",
+  "weight_blob": "fe9c81940f8f4e32d85ea7baf6594d1fc95152de",
+  "weight_commit": "de0982fa03acf1256dedcefb2b19c6e4efbead09",
+  "fold": "calibration",
+  "rows": 197,
+  "prefix_probes": 3,
+  "mean_loss": 4.721925439235446,
+  "joint_correct": 36,
+  "action_correct": 50,
+  "predicted_trade": 40,
+  "predicted_trade_correct": 15,
+  "teacher_feasible_predicted_trade": 21,
+  "confusion_actual_rows_predicted_columns": [
+    [
+      35,
+      3,
+      3
+    ],
+    [
+      56,
+      12,
+      1
+    ],
+    [
+      66,
+      18,
+      3
+    ]
+  ],
+  "prediction": "unmasked joint argmax",
+  "threshold_selected": false,
+  "weights_updated": false,
+  "test_evaluated": false,
+  "production_qualified": false
+}
