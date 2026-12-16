@@ -1,0 +1,98 @@
+{
+  "schema": "NN5A_ORCHESTRATOR_CAPACITY_V1",
+  "scope": "Synthetic oracle proposal test, one strategy per decision origin, no real market training",
+  "sourceBlob": "4bf81543ce077e1fca8183b6b380a1833e50e59a",
+  "environment": {
+    "cpu": "AMD EPYC 9V74",
+    "torch": "2.10.0+cpu",
+    "threads": 4,
+    "precision": "FP32",
+    "batchInference": 1
+  },
+  "trainOrigins": 1024,
+  "validationOrigins": 256,
+  "testOrigins": 512,
+  "trainSteps": 128,
+  "epochs": 4,
+  "seed": 41,
+  "testSeed": 410,
+  "syntheticCost": 0.15,
+  "baseline": {
+    "utilityRMSE": 0.1421385407447815,
+    "top1": 0.556640625,
+    "coverage": 1,
+    "oraclePositiveFraction": 1,
+    "oracleNet": 0.7392951250076294,
+    "regret": 0.060331929475069046
+  },
+  "runs": {
+    "D": {
+      "params": 15913411,
+      "trainSeconds": 11.97335469799998,
+      "medianMs": 6.0032565,
+      "p95Ms": 14.119262,
+      "validation": {
+        "loss": 0.048779454082250595,
+        "rmse": 0.2206878513097763,
+        "top1": 0.3515625,
+        "regret": 0.16132967174053192
+      },
+      "test": {
+        "loss": 0.048905111849308014,
+        "rmse": 0.22067083418369293,
+        "top1": 0.3515625,
+        "coverage": 1,
+        "oraclePositiveFraction": 0.986328125,
+        "oracleNet": 0.6335738897323608,
+        "regret": 0.16605323553085327
+      }
+    },
+    "E": {
+      "params": 31991539,
+      "trainSeconds": 24.663527681999994,
+      "medianMs": 10.330071499999999,
+      "p95Ms": 15.797016,
+      "validation": {
+        "loss": 0.05496947467327118,
+        "rmse": 0.22557495534420013,
+        "top1": 0.359375,
+        "regret": 0.14486293494701385
+      },
+      "test": {
+        "loss": 0.05509939789772034,
+        "rmse": 0.2247774451971054,
+        "top1": 0.349609375,
+        "coverage": 1,
+        "oraclePositiveFraction": 0.990234375,
+        "oracleNet": 0.6409443616867065,
+        "regret": 0.1586826890707016
+      }
+    },
+    "F": {
+      "params": 63344707,
+      "trainSeconds": 43.872498930000006,
+      "medianMs": 18.040611,
+      "p95Ms": 22.857627,
+      "validation": {
+        "loss": 0.059297576546669006,
+        "rmse": 0.2564438283443451,
+        "top1": 0.34765625,
+        "regret": 0.16625632345676422
+      },
+      "test": {
+        "loss": 0.058754272758960724,
+        "rmse": 0.2541548013687134,
+        "top1": 0.33984375,
+        "coverage": 1,
+        "oraclePositiveFraction": 0.990234375,
+        "oracleNet": 0.6320565938949585,
+        "regret": 0.16757045686244965
+      }
+    }
+  },
+  "localFullReportBlob": "536d18ee066ea95dccde7bb8ea3263bf0179203a",
+  "marketQualified": false,
+  "nativeQualified": false,
+  "weightsRetained": false,
+  "conclusion": "D has best neural RMSE and latency, E best neural oracle net and regret, F no advantage; baseline superior. Single extended seed and mostly profitable synthetic opportunities make this insufficient for model selection, abstention qualification or trading."
+}
