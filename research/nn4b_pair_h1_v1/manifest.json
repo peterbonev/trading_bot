@@ -1,0 +1,48 @@
+{
+  "schema": "TBPAIR_H1_RESEARCH01",
+  "source": "Binance USD-M H1 OHLC, one venue only",
+  "symbols": [
+    "XAUUSDT",
+    "XAGUSDT"
+  ],
+  "costBps": 10,
+  "stressBps": 5,
+  "execution": "next bar open to horizon close, gross exposure normalized; no bid/ask or funding; no barrier or joint tick order; not Argmax-equivalent",
+  "independentMarketMaker": false,
+  "cointegrationQualified": false,
+  "folds": [
+    {
+      "fold": "train",
+      "start": 1777593600000,
+      "bars": 600,
+      "origins": 174,
+      "memberships": 461,
+      "counts": {
+        "positive": 866,
+        "negative": 803,
+        "neutral": 54,
+        "uncertain": 121
+      },
+      "first": 1779044400000,
+      "last": 1779667200000
+    },
+    {
+      "fold": "validation",
+      "start": 1793491200000,
+      "bars": 600,
+      "origins": 174,
+      "memberships": 782,
+      "counts": {
+        "positive": 940,
+        "negative": 1847,
+        "neutral": 75,
+        "uncertain": 266
+      },
+      "first": 1794942000000,
+      "last": 1795564800000
+    }
+  ],
+  "purge": true,
+  "finalTestLoaded": false,
+  "nnTrained": false
+}
