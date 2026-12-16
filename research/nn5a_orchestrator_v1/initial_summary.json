@@ -1,0 +1,120 @@
+{
+  "schema": "NN5A_ORCHESTRATOR_CAPACITY_V1",
+  "scope": "Synthetic proposal oracle, one strategy per decision origin, no market training",
+  "sourceBlob": "4bf81543ce077e1fca8183b6b380a1833e50e59a",
+  "environment": {
+    "cpu": "AMD EPYC 9V74",
+    "torch": "2.10.0+cpu",
+    "threads": 4,
+    "precision": "FP32",
+    "batchInference": 1
+  },
+  "trainOrigins": 1024,
+  "validationOrigins": 256,
+  "testOrigins": 512,
+  "trainSteps": 32,
+  "seeds": [
+    41,
+    73
+  ],
+  "testSeed": 310,
+  "syntheticCost": 0.15,
+  "baseline": {
+    "utilityRMSE": 0.1415109783411026,
+    "top1": 0.546875,
+    "coverage": 1,
+    "oraclePositiveFraction": 1,
+    "oracleNet": 0.7130909562110901,
+    "regret": 0.07013218104839325
+  },
+  "runs": {
+    "D": [
+      {
+        "seed": 41,
+        "params": 15913411,
+        "trainSeconds": 2.5492774489999874,
+        "medianMs": 6.0013185,
+        "p95Ms": 6.345186,
+        "test": {
+          "rmse": 0.3775085508823395,
+          "top1": 0.349609375,
+          "coverage": 0,
+          "regret": 0.7832231521606445
+        }
+      },
+      {
+        "seed": 73,
+        "params": 15913411,
+        "trainSeconds": 2.6501741649999815,
+        "medianMs": 5.9890855,
+        "p95Ms": 9.045961,
+        "test": {
+          "rmse": 0.365256667137146,
+          "top1": 0.271484375,
+          "coverage": 0.001953125,
+          "regret": 0.7810361981391907
+        }
+      }
+    ],
+    "E": [
+      {
+        "seed": 41,
+        "params": 31991539,
+        "trainSeconds": 5.900755755999995,
+        "medianMs": 10.098609,
+        "p95Ms": 11.483837,
+        "test": {
+          "rmse": 0.37619853019714355,
+          "top1": 0.365234375,
+          "coverage": 0,
+          "regret": 0.7832231521606445
+        }
+      },
+      {
+        "seed": 73,
+        "params": 31991539,
+        "trainSeconds": 5.774048794999999,
+        "medianMs": 10.190677,
+        "p95Ms": 11.968307,
+        "test": {
+          "rmse": 0.373343288898468,
+          "top1": 0.322265625,
+          "coverage": 0,
+          "regret": 0.7832231521606445
+        }
+      }
+    ],
+    "F": [
+      {
+        "seed": 41,
+        "params": 63344707,
+        "trainSeconds": 11.02211154599999,
+        "medianMs": 17.664656,
+        "p95Ms": 19.241078,
+        "test": {
+          "rmse": 0.3676014840602875,
+          "top1": 0.236328125,
+          "coverage": 0,
+          "regret": 0.7832231521606445
+        }
+      },
+      {
+        "seed": 73,
+        "params": 63344707,
+        "trainSeconds": 11.558400814999999,
+        "medianMs": 19.4862215,
+        "p95Ms": 30.034958,
+        "test": {
+          "rmse": 0.37831100821495056,
+          "top1": 0.3046875,
+          "coverage": 0,
+          "regret": 0.7832231521606445
+        }
+      }
+    ]
+  },
+  "localFullReportBlob": "4866b4d33f34028b136893a001b0c487df456869",
+  "marketQualified": false,
+  "nativeQualified": false,
+  "conclusion": "All variants undertrained; simple masked proposal averaging superior; no live orders."
+}
