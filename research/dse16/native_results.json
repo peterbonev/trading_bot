@@ -1,0 +1,9 @@
+{
+  "models": 10,
+  "model_observations": 2240,
+  "scalar_outputs": 35840,
+  "bank_decisions": 448,
+  "max_abs_float32": 6.173869964820611e-06,
+  "malformed_models": 70,
+  "status": "PASS"
+}

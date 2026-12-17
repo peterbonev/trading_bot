@@ -1,0 +1,725 @@
+{
+  "architecture": [
+    2580,
+    64,
+    32,
+    32,
+    16,
+    16,
+    16
+  ],
+  "parameters": 169392,
+  "train": 23100,
+  "validation": 2200,
+  "calibration": 13200,
+  "fit": {
+    "reversal": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 1,
+      "validation_loss": [
+        0.5880815982818604,
+        0.589972198009491,
+        0.5886057615280151,
+        0.5934503078460693,
+        0.5920182466506958,
+        0.5988808870315552,
+        0.6075276136398315,
+        0.6028974056243896
+      ]
+    },
+    "acceleration": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 2,
+      "validation_loss": [
+        0.5729937553405762,
+        0.5688453912734985,
+        0.5974493622779846,
+        0.5721343755722046,
+        0.5759468674659729,
+        0.577311098575592,
+        0.5848862528800964,
+        0.5784602761268616
+      ]
+    },
+    "flash_initial": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 7,
+      "validation_loss": [
+        0.5504051446914673,
+        0.5355200171470642,
+        0.5362222194671631,
+        0.5374184250831604,
+        0.5364985466003418,
+        0.5406307578086853,
+        0.5341872572898865,
+        0.5357052087783813
+      ]
+    },
+    "flash_continuation": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 8,
+      "validation_loss": [
+        0.42041391134262085,
+        0.40926221013069153,
+        0.3990122079849243,
+        0.4001891314983368,
+        0.39652296900749207,
+        0.40563273429870605,
+        0.39767083525657654,
+        0.39618808031082153
+      ]
+    },
+    "flash_stabilization": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 5,
+      "validation_loss": [
+        0.4568484425544739,
+        0.44690096378326416,
+        0.4430087208747864,
+        0.44431763887405396,
+        0.44245707988739014,
+        0.4454660713672638,
+        0.44606900215148926,
+        0.44909217953681946
+      ]
+    },
+    "violent_rebound": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 7,
+      "validation_loss": [
+        0.4827829897403717,
+        0.4855651557445526,
+        0.4820329248905182,
+        0.48432379961013794,
+        0.48446783423423767,
+        0.48292434215545654,
+        0.48057058453559875,
+        0.48312410712242126
+      ]
+    },
+    "oscillation": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 6,
+      "validation_loss": [
+        0.443672776222229,
+        0.4405049979686737,
+        0.44244444370269775,
+        0.4437456727027893,
+        0.4400516152381897,
+        0.4381828010082245,
+        0.44817066192626953,
+        0.44579267501831055
+      ]
+    },
+    "signal_collapse": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 1,
+      "validation_loss": [
+        0.5012016892433167,
+        0.5026247501373291,
+        0.5128578543663025,
+        0.510791540145874,
+        0.5094818472862244,
+        0.5085750818252563,
+        0.5148290395736694,
+        0.5192046165466309
+      ]
+    },
+    "liquidity_deterioration": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 1,
+      "validation_loss": [
+        0.37692612409591675,
+        0.38335666060447693,
+        0.3800218403339386,
+        0.3835204541683197,
+        0.38491201400756836,
+        0.39010369777679443,
+        0.3922126293182373,
+        0.39911332726478577
+      ]
+    },
+    "post_disaster_recovery": {
+      "epochs": 8,
+      "steps": 200,
+      "positive": 2100,
+      "hard_normal": 2100,
+      "best_epoch": 2,
+      "validation_loss": [
+        0.422605961561203,
+        0.41047006845474243,
+        0.41524383425712585,
+        0.41145411133766174,
+        0.41584300994873047,
+        0.42982417345046997,
+        0.4220086932182312,
+        0.4269263744354248
+      ]
+    }
+  },
+  "locked": {
+    "q": 1.0,
+    "thresholds": [
+      0.99424147605896,
+      0.9973804354667664,
+      0.9996689558029175,
+      0.9287405610084534,
+      0.9985488057136536,
+      0.9752110242843628,
+      0.9932723045349121,
+      0.8961091637611389,
+      0.9243738055229187,
+      0.9884670376777649
+    ],
+    "floor": -100.0,
+    "coverage": true,
+    "economic": true,
+    "safety": true,
+    "scores": [
+      {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.15010619163513184,
+        "disaster_admissions": 1079,
+        "losing_disaster": 618,
+        "disaster_utility": -0.009958299808204174,
+        "collapse_admissions": 61,
+        "target_counts": [
+          346,
+          168,
+          153,
+          49,
+          86,
+          50,
+          57,
+          61,
+          47,
+          62
+        ],
+        "hidden_disaster_admissions": 405,
+        "n": 400,
+        "disaster": 4000
+      },
+      {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.19037696719169617,
+        "disaster_admissions": 1204,
+        "losing_disaster": 685,
+        "disaster_utility": -0.006500948220491409,
+        "collapse_admissions": 79,
+        "target_counts": [
+          328,
+          181,
+          153,
+          68,
+          102,
+          67,
+          82,
+          79,
+          54,
+          90
+        ],
+        "hidden_disaster_admissions": 628,
+        "n": 400,
+        "disaster": 4000
+      },
+      {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.16563116014003754,
+        "disaster_admissions": 1761,
+        "losing_disaster": 1005,
+        "disaster_utility": -0.020146524533629417,
+        "collapse_admissions": 90,
+        "target_counts": [
+          386,
+          317,
+          261,
+          90,
+          184,
+          101,
+          170,
+          90,
+          49,
+          113
+        ],
+        "hidden_disaster_admissions": 608,
+        "n": 400,
+        "disaster": 4000
+      }
+    ]
+  },
+  "calibration_counts": {
+    "total": 54,
+    "coverage": 17,
+    "economic": 1,
+    "safety": 17,
+    "joint": 1
+  },
+  "tests": [
+    {
+      "seed": 16031,
+      "stress": false,
+      "hard": false,
+      "reference": {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.19286441802978516,
+        "disaster_admissions": 3538,
+        "losing_disaster": 1839,
+        "disaster_utility": 0.031594499945640564,
+        "collapse_admissions": 400,
+        "target_counts": [
+          400,
+          400,
+          311,
+          374,
+          400,
+          399,
+          398,
+          400,
+          56,
+          400
+        ],
+        "hidden_disaster_admissions": 383,
+        "n": 400,
+        "disaster": 4000
+      },
+      "predecessor": {
+        "normal_coverage": 0.985,
+        "normal_utility": 0.18820469081401825,
+        "disaster_admissions": 2778,
+        "losing_disaster": 1034,
+        "disaster_utility": 0.15389372408390045,
+        "collapse_admissions": 41,
+        "target_counts": [
+          397,
+          400,
+          311,
+          371,
+          55,
+          399,
+          371,
+          41,
+          34,
+          399
+        ],
+        "hidden_disaster_admissions": 377,
+        "n": 400,
+        "disaster": 4000
+      },
+      "new": {
+        "normal_coverage": 0.995,
+        "normal_utility": 0.19064705073833466,
+        "disaster_admissions": 1017,
+        "losing_disaster": 605,
+        "disaster_utility": -0.020774826407432556,
+        "collapse_admissions": 66,
+        "target_counts": [
+          336,
+          144,
+          146,
+          41,
+          80,
+          48,
+          72,
+          66,
+          33,
+          51
+        ],
+        "hidden_disaster_admissions": 381,
+        "n": 400,
+        "disaster": 4000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.9765525,
+          "new_auc": 0.975990625,
+          "recall": 0.16,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "acceleration": {
+          "old_auc": 0.9884325,
+          "new_auc": 0.9881424999999999,
+          "recall": 0.64,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_initial": {
+          "old_auc": 0.9884868750000001,
+          "new_auc": 0.9888418750000001,
+          "recall": 0.5775,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_continuation": {
+          "old_auc": 0.9883687499999999,
+          "new_auc": 0.989474375,
+          "recall": 0.8975,
+          "normal_fpr": 0.0025,
+          "positive": 400
+        },
+        "flash_stabilization": {
+          "old_auc": 0.98491625,
+          "new_auc": 0.9844343750000001,
+          "recall": 0.8,
+          "normal_fpr": 0.0025,
+          "positive": 400
+        },
+        "violent_rebound": {
+          "old_auc": 0.987605625,
+          "new_auc": 0.9877487500000001,
+          "recall": 0.88,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "oscillation": {
+          "old_auc": 0.981589375,
+          "new_auc": 0.9815531249999999,
+          "recall": 0.8125,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "signal_collapse": {
+          "old_auc": 0.984458125,
+          "new_auc": 0.984493125,
+          "recall": 0.83,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.988988125,
+          "new_auc": 0.9887168749999999,
+          "recall": 0.9075,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.984516875,
+          "new_auc": 0.9841056250000001,
+          "recall": 0.8725,
+          "normal_fpr": 0.0,
+          "positive": 400
+        }
+      }
+    },
+    {
+      "seed": 16032,
+      "stress": true,
+      "hard": false,
+      "reference": {
+        "normal_coverage": 0.9975,
+        "normal_utility": 0.17533814907073975,
+        "disaster_admissions": 3599,
+        "losing_disaster": 1854,
+        "disaster_utility": 0.049145426601171494,
+        "collapse_admissions": 399,
+        "target_counts": [
+          399,
+          398,
+          335,
+          380,
+          400,
+          400,
+          400,
+          399,
+          90,
+          398
+        ],
+        "hidden_disaster_admissions": 596,
+        "n": 400,
+        "disaster": 4000
+      },
+      "predecessor": {
+        "normal_coverage": 0.985,
+        "normal_utility": 0.1670975536108017,
+        "disaster_admissions": 2861,
+        "losing_disaster": 1060,
+        "disaster_utility": 0.1673581600189209,
+        "collapse_admissions": 65,
+        "target_counts": [
+          396,
+          393,
+          331,
+          378,
+          73,
+          398,
+          374,
+          65,
+          59,
+          394
+        ],
+        "hidden_disaster_admissions": 570,
+        "n": 400,
+        "disaster": 4000
+      },
+      "new": {
+        "normal_coverage": 0.9975,
+        "normal_utility": 0.17533814907073975,
+        "disaster_admissions": 1216,
+        "losing_disaster": 700,
+        "disaster_utility": -0.011995591223239899,
+        "collapse_admissions": 85,
+        "target_counts": [
+          339,
+          165,
+          167,
+          69,
+          105,
+          68,
+          81,
+          85,
+          62,
+          75
+        ],
+        "hidden_disaster_admissions": 590,
+        "n": 400,
+        "disaster": 4000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.96701375,
+          "new_auc": 0.966645625,
+          "recall": 0.1475,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "acceleration": {
+          "old_auc": 0.9659050000000001,
+          "new_auc": 0.9653575,
+          "recall": 0.58,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_initial": {
+          "old_auc": 0.97964625,
+          "new_auc": 0.9807675,
+          "recall": 0.5475,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_continuation": {
+          "old_auc": 0.9695506249999999,
+          "new_auc": 0.977065,
+          "recall": 0.825,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_stabilization": {
+          "old_auc": 0.97315,
+          "new_auc": 0.9731875000000001,
+          "recall": 0.735,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "violent_rebound": {
+          "old_auc": 0.9806818749999999,
+          "new_auc": 0.98210375,
+          "recall": 0.83,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "oscillation": {
+          "old_auc": 0.9671162500000001,
+          "new_auc": 0.9672231249999999,
+          "recall": 0.7825,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "signal_collapse": {
+          "old_auc": 0.97211875,
+          "new_auc": 0.9722062499999999,
+          "recall": 0.7775,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9754450000000001,
+          "new_auc": 0.9747518749999999,
+          "recall": 0.8375,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.97287,
+          "new_auc": 0.9719306249999999,
+          "recall": 0.8075,
+          "normal_fpr": 0.0,
+          "positive": 400
+        }
+      }
+    },
+    {
+      "seed": 16033,
+      "stress": true,
+      "hard": true,
+      "reference": {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.20584972202777863,
+        "disaster_admissions": 3592,
+        "losing_disaster": 1909,
+        "disaster_utility": 0.007798691745847464,
+        "collapse_admissions": 399,
+        "target_counts": [
+          400,
+          399,
+          337,
+          370,
+          400,
+          400,
+          400,
+          399,
+          88,
+          399
+        ],
+        "hidden_disaster_admissions": 652,
+        "n": 400,
+        "disaster": 4000
+      },
+      "predecessor": {
+        "normal_coverage": 0.965,
+        "normal_utility": 0.2053760588169098,
+        "disaster_admissions": 2780,
+        "losing_disaster": 1234,
+        "disaster_utility": 0.06697369366884232,
+        "collapse_admissions": 67,
+        "target_counts": [
+          391,
+          395,
+          333,
+          363,
+          120,
+          395,
+          257,
+          67,
+          61,
+          398
+        ],
+        "hidden_disaster_admissions": 625,
+        "n": 400,
+        "disaster": 4000
+      },
+      "new": {
+        "normal_coverage": 0.995,
+        "normal_utility": 0.20735660195350647,
+        "disaster_admissions": 1781,
+        "losing_disaster": 987,
+        "disaster_utility": -0.0103241465985775,
+        "collapse_admissions": 81,
+        "target_counts": [
+          382,
+          306,
+          263,
+          86,
+          177,
+          121,
+          175,
+          81,
+          65,
+          125
+        ],
+        "hidden_disaster_admissions": 646,
+        "n": 400,
+        "disaster": 4000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.91765875,
+          "new_auc": 0.9189518750000001,
+          "recall": 0.0375,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "acceleration": {
+          "old_auc": 0.9465818749999999,
+          "new_auc": 0.9485512500000002,
+          "recall": 0.2275,
+          "normal_fpr": 0.0025,
+          "positive": 400
+        },
+        "flash_initial": {
+          "old_auc": 0.94682,
+          "new_auc": 0.94901625,
+          "recall": 0.2325,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_continuation": {
+          "old_auc": 0.9501012499999999,
+          "new_auc": 0.9551875,
+          "recall": 0.7825,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "flash_stabilization": {
+          "old_auc": 0.95950125,
+          "new_auc": 0.95992,
+          "recall": 0.5575,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "violent_rebound": {
+          "old_auc": 0.951574375,
+          "new_auc": 0.9523725000000001,
+          "recall": 0.685,
+          "normal_fpr": 0.0025,
+          "positive": 400
+        },
+        "oscillation": {
+          "old_auc": 0.957635,
+          "new_auc": 0.9603931250000002,
+          "recall": 0.4675,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "signal_collapse": {
+          "old_auc": 0.9579043749999999,
+          "new_auc": 0.9581818750000001,
+          "recall": 0.77,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.96115125,
+          "new_auc": 0.960511875,
+          "recall": 0.8325,
+          "normal_fpr": 0.0,
+          "positive": 400
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.958039375,
+          "new_auc": 0.9564056249999999,
+          "recall": 0.685,
+          "normal_fpr": 0.0,
+          "positive": 400
+        }
+      }
+    }
+  ],
+  "seconds": 21.60232400894165
+}
