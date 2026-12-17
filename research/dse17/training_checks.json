@@ -1,0 +1,7 @@
+{
+  "pairwise_gradient_cells": 128,
+  "max_abs_gradient_error": 1.571426322399816e-11,
+  "parameters_per_expert": 169392,
+  "all_selected_weights_finite_and_changed": 10,
+  "challenger_byte_matches": 10
+}

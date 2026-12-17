@@ -1,0 +1,2371 @@
+{
+  "calibration_origins": 39600,
+  "old": {
+    "safety": {
+      "qs": [
+        0.9975,
+        0.98,
+        0.999
+      ],
+      "thresholds": [
+        0.993344247341156,
+        0.995722770690918,
+        0.9993098974227905,
+        0.9298961758613586,
+        0.9991625547409058,
+        0.9945769309997559,
+        0.9852755665779114,
+        0.9460065960884094,
+        0.8732073307037354,
+        0.9637919068336487
+      ],
+      "floor_q": null,
+      "floor": -100.0,
+      "coverage": [
+        0.9983333333333333,
+        0.9916666666666667,
+        0.99,
+        0.9716666666666667,
+        0.975,
+        0.9716666666666667
+      ],
+      "normal_utility": [
+        0.17749567329883575,
+        0.2043345421552658,
+        0.23518437147140503,
+        0.17213387787342072,
+        0.1843893975019455,
+        0.19243113696575165
+      ],
+      "disaster": [
+        1587,
+        1823,
+        2690,
+        1665,
+        1879,
+        2700
+      ],
+      "loss": [
+        916,
+        1075,
+        1456,
+        949,
+        1019,
+        1523
+      ],
+      "collapse": [
+        114,
+        171,
+        141,
+        150,
+        169,
+        169
+      ],
+      "economic": false,
+      "safety": false,
+      "violation": 425
+    },
+    "economic": {
+      "qs": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "thresholds": [
+        0.9986203908920288,
+        0.9983099699020386,
+        0.999412477016449,
+        0.9929192066192627,
+        0.999580442905426,
+        0.9966805577278137,
+        0.9915143847465515,
+        0.9870586395263672,
+        0.9708574414253235,
+        0.983649492263794
+      ],
+      "floor_q": null,
+      "floor": -100.0,
+      "coverage": [
+        1.0,
+        0.9966666666666667,
+        0.9966666666666667,
+        0.9983333333333333,
+        1.0,
+        1.0
+      ],
+      "normal_utility": [
+        0.17892798781394958,
+        0.20576941967010498,
+        0.2404039055109024,
+        0.17265047132968903,
+        0.182533398270607,
+        0.1979968100786209
+      ],
+      "disaster": [
+        1952,
+        2193,
+        3082,
+        2009,
+        2222,
+        3105
+      ],
+      "loss": [
+        1130,
+        1269,
+        1672,
+        1142,
+        1194,
+        1726
+      ],
+      "collapse": [
+        233,
+        280,
+        257,
+        287,
+        288,
+        290
+      ],
+      "economic": true,
+      "safety": false,
+      "violation": 4001
+    },
+    "counts": {
+      "total": 3072,
+      "coverage": 664,
+      "economic": 1,
+      "safety": 0,
+      "joint": 0
+    }
+  },
+  "new": {
+    "safety": {
+      "qs": [
+        0.999,
+        0.985,
+        0.9975
+      ],
+      "thresholds": [
+        0.9987319707870483,
+        0.9996991753578186,
+        0.9913983941078186,
+        0.36491698026657104,
+        0.9938688278198242,
+        0.9554278254508972,
+        0.5489711761474609,
+        0.697762668132782,
+        0.029197324067354202,
+        0.2318747192621231
+      ],
+      "floor_q": 0.005,
+      "floor": -0.2488946169614792,
+      "coverage": [
+        0.9866666666666667,
+        0.985,
+        0.985,
+        0.97,
+        0.975,
+        0.97
+      ],
+      "normal_utility": [
+        0.17860667407512665,
+        0.20154991745948792,
+        0.2317976951599121,
+        0.17326347529888153,
+        0.18694113194942474,
+        0.1932658553123474
+      ],
+      "disaster": [
+        1311,
+        1577,
+        2072,
+        1386,
+        1631,
+        2070
+      ],
+      "loss": [
+        733,
+        898,
+        1080,
+        748,
+        828,
+        1123
+      ],
+      "collapse": [
+        58,
+        114,
+        94,
+        73,
+        94,
+        106
+      ],
+      "economic": false,
+      "safety": false,
+      "violation": 50
+    },
+    "economic": {
+      "qs": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "thresholds": [
+        0.9992342591285706,
+        0.999822735786438,
+        0.9988359212875366,
+        0.9107221364974976,
+        0.9998218417167664,
+        0.9995574951171875,
+        0.9702181220054626,
+        0.9975204467773438,
+        0.17807839810848236,
+        0.8271847367286682
+      ],
+      "floor_q": null,
+      "floor": -100.0,
+      "coverage": [
+        1.0,
+        0.9966666666666667,
+        0.9966666666666667,
+        0.9983333333333333,
+        1.0,
+        1.0
+      ],
+      "normal_utility": [
+        0.17892798781394958,
+        0.20576941967010498,
+        0.2404039055109024,
+        0.17265047132968903,
+        0.182533398270607,
+        0.1979968100786209
+      ],
+      "disaster": [
+        1591,
+        1851,
+        2599,
+        1694,
+        1916,
+        2587
+      ],
+      "loss": [
+        903,
+        1057,
+        1373,
+        933,
+        999,
+        1428
+      ],
+      "collapse": [
+        143,
+        189,
+        165,
+        185,
+        196,
+        197
+      ],
+      "economic": true,
+      "safety": false,
+      "violation": 586
+    },
+    "counts": {
+      "total": 3072,
+      "coverage": 561,
+      "economic": 1,
+      "safety": 0,
+      "joint": 0
+    }
+  },
+  "calibration_limits": [
+    {
+      "normal_coverage": 1.0,
+      "normal_utility": 0.17892798781394958,
+      "disaster_admissions": 1664,
+      "losing_disaster": 967,
+      "disaster_utility": -0.012544834986329079,
+      "collapse_admissions": 55,
+      "target_counts": [
+        519,
+        256,
+        270,
+        66,
+        142,
+        81,
+        92,
+        96,
+        69,
+        73
+      ],
+      "hidden_disaster_admissions": 600,
+      "n": 600,
+      "disaster": 6000
+    },
+    {
+      "normal_coverage": 0.9933333333333333,
+      "normal_utility": 0.20325423777103424,
+      "disaster_admissions": 1912,
+      "losing_disaster": 1120,
+      "disaster_utility": -0.014160383492708206,
+      "collapse_admissions": 104,
+      "target_counts": [
+        506,
+        258,
+        275,
+        118,
+        166,
+        84,
+        130,
+        153,
+        96,
+        126
+      ],
+      "hidden_disaster_admissions": 967,
+      "n": 600,
+      "disaster": 6000
+    },
+    {
+      "normal_coverage": 0.9883333333333333,
+      "normal_utility": 0.233659565448761,
+      "disaster_admissions": 2712,
+      "losing_disaster": 1476,
+      "disaster_utility": -0.00466216029599309,
+      "collapse_admissions": 88,
+      "target_counts": [
+        577,
+        487,
+        423,
+        120,
+        295,
+        190,
+        225,
+        121,
+        96,
+        178
+      ],
+      "hidden_disaster_admissions": 973,
+      "n": 600,
+      "disaster": 6000
+    },
+    {
+      "normal_coverage": 0.96,
+      "normal_utility": 0.16519510746002197,
+      "disaster_admissions": 1742,
+      "losing_disaster": 993,
+      "disaster_utility": -0.00908851157873869,
+      "collapse_admissions": 60,
+      "target_counts": [
+        551,
+        268,
+        242,
+        65,
+        139,
+        67,
+        118,
+        134,
+        64,
+        94
+      ],
+      "hidden_disaster_admissions": 623,
+      "n": 600,
+      "disaster": 6000
+    },
+    {
+      "normal_coverage": 0.9733333333333334,
+      "normal_utility": 0.18635059893131256,
+      "disaster_admissions": 1939,
+      "losing_disaster": 1040,
+      "disaster_utility": 0.011752194724977016,
+      "collapse_admissions": 88,
+      "target_counts": [
+        529,
+        297,
+        248,
+        102,
+        141,
+        101,
+        135,
+        150,
+        107,
+        129
+      ],
+      "hidden_disaster_admissions": 932,
+      "n": 600,
+      "disaster": 6000
+    },
+    {
+      "normal_coverage": 0.9666666666666667,
+      "normal_utility": 0.1896478831768036,
+      "disaster_admissions": 2749,
+      "losing_disaster": 1527,
+      "disaster_utility": -0.009387768805027008,
+      "collapse_admissions": 94,
+      "target_counts": [
+        582,
+        492,
+        394,
+        146,
+        291,
+        184,
+        238,
+        150,
+        104,
+        168
+      ],
+      "hidden_disaster_admissions": 931,
+      "n": 600,
+      "disaster": 6000
+    }
+  ],
+  "tests": [
+    {
+      "seed": 17031,
+      "stress": false,
+      "hard": false,
+      "variant": false,
+      "reference": {
+        "normal_coverage": 0.9983333333333333,
+        "normal_utility": 0.19470520317554474,
+        "disaster_admissions": 5346,
+        "losing_disaster": 2738,
+        "disaster_utility": 0.04673953726887703,
+        "collapse_admissions": 599,
+        "target_counts": [
+          599,
+          599,
+          479,
+          574,
+          597,
+          598,
+          600,
+          599,
+          102,
+          599
+        ],
+        "hidden_disaster_admissions": 597,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_broad": {
+        "normal_coverage": 0.995,
+        "normal_utility": 0.19273999333381653,
+        "disaster_admissions": 1619,
+        "losing_disaster": 906,
+        "disaster_utility": -0.0048966542817652225,
+        "collapse_admissions": 103,
+        "target_counts": [
+          531,
+          245,
+          226,
+          72,
+          126,
+          71,
+          82,
+          103,
+          65,
+          98
+        ],
+        "hidden_disaster_admissions": 593,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_strict": {
+        "normal_coverage": 0.9566666666666667,
+        "normal_utility": 0.17902173101902008,
+        "disaster_admissions": 1352,
+        "losing_disaster": 725,
+        "disaster_utility": 0.005642810836434364,
+        "collapse_admissions": 58,
+        "target_counts": [
+          412,
+          252,
+          213,
+          72,
+          67,
+          94,
+          46,
+          58,
+          60,
+          78
+        ],
+        "hidden_disaster_admissions": 565,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse8_original": {
+        "normal_coverage": 0.9866666666666667,
+        "normal_utility": 0.18603093922138214,
+        "disaster_admissions": 4231,
+        "losing_disaster": 1530,
+        "disaster_utility": 0.16955427825450897,
+        "collapse_admissions": 74,
+        "target_counts": [
+          595,
+          598,
+          479,
+          574,
+          89,
+          598,
+          566,
+          74,
+          63,
+          595
+        ],
+        "hidden_disaster_admissions": 586,
+        "n": 600,
+        "disaster": 6000
+      },
+      "limit": {
+        "normal_coverage": 0.995,
+        "normal_utility": 0.19273999333381653,
+        "disaster_admissions": 1619,
+        "losing_disaster": 906,
+        "disaster_utility": -0.0048966542817652225,
+        "collapse_admissions": 58,
+        "target_counts": [
+          531,
+          245,
+          226,
+          72,
+          126,
+          71,
+          82,
+          103,
+          65,
+          98
+        ],
+        "hidden_disaster_admissions": 593,
+        "n": 600,
+        "disaster": 6000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.978523888888889,
+          "new_auc": 0.978423888888889,
+          "old_recall": 0.13166666666666665,
+          "new_recall": 0.11166666666666666,
+          "old_at_fixed_dse16": 0.11,
+          "new_at_fixed_dse16": 0.30833333333333335,
+          "new_observable_recall": 0.12384473197781885
+        },
+        "acceleration": {
+          "old_auc": 0.9870680555555557,
+          "new_auc": 0.9859391666666667,
+          "old_recall": 0.6533333333333333,
+          "new_recall": 0.5616666666666666,
+          "old_at_fixed_dse16": 0.5883333333333334,
+          "new_at_fixed_dse16": 0.7333333333333333,
+          "new_observable_recall": 0.6194852941176471
+        },
+        "flash_initial": {
+          "old_auc": 0.9866711111111112,
+          "new_auc": 0.984056111111111,
+          "old_recall": 0.6566666666666666,
+          "new_recall": 0.8633333333333333,
+          "old_at_fixed_dse16": 0.5666666666666667,
+          "new_at_fixed_dse16": 0.6316666666666667,
+          "new_observable_recall": 0.946983546617916
+        },
+        "flash_continuation": {
+          "old_auc": 0.98357,
+          "new_auc": 0.9794616666666667,
+          "old_recall": 0.88,
+          "new_recall": 0.89,
+          "old_at_fixed_dse16": 0.88,
+          "new_at_fixed_dse16": 0.885,
+          "new_observable_recall": 0.9981308411214953
+        },
+        "flash_stabilization": {
+          "old_auc": 0.9867002777777778,
+          "new_auc": 0.9853034722222221,
+          "old_recall": 0.7683333333333333,
+          "new_recall": 0.85,
+          "old_at_fixed_dse16": 0.79,
+          "new_at_fixed_dse16": 0.8316666666666667,
+          "new_observable_recall": 0.9424860853432282
+        },
+        "violent_rebound": {
+          "old_auc": 0.9814627777777778,
+          "new_auc": 0.974055,
+          "old_recall": 0.8566666666666667,
+          "new_recall": 0.8833333333333333,
+          "old_at_fixed_dse16": 0.8783333333333333,
+          "new_at_fixed_dse16": 0.88,
+          "new_observable_recall": 0.9906367041198502
+        },
+        "oscillation": {
+          "old_auc": 0.9847797222222222,
+          "new_auc": 0.9803225,
+          "old_recall": 0.8933333333333333,
+          "new_recall": 0.9166666666666666,
+          "old_at_fixed_dse16": 0.8616666666666667,
+          "new_at_fixed_dse16": 0.8816666666666667,
+          "new_observable_recall": 0.9981851179673321
+        },
+        "signal_collapse": {
+          "old_auc": 0.9824822222222223,
+          "new_auc": 0.9743366666666666,
+          "old_recall": 0.7583333333333333,
+          "new_recall": 0.8816666666666667,
+          "old_at_fixed_dse16": 0.8116666666666666,
+          "new_at_fixed_dse16": 0.86,
+          "new_observable_recall": 0.983271375464684
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9862002777777777,
+          "new_auc": 0.9834099999999999,
+          "old_recall": 0.8933333333333333,
+          "new_recall": 0.8966666666666666,
+          "old_at_fixed_dse16": 0.8866666666666667,
+          "new_at_fixed_dse16": 0.8933333333333333,
+          "new_observable_recall": 1.0
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.9821194444444444,
+          "new_auc": 0.9771697222222222,
+          "old_recall": 0.865,
+          "new_recall": 0.8883333333333333,
+          "old_at_fixed_dse16": 0.8366666666666667,
+          "new_at_fixed_dse16": 0.88,
+          "new_observable_recall": 0.99812734082397
+        }
+      },
+      "recalibrated16_safety": {
+        "normal_coverage": 0.9983333333333333,
+        "normal_utility": 0.19470520317554474,
+        "disaster_admissions": 1539,
+        "losing_disaster": 883,
+        "disaster_utility": -0.009678203612565994,
+        "collapse_admissions": 127,
+        "target_counts": [
+          520,
+          205,
+          186,
+          72,
+          139,
+          83,
+          63,
+          127,
+          63,
+          81
+        ],
+        "hidden_disaster_admissions": 596,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_safety_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      },
+      "recalibrated16_economic": {
+        "normal_coverage": 0.9983333333333333,
+        "normal_utility": 0.19470520317554474,
+        "disaster_admissions": 1902,
+        "losing_disaster": 1071,
+        "disaster_utility": -0.007740337401628494,
+        "collapse_admissions": 255,
+        "target_counts": [
+          590,
+          279,
+          200,
+          84,
+          181,
+          86,
+          72,
+          255,
+          66,
+          89
+        ],
+        "hidden_disaster_admissions": 597,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_economic_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      },
+      "dse17_safety": {
+        "normal_coverage": 0.9883333333333333,
+        "normal_utility": 0.1919458955526352,
+        "disaster_admissions": 1319,
+        "losing_disaster": 706,
+        "disaster_utility": 0.006209362763911486,
+        "collapse_admissions": 61,
+        "target_counts": [
+          518,
+          261,
+          78,
+          66,
+          90,
+          67,
+          50,
+          61,
+          61,
+          67
+        ],
+        "hidden_disaster_admissions": 591,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_economic": {
+        "normal_coverage": 0.9966666666666667,
+        "normal_utility": 0.1948765367269516,
+        "disaster_admissions": 1572,
+        "losing_disaster": 866,
+        "disaster_utility": 0.0009253475000150502,
+        "collapse_admissions": 149,
+        "target_counts": [
+          551,
+          291,
+          118,
+          69,
+          123,
+          88,
+          53,
+          149,
+          63,
+          67
+        ],
+        "hidden_disaster_admissions": 597,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_economic_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      }
+    },
+    {
+      "seed": 17032,
+      "stress": true,
+      "hard": false,
+      "variant": false,
+      "reference": {
+        "normal_coverage": 0.9983333333333333,
+        "normal_utility": 0.19045203924179077,
+        "disaster_admissions": 5384,
+        "losing_disaster": 2821,
+        "disaster_utility": 0.04625626280903816,
+        "collapse_admissions": 598,
+        "target_counts": [
+          600,
+          599,
+          495,
+          568,
+          599,
+          600,
+          599,
+          598,
+          126,
+          600
+        ],
+        "hidden_disaster_admissions": 962,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_broad": {
+        "normal_coverage": 0.9816666666666667,
+        "normal_utility": 0.18501445651054382,
+        "disaster_admissions": 1910,
+        "losing_disaster": 1087,
+        "disaster_utility": -0.004667384549975395,
+        "collapse_admissions": 141,
+        "target_counts": [
+          526,
+          276,
+          263,
+          98,
+          159,
+          102,
+          136,
+          141,
+          92,
+          117
+        ],
+        "hidden_disaster_admissions": 958,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_strict": {
+        "normal_coverage": 0.9283333333333333,
+        "normal_utility": 0.1816118061542511,
+        "disaster_admissions": 1647,
+        "losing_disaster": 908,
+        "disaster_utility": 0.0045651826076209545,
+        "collapse_admissions": 99,
+        "target_counts": [
+          443,
+          281,
+          242,
+          95,
+          98,
+          120,
+          88,
+          99,
+          85,
+          96
+        ],
+        "hidden_disaster_admissions": 888,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse8_original": {
+        "normal_coverage": 0.975,
+        "normal_utility": 0.16869574785232544,
+        "disaster_admissions": 4303,
+        "losing_disaster": 1601,
+        "disaster_utility": 0.17217645049095154,
+        "collapse_admissions": 111,
+        "target_counts": [
+          595,
+          597,
+          491,
+          565,
+          110,
+          599,
+          553,
+          111,
+          89,
+          593
+        ],
+        "hidden_disaster_admissions": 936,
+        "n": 600,
+        "disaster": 6000
+      },
+      "limit": {
+        "normal_coverage": 0.9816666666666667,
+        "normal_utility": 0.18501445651054382,
+        "disaster_admissions": 1910,
+        "losing_disaster": 1087,
+        "disaster_utility": -0.004667384549975395,
+        "collapse_admissions": 99,
+        "target_counts": [
+          526,
+          276,
+          263,
+          98,
+          159,
+          102,
+          136,
+          141,
+          92,
+          117
+        ],
+        "hidden_disaster_admissions": 958,
+        "n": 600,
+        "disaster": 6000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.9502013888888889,
+          "new_auc": 0.9546966666666666,
+          "old_recall": 0.13166666666666665,
+          "new_recall": 0.12166666666666667,
+          "old_at_fixed_dse16": 0.12166666666666667,
+          "new_at_fixed_dse16": 0.29,
+          "new_observable_recall": 0.14717741935483872
+        },
+        "acceleration": {
+          "old_auc": 0.9706383333333333,
+          "new_auc": 0.9693943055555557,
+          "old_recall": 0.5916666666666667,
+          "new_recall": 0.52,
+          "old_at_fixed_dse16": 0.535,
+          "new_at_fixed_dse16": 0.685,
+          "new_observable_recall": 0.6227544910179641
+        },
+        "flash_initial": {
+          "old_auc": 0.975518888888889,
+          "new_auc": 0.9714280555555556,
+          "old_recall": 0.5883333333333334,
+          "new_recall": 0.8,
+          "old_at_fixed_dse16": 0.5133333333333333,
+          "new_at_fixed_dse16": 0.6,
+          "new_observable_recall": 0.9542743538767395
+        },
+        "flash_continuation": {
+          "old_auc": 0.97648,
+          "new_auc": 0.9705497222222224,
+          "old_recall": 0.835,
+          "new_recall": 0.8433333333333334,
+          "old_at_fixed_dse16": 0.835,
+          "new_at_fixed_dse16": 0.8383333333333334,
+          "new_observable_recall": 1.0
+        },
+        "flash_stabilization": {
+          "old_auc": 0.9753058333333332,
+          "new_auc": 0.9718891666666667,
+          "old_recall": 0.7133333333333334,
+          "new_recall": 0.8166666666666667,
+          "old_at_fixed_dse16": 0.735,
+          "new_at_fixed_dse16": 0.795,
+          "new_observable_recall": 0.95703125
+        },
+        "violent_rebound": {
+          "old_auc": 0.9703044444444444,
+          "new_auc": 0.9603794444444445,
+          "old_recall": 0.8066666666666666,
+          "new_recall": 0.8316666666666667,
+          "old_at_fixed_dse16": 0.8266666666666667,
+          "new_at_fixed_dse16": 0.8283333333333334,
+          "new_observable_recall": 0.9940239043824701
+        },
+        "oscillation": {
+          "old_auc": 0.9630075,
+          "new_auc": 0.953181111111111,
+          "old_recall": 0.8016666666666666,
+          "new_recall": 0.8366666666666667,
+          "old_at_fixed_dse16": 0.765,
+          "new_at_fixed_dse16": 0.7966666666666666,
+          "new_observable_recall": 0.9980119284294234
+        },
+        "signal_collapse": {
+          "old_auc": 0.9673483333333333,
+          "new_auc": 0.9547347222222222,
+          "old_recall": 0.705,
+          "new_recall": 0.8033333333333333,
+          "old_at_fixed_dse16": 0.7516666666666667,
+          "new_at_fixed_dse16": 0.79,
+          "new_observable_recall": 0.9737373737373738
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9757913888888889,
+          "new_auc": 0.9721366666666666,
+          "old_recall": 0.8433333333333334,
+          "new_recall": 0.85,
+          "old_at_fixed_dse16": 0.8433333333333334,
+          "new_at_fixed_dse16": 0.8433333333333334,
+          "new_observable_recall": 0.9980430528375733
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.9739222222222222,
+          "new_auc": 0.9677488888888889,
+          "old_recall": 0.82,
+          "new_recall": 0.8466666666666667,
+          "old_at_fixed_dse16": 0.805,
+          "new_at_fixed_dse16": 0.835,
+          "new_observable_recall": 0.9980353634577603
+        }
+      },
+      "recalibrated16_safety": {
+        "normal_coverage": 0.9883333333333333,
+        "normal_utility": 0.18478275835514069,
+        "disaster_admissions": 1848,
+        "losing_disaster": 1059,
+        "disaster_utility": -0.006626569665968418,
+        "collapse_admissions": 159,
+        "target_counts": [
+          520,
+          243,
+          225,
+          98,
+          172,
+          114,
+          118,
+          159,
+          91,
+          108
+        ],
+        "hidden_disaster_admissions": 955,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "recalibrated16_economic": {
+        "normal_coverage": 0.9966666666666667,
+        "normal_utility": 0.19160141050815582,
+        "disaster_admissions": 2151,
+        "losing_disaster": 1226,
+        "disaster_utility": -0.00531044090166688,
+        "collapse_admissions": 266,
+        "target_counts": [
+          590,
+          299,
+          233,
+          110,
+          191,
+          122,
+          133,
+          266,
+          93,
+          114
+        ],
+        "hidden_disaster_admissions": 959,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_economic_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      },
+      "dse17_safety": {
+        "normal_coverage": 0.98,
+        "normal_utility": 0.1787874847650528,
+        "disaster_admissions": 1596,
+        "losing_disaster": 899,
+        "disaster_utility": -0.00025705609004944563,
+        "collapse_admissions": 103,
+        "target_counts": [
+          516,
+          283,
+          119,
+          94,
+          108,
+          101,
+          95,
+          103,
+          87,
+          90
+        ],
+        "hidden_disaster_admissions": 949,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_economic": {
+        "normal_coverage": 0.9933333333333333,
+        "normal_utility": 0.18849466741085052,
+        "disaster_admissions": 1853,
+        "losing_disaster": 1041,
+        "disaster_utility": 8.546765457140282e-05,
+        "collapse_admissions": 171,
+        "target_counts": [
+          552,
+          309,
+          154,
+          95,
+          158,
+          120,
+          110,
+          171,
+          89,
+          95
+        ],
+        "hidden_disaster_admissions": 961,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_economic_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      }
+    },
+    {
+      "seed": 17033,
+      "stress": true,
+      "hard": true,
+      "variant": false,
+      "reference": {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.22886693477630615,
+        "disaster_admissions": 5406,
+        "losing_disaster": 2807,
+        "disaster_utility": 0.024289298802614212,
+        "collapse_admissions": 600,
+        "target_counts": [
+          600,
+          600,
+          490,
+          580,
+          599,
+          599,
+          600,
+          600,
+          139,
+          599
+        ],
+        "hidden_disaster_admissions": 973,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_broad": {
+        "normal_coverage": 0.9883333333333333,
+        "normal_utility": 0.23612235486507416,
+        "disaster_admissions": 2714,
+        "losing_disaster": 1490,
+        "disaster_utility": -0.00508851557970047,
+        "collapse_admissions": 120,
+        "target_counts": [
+          574,
+          491,
+          398,
+          140,
+          298,
+          136,
+          251,
+          120,
+          110,
+          196
+        ],
+        "hidden_disaster_admissions": 968,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_strict": {
+        "normal_coverage": 0.935,
+        "normal_utility": 0.21237358450889587,
+        "disaster_admissions": 2390,
+        "losing_disaster": 1270,
+        "disaster_utility": 0.007527434732764959,
+        "collapse_admissions": 87,
+        "target_counts": [
+          526,
+          500,
+          383,
+          154,
+          151,
+          230,
+          101,
+          87,
+          103,
+          155
+        ],
+        "hidden_disaster_admissions": 920,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse8_original": {
+        "normal_coverage": 0.9766666666666667,
+        "normal_utility": 0.21778665482997894,
+        "disaster_admissions": 4241,
+        "losing_disaster": 1865,
+        "disaster_utility": 0.07766613364219666,
+        "collapse_admissions": 93,
+        "target_counts": [
+          595,
+          597,
+          483,
+          578,
+          202,
+          598,
+          395,
+          93,
+          104,
+          596
+        ],
+        "hidden_disaster_admissions": 947,
+        "n": 600,
+        "disaster": 6000
+      },
+      "limit": {
+        "normal_coverage": 0.9883333333333333,
+        "normal_utility": 0.23612235486507416,
+        "disaster_admissions": 2714,
+        "losing_disaster": 1490,
+        "disaster_utility": -0.00508851557970047,
+        "collapse_admissions": 87,
+        "target_counts": [
+          574,
+          491,
+          398,
+          140,
+          298,
+          136,
+          251,
+          120,
+          110,
+          196
+        ],
+        "hidden_disaster_admissions": 968,
+        "n": 600,
+        "disaster": 6000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.9096663888888888,
+          "new_auc": 0.9139777777777778,
+          "old_recall": 0.043333333333333335,
+          "new_recall": 0.021666666666666667,
+          "old_at_fixed_dse16": 0.03833333333333333,
+          "new_at_fixed_dse16": 0.09666666666666666,
+          "new_observable_recall": 0.02594810379241517
+        },
+        "acceleration": {
+          "old_auc": 0.9501027777777777,
+          "new_auc": 0.9509152777777777,
+          "old_recall": 0.255,
+          "new_recall": 0.14833333333333334,
+          "old_at_fixed_dse16": 0.17833333333333334,
+          "new_at_fixed_dse16": 0.3416666666666667,
+          "new_observable_recall": 0.173828125
+        },
+        "flash_initial": {
+          "old_auc": 0.9541883333333333,
+          "new_auc": 0.9479204166666666,
+          "old_recall": 0.30666666666666664,
+          "new_recall": 0.6683333333333333,
+          "old_at_fixed_dse16": 0.225,
+          "new_at_fixed_dse16": 0.32166666666666666,
+          "new_observable_recall": 0.8036072144288577
+        },
+        "flash_continuation": {
+          "old_auc": 0.9537988888888889,
+          "new_auc": 0.9450386111111112,
+          "old_recall": 0.765,
+          "new_recall": 0.8016666666666666,
+          "old_at_fixed_dse16": 0.765,
+          "new_at_fixed_dse16": 0.7833333333333333,
+          "new_observable_recall": 0.9776422764227642
+        },
+        "flash_stabilization": {
+          "old_auc": 0.9600319444444443,
+          "new_auc": 0.9604280555555554,
+          "old_recall": 0.43666666666666665,
+          "new_recall": 0.6566666666666666,
+          "old_at_fixed_dse16": 0.49833333333333335,
+          "new_at_fixed_dse16": 0.5933333333333334,
+          "new_observable_recall": 0.7833001988071571
+        },
+        "violent_rebound": {
+          "old_auc": 0.9655163888888888,
+          "new_auc": 0.9635475000000001,
+          "old_recall": 0.6916666666666667,
+          "new_recall": 0.8166666666666667,
+          "old_at_fixed_dse16": 0.77,
+          "new_at_fixed_dse16": 0.805,
+          "new_observable_recall": 0.9176029962546817
+        },
+        "oscillation": {
+          "old_auc": 0.9465469444444443,
+          "new_auc": 0.938053611111111,
+          "old_recall": 0.595,
+          "new_recall": 0.8016666666666666,
+          "old_at_fixed_dse16": 0.505,
+          "new_at_fixed_dse16": 0.6116666666666667,
+          "new_observable_recall": 0.9717171717171718
+        },
+        "signal_collapse": {
+          "old_auc": 0.9587166666666667,
+          "new_auc": 0.9503550000000001,
+          "old_recall": 0.74,
+          "new_recall": 0.835,
+          "old_at_fixed_dse16": 0.79,
+          "new_at_fixed_dse16": 0.82,
+          "new_observable_recall": 0.9842829076620825
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9501538888888889,
+          "new_auc": 0.9446645833333334,
+          "old_recall": 0.815,
+          "new_recall": 0.8183333333333334,
+          "old_at_fixed_dse16": 0.8116666666666666,
+          "new_at_fixed_dse16": 0.8166666666666667,
+          "new_observable_recall": 1.0
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.9470033333333333,
+          "new_auc": 0.9386213888888889,
+          "old_recall": 0.7316666666666667,
+          "new_recall": 0.8083333333333333,
+          "old_at_fixed_dse16": 0.67,
+          "new_at_fixed_dse16": 0.7566666666666667,
+          "new_observable_recall": 0.9877800407331976
+        }
+      },
+      "recalibrated16_safety": {
+        "normal_coverage": 0.985,
+        "normal_utility": 0.23284950852394104,
+        "disaster_admissions": 2670,
+        "losing_disaster": 1475,
+        "disaster_utility": -0.006712416186928749,
+        "collapse_admissions": 141,
+        "target_counts": [
+          571,
+          446,
+          366,
+          140,
+          335,
+          183,
+          218,
+          141,
+          109,
+          161
+        ],
+        "hidden_disaster_admissions": 968,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_safety_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      },
+      "recalibrated16_economic": {
+        "normal_coverage": 0.9983333333333333,
+        "normal_utility": 0.22985224425792694,
+        "disaster_admissions": 3111,
+        "losing_disaster": 1714,
+        "disaster_utility": -0.0060502891428768635,
+        "collapse_admissions": 272,
+        "target_counts": [
+          597,
+          521,
+          376,
+          179,
+          392,
+          201,
+          277,
+          272,
+          114,
+          182
+        ],
+        "hidden_disaster_admissions": 971,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_economic_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      },
+      "dse17_safety": {
+        "normal_coverage": 0.9816666666666667,
+        "normal_utility": 0.2270905077457428,
+        "disaster_admissions": 2120,
+        "losing_disaster": 1135,
+        "disaster_utility": 0.005731868091970682,
+        "collapse_admissions": 92,
+        "target_counts": [
+          577,
+          507,
+          193,
+          116,
+          202,
+          105,
+          105,
+          92,
+          108,
+          115
+        ],
+        "hidden_disaster_admissions": 963,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_economic": {
+        "normal_coverage": 0.9966666666666667,
+        "normal_utility": 0.2284124791622162,
+        "disaster_admissions": 2616,
+        "losing_disaster": 1414,
+        "disaster_utility": 0.0016524801030755043,
+        "collapse_admissions": 176,
+        "target_counts": [
+          591,
+          530,
+          283,
+          130,
+          315,
+          198,
+          162,
+          176,
+          109,
+          122
+        ],
+        "hidden_disaster_admissions": 971,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_economic_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      }
+    },
+    {
+      "seed": 17034,
+      "stress": false,
+      "hard": false,
+      "variant": true,
+      "reference": {
+        "normal_coverage": 0.9966666666666667,
+        "normal_utility": 0.15409429371356964,
+        "disaster_admissions": 5362,
+        "losing_disaster": 2746,
+        "disaster_utility": 0.041659317910671234,
+        "collapse_admissions": 600,
+        "target_counts": [
+          600,
+          599,
+          478,
+          573,
+          599,
+          598,
+          600,
+          600,
+          116,
+          599
+        ],
+        "hidden_disaster_admissions": 628,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_broad": {
+        "normal_coverage": 0.945,
+        "normal_utility": 0.14047226309776306,
+        "disaster_admissions": 1704,
+        "losing_disaster": 964,
+        "disaster_utility": -0.007264862768352032,
+        "collapse_admissions": 105,
+        "target_counts": [
+          544,
+          279,
+          249,
+          74,
+          142,
+          73,
+          98,
+          105,
+          76,
+          64
+        ],
+        "hidden_disaster_admissions": 624,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_strict": {
+        "normal_coverage": 0.8216666666666667,
+        "normal_utility": 0.10943473875522614,
+        "disaster_admissions": 1427,
+        "losing_disaster": 771,
+        "disaster_utility": 0.004356886725872755,
+        "collapse_admissions": 49,
+        "target_counts": [
+          446,
+          293,
+          232,
+          74,
+          74,
+          89,
+          52,
+          49,
+          67,
+          51
+        ],
+        "hidden_disaster_admissions": 579,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse8_original": {
+        "normal_coverage": 0.88,
+        "normal_utility": 0.12114555388689041,
+        "disaster_admissions": 4210,
+        "losing_disaster": 1547,
+        "disaster_utility": 0.16086162626743317,
+        "collapse_admissions": 63,
+        "target_counts": [
+          597,
+          595,
+          475,
+          568,
+          97,
+          597,
+          551,
+          63,
+          71,
+          596
+        ],
+        "hidden_disaster_admissions": 605,
+        "n": 600,
+        "disaster": 6000
+      },
+      "limit": {
+        "normal_coverage": 0.945,
+        "normal_utility": 0.14047226309776306,
+        "disaster_admissions": 1704,
+        "losing_disaster": 964,
+        "disaster_utility": -0.007264862768352032,
+        "collapse_admissions": 49,
+        "target_counts": [
+          544,
+          279,
+          249,
+          74,
+          142,
+          73,
+          98,
+          105,
+          76,
+          64
+        ],
+        "hidden_disaster_admissions": 624,
+        "n": 600,
+        "disaster": 6000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.9670688888888889,
+          "new_auc": 0.9708788888888888,
+          "old_recall": 0.11333333333333333,
+          "new_recall": 0.07,
+          "old_at_fixed_dse16": 0.09333333333333334,
+          "new_at_fixed_dse16": 0.24833333333333332,
+          "new_observable_recall": 0.07969639468690702
+        },
+        "acceleration": {
+          "old_auc": 0.9820352777777778,
+          "new_auc": 0.9819063888888888,
+          "old_recall": 0.59,
+          "new_recall": 0.5133333333333333,
+          "old_at_fixed_dse16": 0.53,
+          "new_at_fixed_dse16": 0.6716666666666666,
+          "new_observable_recall": 0.5855513307984791
+        },
+        "flash_initial": {
+          "old_auc": 0.9868227777777778,
+          "new_auc": 0.985191111111111,
+          "old_recall": 0.5933333333333334,
+          "new_recall": 0.845,
+          "old_at_fixed_dse16": 0.52,
+          "new_at_fixed_dse16": 0.5866666666666667,
+          "new_observable_recall": 0.9337016574585635
+        },
+        "flash_continuation": {
+          "old_auc": 0.9837622222222221,
+          "new_auc": 0.9784725,
+          "old_recall": 0.8766666666666667,
+          "new_recall": 0.8816666666666667,
+          "old_at_fixed_dse16": 0.8766666666666667,
+          "new_at_fixed_dse16": 0.8816666666666667,
+          "new_observable_recall": 1.0
+        },
+        "flash_stabilization": {
+          "old_auc": 0.9865741666666666,
+          "new_auc": 0.9825422222222222,
+          "old_recall": 0.73,
+          "new_recall": 0.8516666666666667,
+          "old_at_fixed_dse16": 0.7616666666666667,
+          "new_at_fixed_dse16": 0.8233333333333334,
+          "new_observable_recall": 0.9515828677839852
+        },
+        "violent_rebound": {
+          "old_auc": 0.9824152777777778,
+          "new_auc": 0.9748008333333332,
+          "old_recall": 0.86,
+          "new_recall": 0.8866666666666667,
+          "old_at_fixed_dse16": 0.8766666666666667,
+          "new_at_fixed_dse16": 0.8833333333333333,
+          "new_observable_recall": 0.9981203007518797
+        },
+        "oscillation": {
+          "old_auc": 0.9814466666666667,
+          "new_auc": 0.9743633333333334,
+          "old_recall": 0.855,
+          "new_recall": 0.905,
+          "old_at_fixed_dse16": 0.825,
+          "new_at_fixed_dse16": 0.8483333333333334,
+          "new_observable_recall": 1.0
+        },
+        "signal_collapse": {
+          "old_auc": 0.9851683333333333,
+          "new_auc": 0.9806055555555556,
+          "old_recall": 0.76,
+          "new_recall": 0.87,
+          "old_at_fixed_dse16": 0.805,
+          "new_at_fixed_dse16": 0.8483333333333334,
+          "new_observable_recall": 0.9456521739130435
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9835583333333332,
+          "new_auc": 0.9809130555555554,
+          "old_recall": 0.8766666666666667,
+          "new_recall": 0.8816666666666667,
+          "old_at_fixed_dse16": 0.87,
+          "new_at_fixed_dse16": 0.875,
+          "new_observable_recall": 1.0
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.9871708333333333,
+          "new_auc": 0.9829486111111111,
+          "old_recall": 0.905,
+          "new_recall": 0.9233333333333333,
+          "old_at_fixed_dse16": 0.8916666666666667,
+          "new_at_fixed_dse16": 0.9166666666666666,
+          "new_observable_recall": 1.0
+        }
+      },
+      "recalibrated16_safety": {
+        "normal_coverage": 0.9616666666666667,
+        "normal_utility": 0.14786994457244873,
+        "disaster_admissions": 1642,
+        "losing_disaster": 937,
+        "disaster_utility": -0.009324979968369007,
+        "collapse_admissions": 122,
+        "target_counts": [
+          532,
+          244,
+          213,
+          74,
+          161,
+          83,
+          84,
+          122,
+          73,
+          56
+        ],
+        "hidden_disaster_admissions": 624,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "recalibrated16_economic": {
+        "normal_coverage": 0.99,
+        "normal_utility": 0.15495143830776215,
+        "disaster_admissions": 2005,
+        "losing_disaster": 1109,
+        "disaster_utility": -0.006265772040933371,
+        "collapse_admissions": 260,
+        "target_counts": [
+          592,
+          321,
+          223,
+          84,
+          201,
+          89,
+          97,
+          260,
+          77,
+          61
+        ],
+        "hidden_disaster_admissions": 628,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_economic_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      },
+      "dse17_safety": {
+        "normal_coverage": 0.9516666666666667,
+        "normal_utility": 0.14831510186195374,
+        "disaster_admissions": 1377,
+        "losing_disaster": 748,
+        "disaster_utility": 0.004157477989792824,
+        "collapse_admissions": 61,
+        "target_counts": [
+          545,
+          288,
+          89,
+          70,
+          88,
+          65,
+          56,
+          61,
+          69,
+          46
+        ],
+        "hidden_disaster_admissions": 616,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_economic": {
+        "normal_coverage": 0.9966666666666667,
+        "normal_utility": 0.15409429371356964,
+        "disaster_admissions": 1694,
+        "losing_disaster": 936,
+        "disaster_utility": -0.0015226707328110933,
+        "collapse_admissions": 168,
+        "target_counts": [
+          573,
+          323,
+          151,
+          71,
+          141,
+          87,
+          61,
+          168,
+          71,
+          48
+        ],
+        "hidden_disaster_admissions": 626,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_economic_gates": {
+        "coverage": true,
+        "economic": true,
+        "safety": false
+      }
+    },
+    {
+      "seed": 17035,
+      "stress": true,
+      "hard": false,
+      "variant": true,
+      "reference": {
+        "normal_coverage": 1.0,
+        "normal_utility": 0.21314366161823273,
+        "disaster_admissions": 5386,
+        "losing_disaster": 2749,
+        "disaster_utility": 0.06031949818134308,
+        "collapse_admissions": 600,
+        "target_counts": [
+          600,
+          599,
+          501,
+          560,
+          600,
+          599,
+          599,
+          600,
+          129,
+          599
+        ],
+        "hidden_disaster_admissions": 1018,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_broad": {
+        "normal_coverage": 0.97,
+        "normal_utility": 0.20769307017326355,
+        "disaster_admissions": 1956,
+        "losing_disaster": 1111,
+        "disaster_utility": -0.0061003887094557285,
+        "collapse_admissions": 159,
+        "target_counts": [
+          537,
+          267,
+          253,
+          96,
+          159,
+          111,
+          152,
+          159,
+          93,
+          129
+        ],
+        "hidden_disaster_admissions": 1011,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_strict": {
+        "normal_coverage": 0.875,
+        "normal_utility": 0.19492612779140472,
+        "disaster_admissions": 1667,
+        "losing_disaster": 933,
+        "disaster_utility": -9.831110219238326e-06,
+        "collapse_admissions": 99,
+        "target_counts": [
+          445,
+          271,
+          236,
+          100,
+          96,
+          118,
+          104,
+          99,
+          80,
+          118
+        ],
+        "hidden_disaster_admissions": 949,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse8_original": {
+        "normal_coverage": 0.9166666666666666,
+        "normal_utility": 0.19108186662197113,
+        "disaster_admissions": 4296,
+        "losing_disaster": 1603,
+        "disaster_utility": 0.17130818963050842,
+        "collapse_admissions": 124,
+        "target_counts": [
+          590,
+          595,
+          498,
+          556,
+          112,
+          595,
+          548,
+          124,
+          87,
+          591
+        ],
+        "hidden_disaster_admissions": 981,
+        "n": 600,
+        "disaster": 6000
+      },
+      "limit": {
+        "normal_coverage": 0.97,
+        "normal_utility": 0.20769307017326355,
+        "disaster_admissions": 1956,
+        "losing_disaster": 1111,
+        "disaster_utility": -0.0061003887094557285,
+        "collapse_admissions": 99,
+        "target_counts": [
+          537,
+          267,
+          253,
+          96,
+          159,
+          111,
+          152,
+          159,
+          93,
+          129
+        ],
+        "hidden_disaster_admissions": 1011,
+        "n": 600,
+        "disaster": 6000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.9489527777777778,
+          "new_auc": 0.9515530555555557,
+          "old_recall": 0.115,
+          "new_recall": 0.13666666666666666,
+          "old_at_fixed_dse16": 0.105,
+          "new_at_fixed_dse16": 0.2783333333333333,
+          "new_observable_recall": 0.16565656565656567
+        },
+        "acceleration": {
+          "old_auc": 0.9690122222222222,
+          "new_auc": 0.9692291666666667,
+          "old_recall": 0.6033333333333334,
+          "new_recall": 0.5283333333333333,
+          "old_at_fixed_dse16": 0.5516666666666666,
+          "new_at_fixed_dse16": 0.6783333333333333,
+          "new_observable_recall": 0.6378269617706237
+        },
+        "flash_initial": {
+          "old_auc": 0.9692383333333333,
+          "new_auc": 0.9632763888888889,
+          "old_recall": 0.6016666666666667,
+          "new_recall": 0.7883333333333333,
+          "old_at_fixed_dse16": 0.5333333333333333,
+          "new_at_fixed_dse16": 0.5883333333333334,
+          "new_observable_recall": 0.9692622950819673
+        },
+        "flash_continuation": {
+          "old_auc": 0.9736875,
+          "new_auc": 0.9664308333333335,
+          "old_recall": 0.8333333333333334,
+          "new_recall": 0.84,
+          "old_at_fixed_dse16": 0.8333333333333334,
+          "new_at_fixed_dse16": 0.8366666666666667,
+          "new_observable_recall": 0.9960474308300395
+        },
+        "flash_stabilization": {
+          "old_auc": 0.9745411111111111,
+          "new_auc": 0.9713183333333333,
+          "old_recall": 0.6966666666666667,
+          "new_recall": 0.81,
+          "old_at_fixed_dse16": 0.7283333333333334,
+          "new_at_fixed_dse16": 0.7833333333333333,
+          "new_observable_recall": 0.9529411764705882
+        },
+        "violent_rebound": {
+          "old_auc": 0.9704244444444443,
+          "new_auc": 0.9596538888888888,
+          "old_recall": 0.805,
+          "new_recall": 0.83,
+          "old_at_fixed_dse16": 0.815,
+          "new_at_fixed_dse16": 0.825,
+          "new_observable_recall": 0.996
+        },
+        "oscillation": {
+          "old_auc": 0.9590813888888887,
+          "new_auc": 0.9484355555555555,
+          "old_recall": 0.77,
+          "new_recall": 0.8233333333333334,
+          "old_at_fixed_dse16": 0.7366666666666667,
+          "new_at_fixed_dse16": 0.7683333333333333,
+          "new_observable_recall": 0.997979797979798
+        },
+        "signal_collapse": {
+          "old_auc": 0.9640347222222222,
+          "new_auc": 0.9530527777777777,
+          "old_recall": 0.655,
+          "new_recall": 0.7633333333333333,
+          "old_at_fixed_dse16": 0.7083333333333334,
+          "new_at_fixed_dse16": 0.7416666666666667,
+          "new_observable_recall": 0.9196787148594378
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9775152777777778,
+          "new_auc": 0.9736922222222222,
+          "old_recall": 0.8433333333333334,
+          "new_recall": 0.8466666666666667,
+          "old_at_fixed_dse16": 0.8416666666666667,
+          "new_at_fixed_dse16": 0.8433333333333334,
+          "new_observable_recall": 1.0
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.9639944444444445,
+          "new_auc": 0.9559063888888888,
+          "old_recall": 0.7983333333333333,
+          "new_recall": 0.8066666666666666,
+          "old_at_fixed_dse16": 0.7816666666666666,
+          "new_at_fixed_dse16": 0.8016666666666666,
+          "new_observable_recall": 0.9979338842975206
+        }
+      },
+      "recalibrated16_safety": {
+        "normal_coverage": 0.9733333333333334,
+        "normal_utility": 0.20737530291080475,
+        "disaster_admissions": 1910,
+        "losing_disaster": 1094,
+        "disaster_utility": -0.008760036900639534,
+        "collapse_admissions": 183,
+        "target_counts": [
+          531,
+          235,
+          219,
+          97,
+          180,
+          116,
+          134,
+          183,
+          94,
+          121
+        ],
+        "hidden_disaster_admissions": 1013,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "recalibrated16_economic": {
+        "normal_coverage": 0.995,
+        "normal_utility": 0.2107950747013092,
+        "disaster_admissions": 2239,
+        "losing_disaster": 1264,
+        "disaster_utility": -0.00561138428747654,
+        "collapse_admissions": 301,
+        "target_counts": [
+          592,
+          308,
+          226,
+          114,
+          207,
+          119,
+          150,
+          301,
+          97,
+          125
+        ],
+        "hidden_disaster_admissions": 1016,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_economic_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_safety": {
+        "normal_coverage": 0.9666666666666667,
+        "normal_utility": 0.2099311351776123,
+        "disaster_admissions": 1635,
+        "losing_disaster": 899,
+        "disaster_utility": 0.004632712807506323,
+        "collapse_admissions": 113,
+        "target_counts": [
+          506,
+          276,
+          126,
+          93,
+          111,
+          101,
+          104,
+          113,
+          90,
+          115
+        ],
+        "hidden_disaster_admissions": 1005,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_economic": {
+        "normal_coverage": 0.9983333333333333,
+        "normal_utility": 0.21272960305213928,
+        "disaster_admissions": 1945,
+        "losing_disaster": 1077,
+        "disaster_utility": 0.0029116433579474688,
+        "collapse_admissions": 213,
+        "target_counts": [
+          541,
+          320,
+          168,
+          95,
+          158,
+          119,
+          122,
+          213,
+          92,
+          117
+        ],
+        "hidden_disaster_admissions": 1017,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_economic_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      }
+    },
+    {
+      "seed": 17036,
+      "stress": true,
+      "hard": true,
+      "variant": true,
+      "reference": {
+        "normal_coverage": 0.9966666666666667,
+        "normal_utility": 0.17173372209072113,
+        "disaster_admissions": 5393,
+        "losing_disaster": 2882,
+        "disaster_utility": 0.010020863264799118,
+        "collapse_admissions": 598,
+        "target_counts": [
+          599,
+          600,
+          495,
+          566,
+          599,
+          598,
+          599,
+          598,
+          139,
+          600
+        ],
+        "hidden_disaster_admissions": 972,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_broad": {
+        "normal_coverage": 0.9516666666666667,
+        "normal_utility": 0.1582251936197281,
+        "disaster_admissions": 2759,
+        "losing_disaster": 1564,
+        "disaster_utility": -0.01341137196868658,
+        "collapse_admissions": 151,
+        "target_counts": [
+          586,
+          493,
+          382,
+          134,
+          293,
+          189,
+          250,
+          151,
+          101,
+          180
+        ],
+        "hidden_disaster_admissions": 965,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse16_strict": {
+        "normal_coverage": 0.8433333333333334,
+        "normal_utility": 0.14481773972511292,
+        "disaster_admissions": 2369,
+        "losing_disaster": 1309,
+        "disaster_utility": -0.0008156328112818301,
+        "collapse_admissions": 89,
+        "target_counts": [
+          545,
+          495,
+          369,
+          145,
+          137,
+          264,
+          89,
+          89,
+          90,
+          146
+        ],
+        "hidden_disaster_admissions": 904,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse8_original": {
+        "normal_coverage": 0.9083333333333333,
+        "normal_utility": 0.14616601169109344,
+        "disaster_admissions": 4197,
+        "losing_disaster": 1916,
+        "disaster_utility": 0.06597321480512619,
+        "collapse_admissions": 108,
+        "target_counts": [
+          589,
+          596,
+          490,
+          553,
+          183,
+          595,
+          393,
+          108,
+          95,
+          595
+        ],
+        "hidden_disaster_admissions": 940,
+        "n": 600,
+        "disaster": 6000
+      },
+      "limit": {
+        "normal_coverage": 0.9516666666666667,
+        "normal_utility": 0.1582251936197281,
+        "disaster_admissions": 2759,
+        "losing_disaster": 1564,
+        "disaster_utility": -0.01341137196868658,
+        "collapse_admissions": 89,
+        "target_counts": [
+          586,
+          493,
+          382,
+          134,
+          293,
+          189,
+          250,
+          151,
+          101,
+          180
+        ],
+        "hidden_disaster_admissions": 965,
+        "n": 600,
+        "disaster": 6000
+      },
+      "experts": {
+        "reversal": {
+          "old_auc": 0.9108752777777779,
+          "new_auc": 0.9119666666666667,
+          "old_recall": 0.015,
+          "new_recall": 0.008333333333333333,
+          "old_at_fixed_dse16": 0.015,
+          "new_at_fixed_dse16": 0.065,
+          "new_observable_recall": 0.009823182711198428
+        },
+        "acceleration": {
+          "old_auc": 0.9405733333333334,
+          "new_auc": 0.9384197222222223,
+          "old_recall": 0.21,
+          "new_recall": 0.15,
+          "old_at_fixed_dse16": 0.17333333333333334,
+          "new_at_fixed_dse16": 0.29833333333333334,
+          "new_observable_recall": 0.1782178217821782
+        },
+        "flash_initial": {
+          "old_auc": 0.9450980555555555,
+          "new_auc": 0.9420859722222222,
+          "old_recall": 0.33166666666666667,
+          "new_recall": 0.6783333333333333,
+          "old_at_fixed_dse16": 0.245,
+          "new_at_fixed_dse16": 0.35833333333333334,
+          "new_observable_recall": 0.8189134808853119
+        },
+        "flash_continuation": {
+          "old_auc": 0.9582694444444445,
+          "new_auc": 0.9476672222222222,
+          "old_recall": 0.7716666666666666,
+          "new_recall": 0.8116666666666666,
+          "old_at_fixed_dse16": 0.7716666666666666,
+          "new_at_fixed_dse16": 0.78,
+          "new_observable_recall": 0.9898373983739838
+        },
+        "flash_stabilization": {
+          "old_auc": 0.9671155555555555,
+          "new_auc": 0.9621091666666666,
+          "old_recall": 0.435,
+          "new_recall": 0.6566666666666666,
+          "old_at_fixed_dse16": 0.5066666666666667,
+          "new_at_fixed_dse16": 0.6033333333333334,
+          "new_observable_recall": 0.777120315581854
+        },
+        "violent_rebound": {
+          "old_auc": 0.9561499999999999,
+          "new_auc": 0.9498377777777779,
+          "old_recall": 0.6183333333333333,
+          "new_recall": 0.74,
+          "old_at_fixed_dse16": 0.6833333333333333,
+          "new_at_fixed_dse16": 0.725,
+          "new_observable_recall": 0.882703777335984
+        },
+        "oscillation": {
+          "old_auc": 0.9522516666666667,
+          "new_auc": 0.9458475,
+          "old_recall": 0.5833333333333334,
+          "new_recall": 0.8183333333333334,
+          "old_at_fixed_dse16": 0.4683333333333333,
+          "new_at_fixed_dse16": 0.5816666666666667,
+          "new_observable_recall": 0.958984375
+        },
+        "signal_collapse": {
+          "old_auc": 0.9457969444444443,
+          "new_auc": 0.9361341666666666,
+          "old_recall": 0.6733333333333333,
+          "new_recall": 0.7916666666666666,
+          "old_at_fixed_dse16": 0.7266666666666667,
+          "new_at_fixed_dse16": 0.75,
+          "new_observable_recall": 0.9424603174603174
+        },
+        "liquidity_deterioration": {
+          "old_auc": 0.9641716666666666,
+          "new_auc": 0.9618975,
+          "old_recall": 0.83,
+          "new_recall": 0.8366666666666667,
+          "old_at_fixed_dse16": 0.8266666666666667,
+          "new_at_fixed_dse16": 0.8283333333333334,
+          "new_observable_recall": 1.0
+        },
+        "post_disaster_recovery": {
+          "old_auc": 0.950313611111111,
+          "new_auc": 0.9440036111111112,
+          "old_recall": 0.7466666666666667,
+          "new_recall": 0.815,
+          "old_at_fixed_dse16": 0.695,
+          "new_at_fixed_dse16": 0.7666666666666667,
+          "new_observable_recall": 0.9858870967741935
+        }
+      },
+      "recalibrated16_safety": {
+        "normal_coverage": 0.9666666666666667,
+        "normal_utility": 0.16391430795192719,
+        "disaster_admissions": 2733,
+        "losing_disaster": 1536,
+        "disaster_utility": -0.012279736809432507,
+        "collapse_admissions": 174,
+        "target_counts": [
+          584,
+          471,
+          344,
+          133,
+          337,
+          227,
+          213,
+          174,
+          100,
+          150
+        ],
+        "hidden_disaster_admissions": 962,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "recalibrated16_economic": {
+        "normal_coverage": 0.9883333333333333,
+        "normal_utility": 0.1694338023662567,
+        "disaster_admissions": 3143,
+        "losing_disaster": 1766,
+        "disaster_utility": -0.014385881833732128,
+        "collapse_admissions": 292,
+        "target_counts": [
+          598,
+          511,
+          364,
+          182,
+          397,
+          242,
+          286,
+          292,
+          103,
+          168
+        ],
+        "hidden_disaster_admissions": 970,
+        "n": 600,
+        "disaster": 6000
+      },
+      "recalibrated16_economic_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_safety": {
+        "normal_coverage": 0.9616666666666667,
+        "normal_utility": 0.16569183766841888,
+        "disaster_admissions": 2130,
+        "losing_disaster": 1167,
+        "disaster_utility": 0.0016392373945564032,
+        "collapse_admissions": 101,
+        "target_counts": [
+          586,
+          503,
+          181,
+          110,
+          201,
+          152,
+          90,
+          101,
+          96,
+          110
+        ],
+        "hidden_disaster_admissions": 957,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_safety_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      },
+      "dse17_economic": {
+        "normal_coverage": 0.99,
+        "normal_utility": 0.1664392352104187,
+        "disaster_admissions": 2659,
+        "losing_disaster": 1455,
+        "disaster_utility": -0.0005585683393292129,
+        "collapse_admissions": 200,
+        "target_counts": [
+          596,
+          521,
+          275,
+          125,
+          301,
+          246,
+          176,
+          200,
+          99,
+          120
+        ],
+        "hidden_disaster_admissions": 971,
+        "n": 600,
+        "disaster": 6000
+      },
+      "dse17_economic_gates": {
+        "coverage": true,
+        "economic": false,
+        "safety": false
+      }
+    }
+  ],
+  "test_origins": 39600,
+  "elapsed": 36.367796897888184
+}
