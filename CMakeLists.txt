@@ -83,7 +83,7 @@ if(TB_BUILD_SHADOW)
 
   # M10 read-only shadow service boundary: no broker/order-submission link graph.
   add_library(tb_shadow_service STATIC src/runtime/shadow_service.c
-    src/runtime/shadow_journal.c)
+    src/runtime/shadow_journal.c src/runtime/shadow_replay.c)
   target_include_directories(tb_shadow_service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
   target_link_libraries(tb_shadow_service PUBLIC tb_shadow m)
   add_executable(trading_bot_shadow src/app/shadow_main.c)
@@ -105,6 +105,10 @@ if(TB_BUILD_SHADOW)
     if(Python3_Interpreter_FOUND)
       add_test(NAME shadow_service_cli_contracts COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/shadow_service_cli_test.py"
+        "$<TARGET_FILE:trading_bot_shadow>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+      add_test(NAME shadow_replay_cli_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/shadow_replay_cli_test.py"
         "$<TARGET_FILE:trading_bot_shadow>"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
       add_test(NAME m09_security_contracts COMMAND "${Python3_EXECUTABLE}"
@@ -920,6 +924,9 @@ if(TB_BUILD_SHADOW)
   target_link_libraries(tb_quote_stream PUBLIC trading_bot_core)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(tb_quote_stream PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(TARGET tb_shadow_service)
+    target_link_libraries(tb_shadow_service PUBLIC tb_quote_stream)
   endif()
   if(BUILD_TESTING)
     add_executable(test_quote_stream tests/unit/quote_stream_test.c)

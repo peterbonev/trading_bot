@@ -1,4 +1,5 @@
 #include "trading_bot/shadow_journal.h"
+#include "trading_bot/shadow_replay.h"
 #include "trading_bot/shadow_service.h"
 
 #include <openssl/sha.h>
@@ -107,6 +108,56 @@ static void print_journal_summary(const char *status,
          summary->authentic_market_data_any ? "true" : "false");
 }
 
+static void print_replay_summary(const tb_shadow_replay_summary *s) {
+  char journal_head[65], plan_hash[65], stream_hash[65], model_hash[65];
+  char policy_hash[65], config_hash[65], session_hash[65];
+  hex32(s->journal_head, journal_head);
+  hex32(s->plan_sha256, plan_hash);
+  hex32(s->stream_sha256, stream_hash);
+  hex32(s->model_sha256, model_hash);
+  hex32(s->policy_sha256, policy_hash);
+  hex32(s->config_sha256, config_hash);
+  hex32(s->session_scope_sha256, session_hash);
+  const char *status = s->status == TB_SHADOW_REPLAY_OK ? "COMPLETE" :
+                       s->status == TB_SHADOW_REPLAY_INCOMPLETE ? "INCOMPLETE" :
+                       "INVALID";
+  printf("{\"schema\":\"TBM10SHADOWREPLAY01\",\"mode\":\"SHADOW_ONLY\","
+         "\"status\":\"%s\",\"shadow_only\":true,\"broker_access\":false,"
+         "\"order_submitted_any\":false,"
+         "\"data_provenance\":\"canonical_tbqseq01_component_fixture\","
+         "\"model_mode\":\"component_fixture_v1\",\"model_qualified\":false,"
+         "\"authentic_market_data\":false,\"campaign_qualified\":false,"
+         "\"bars\":%llu,\"eligible_origins\":%llu,\"warmup_skips\":%llu,"
+         "\"decisions\":%llu,\"allowed\":%llu,\"rejected\":%llu,\"frozen\":%llu,"
+         "\"outcomes\":%llu,\"pending_outcomes\":%llu,"
+         "\"first_origin\":%llu,\"last_origin\":%llu,\"completed_origin\":%llu,"
+         "\"journal_sequence\":%llu,\"journal_head\":\"%s\","
+         "\"plan_sha256\":\"%s\",\"stream_sha256\":\"%s\","
+         "\"model_sha256\":\"%s\",\"policy_sha256\":\"%s\","
+         "\"config_sha256\":\"%s\",\"session_scope_sha256\":\"%s\","
+         "\"provider_id\":%u,\"feed_id\":%u,\"instrument_id\":%u,"
+         "\"market_type_id\":%u,\"key_instrument\":%u,\"key_regime\":%u,"
+         "\"key_side\":%u,\"key_horizon\":%u,\"key_action\":%u}\n",
+         status,
+         (unsigned long long)s->bars,
+         (unsigned long long)s->eligible_origins,
+         (unsigned long long)s->warmup_skips,
+         (unsigned long long)s->decisions,
+         (unsigned long long)s->allowed,
+         (unsigned long long)s->rejected,
+         (unsigned long long)s->frozen,
+         (unsigned long long)s->outcomes,
+         (unsigned long long)s->pending_outcomes,
+         (unsigned long long)s->first_origin,
+         (unsigned long long)s->last_origin,
+         (unsigned long long)s->completed_origin,
+         (unsigned long long)s->journal_sequence, journal_head,
+         plan_hash, stream_hash, model_hash, policy_hash, config_hash,
+         session_hash, s->provider_id, s->feed_id, s->instrument_id,
+         s->market_type_id, s->key.instrument, s->key.regime,
+         s->key.side, s->key.horizon, s->key.action);
+}
+
 int main(int argc, char **argv) {
   if (argc == 2 && strcmp(argv[1], "--status") == 0) {
     printf("%s\norders_authorized=false\nbroker_access=false\n",
@@ -174,7 +225,24 @@ int main(int argc, char **argv) {
     }
     return 0;
   }
-  fprintf(stderr, "SHADOW_ONLY service accepts only --self-test or --verify-journal; "
+  if (argc == 6 && strcmp(argv[2], "--replay-plan") == 0) {
+    tb_shadow_replay_plan plan;
+    tb_shadow_replay_summary summary;
+    memset(&summary, 0, sizeof summary);
+    summary.status = TB_SHADOW_REPLAY_INVALID;
+    if (!tb_shadow_replay_load_plan(argv[3], &plan)) {
+      print_replay_summary(&summary);
+      fprintf(stderr, "shadow replay plan invalid\n");
+      return 6;
+    }
+    int rc = tb_shadow_replay_tbq(&plan, argv[4], argv[5], &summary);
+    print_replay_summary(&summary);
+    if (rc == TB_SHADOW_REPLAY_OK) return 0;
+    if (rc == TB_SHADOW_REPLAY_INCOMPLETE) return 1;
+    fprintf(stderr, "shadow replay failed\n");
+    return 6;
+  }
+  fprintf(stderr, "SHADOW_ONLY service accepts only --self-test, --verify-journal or --replay-plan; "
                   "no authenticated feed or qualified model is provisioned\n");
   return 4;
 }

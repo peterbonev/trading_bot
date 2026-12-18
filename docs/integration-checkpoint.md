@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M10 durable shadow journal slice:
-  `d8d42db6d74f4edb71fdd21c468349dbda06fcbd`.
+- Reconciled remote `dev` baseline for the M10 canonical TBQSEQ01 replay
+  slice: `13e0ec5200b238d30120269f8a65473f3454dc7d`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -100,6 +100,15 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   adds `SHADOW_ONLY` self-test journaling and `--verify-journal` modes; the
   public `deadline_ms` field is corrected to epoch milliseconds. Evidence is
   synthetic component-only; the genuine market campaign remains HOLD.
+- **M10 — canonical TBQSEQ01 shadow replay** (base `13e0ec5`): bounded
+  `TBSHPLAN1` calendar/key/policy plans, O_NOFOLLOW same-descriptor stream hash,
+  causal `TBQSEQ01 -> M1 -> multi-timeframe observer -> shadow service` replay,
+  explicit warm-up/H1 eligibility, multi-origin decision journaling, linked
+  hypothetical outcomes only when later quotes are observable, incomplete-gap
+  detection without fabricated bars, idempotent replay and fresh-run parity
+  excluding measured latency. The component fixture model is explicitly
+  unqualified (`model_qualified=false`, `authentic_market_data=false`); genuine
+  M10 campaign remains HOLD.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -142,13 +151,13 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   `binance_multiday_test` (3); CTest
   `binance_corpus_certify_contracts`, `binance_public_acquisition_contracts`
   and `binance_multiday_contracts` all PASS.
-- Release full CTest: 108/109 inside the sandbox; only
+- Release full CTest: 109/110 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving **109/109 combined**.
+  giving **110/110 combined**.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): 108/109 inside the sandbox with the same
-  socket failure, **109/109 combined** after the exact outside-sandbox rerun.
+  `UBSAN_OPTIONS=halt_on_error=1`): 109/110 inside the sandbox with the same
+  socket failure, **110/110 combined** after the exact outside-sandbox rerun.
 - Stable-only `TB_BUILD_SHADOW=OFF`: 29/30 inside the sandbox plus the exact
   socket rerun, **30/30 combined**.
 - Binance real-data ingestion: 26/26 official archives checksum-verified
@@ -170,7 +179,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   stable-only builds. Actual cTrader connectivity and demo execution remain
   AUTHORIZATION REQUIRED.
 - M09 fault campaign: 12/12 modules PASS (including
-  `ctrader_demo_adapter_test`); M09 security checks: 7/7 PASS over 431 tracked
+  `ctrader_demo_adapter_test`); M09 security checks: 7/7 PASS over 433 tracked
   files;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
   storage verification still false/HOLD.
@@ -187,6 +196,14 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   PASS (3/3 focused); append-only hash chain, outcome linkage, duplicate and
   conflict refusal, tamper/truncation detection and symlink/writer exclusion
   verified. Synthetic component only; no genuine market campaign exists.
+- M10 canonical shadow replay: `shadow_` focused Release and ASan/UBSan suites
+  pass 6/6, including `shadow_replay_cli_contracts` (5 end-to-end tests over a
+  synthetic 15,361-quote `TBQSEQ01` stream yielding 15,360 bars, 57 eligible
+  rejected decisions, 56 resolved hypothetical outcomes and 1 pending outcome).
+  Idempotent rerun, malformed/overlapping/non-finite/NUL plans, tampered and
+  symlinked streams, missing-minute `INCOMPLETE` handling without fabricated
+  bars, and fresh-run parity excluding measured latency all pass. Synthetic
+  component only; genuine M10 campaign remains HOLD.
 - Full Python suites use the existing local pinned environment
   `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/python`
   because the configured system Python lacks `cryptography`.
@@ -223,12 +240,12 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Next executable work
 
 1. Continue with independent executable M10/M09 work while external inputs
-   remain unavailable: add canonical `TBQSEQ01`/calendar replay into the
-   read-only shadow pipeline with multi-origin decisions, hypothetical outcome
-   appends and deterministic parity checks, without claiming a genuine market
-   campaign; keep actual cTrader connectivity, genuine M10 observations and
-   M11 demo execution at HOLD/AUTHORIZATION REQUIRED until authorized data and
-   account-specific demo authorization exist.
+   remain unavailable: extend historical/shadow parity beyond the component
+   observer pipeline toward canonical mathematical-strategy/expert-bank
+   decisions at identical causal origins, and add further native fault/static
+   qualification; keep actual cTrader connectivity, genuine M10 observations
+   and M11 demo execution at HOLD/AUTHORIZATION REQUIRED until authorized data
+   and account-specific demo authorization exist.
 2. When exact DSE archives are restored in authorized local storage, run
    `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
    training.

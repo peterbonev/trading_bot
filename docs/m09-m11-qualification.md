@@ -10,7 +10,7 @@ Status:
 ## Baseline and source boundary
 
 - Baseline `dev` for the current qualification view:
-  `d8d42db6d74f4edb71fdd21c468349dbda06fcbd`.
+  `13e0ec5200b238d30120269f8a65473f3454dc7d`.
 - Reconciled remote `main`: `dd5362d646f26362d4ddb54f3d97002af6ce8b65`;
   unchanged.
 - No production deployment, broker connection, credential access, real-money
@@ -35,7 +35,7 @@ Status:
   authority status and broker/order symbol absence in native binaries.
 - New CTest registrations: `shadow_service_contracts`,
   `shadow_journal_contracts`, `shadow_service_cli_contracts`,
-  `m09_security_contracts`,
+  `shadow_replay_cli_contracts`, `m09_security_contracts`,
   `m11_mock_lifecycle_contracts` and `ctrader_demo_mock_contracts`.
 
 ### Executed native builds and tests
@@ -44,11 +44,11 @@ All builds used `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/p
 because the configured system Python lacks `cryptography`. No package was
 installed or changed.
 
-- Current Release full CTest (base `d8d42db` plus the M10 shadow journal
-  slice): 108/109 inside the sandbox, with only the sandbox
+- Current Release full CTest (base `13e0ec5` plus the M10 canonical shadow
+  replay slice): 109/110 inside the sandbox, with only the sandbox
   Unix-socket `EPERM` failure; the exact isolated rerun outside the sandbox
-  passed, giving **109/109 combined**. ASan/UBSan gave the same result:
-  **109/109 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 29/30 inside
+  passed, giving **110/110 combined**. ASan/UBSan gave the same result:
+  **110/110 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 29/30 inside
   plus the exact IPC rerun, **30/30 combined**.
 - Initial M09 component publication (base `e63c819`): Release full CTest 94/95
   inside the sandbox; only
@@ -119,7 +119,7 @@ storage-controller qualification remain **BLOCKED**.
 
 `scripts/m09_security_check.py` passed **7/7 checks**:
 
-- 431 tracked production/source files scanned; no high-confidence private-key,
+- 433 tracked production/source files scanned; no high-confidence private-key,
   GitHub-token or AWS-key finding;
 - stable executable reports `PRODUCTION_HOLD` and `orders_authorized=false`;
 - stable and shadow executables refuse `--live`;
@@ -165,6 +165,17 @@ deployment security audits remain `NOT EXECUTED`.
   milliseconds. Focused shadow service/journal/CLI CTests pass 3/3 in Release
   and ASan/UBSan; synthetic component only, no authentic campaign or economic
   qualification is claimed.
+- `include/trading_bot/shadow_replay.h` and `src/runtime/shadow_replay.c` add
+  a bounded `TBSHPLAN1` calendar/key/policy parser and canonical `TBQSEQ01`
+  replay. The stream is opened once with `O_NOFOLLOW`, hashed on that
+  descriptor, rewound and decoded causally through `tb_tick_m1` and the native
+  observer. Eligible H1 origins run the shadow service with an explicitly
+  unqualified fixture model, append decisions and later observable hypothetical
+  outcomes to the durable journal, and report incomplete/missing windows
+  without fabricating bars. `shadow_replay_cli_contracts` exercises the full
+  synthetic component flow plus malformed plans, tampered/symlinked streams,
+  idempotency, parity and gap handling; Release and ASan/UBSan shadow suites
+  pass 6/6. No authentic campaign or model-bank qualification is claimed.
 
 ## M11 — authorized demo execution preparation
 
