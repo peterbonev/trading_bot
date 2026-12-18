@@ -331,6 +331,8 @@ if(TARGET tb_calendar_observation)
       target_compile_options(dse18_evidence_dump PRIVATE -UNDEBUG)
       add_test(NAME dse18_evidence_python_parity COMMAND "${Python3_EXECUTABLE}"
         "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/evidence18_test.py" $<TARGET_FILE:dse18_evidence_dump>)
+      add_test(NAME dse18_recovery_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/recover18_test.py")
       execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import numpy" RESULT_VARIABLE TB_DSE18_NUMPY_RESULT OUTPUT_QUIET ERROR_QUIET)
       if(TB_DSE18_NUMPY_RESULT EQUAL 0)
         add_test(NAME dse18_corpus_contracts COMMAND "${Python3_EXECUTABLE}"

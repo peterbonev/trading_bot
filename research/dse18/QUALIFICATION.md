@@ -12,7 +12,7 @@ Status: `M00 BUILD PASS / PREDECESSOR REPRODUCTION BLOCKED`; `DSE.18.1 COMPONENT
 
 ## Recovered and missing artifacts
 
-`python3 research/dse18/recover18.py` exited `2` because exact DSE.18 predecessor recovery is blocked:
+`python3 research/dse18/recover18.py --artifact-dir /home/pb1001/CLionProjects/trading_bot/recovered` exited `1` with `complete: false` because exact DSE.18 predecessor recovery is blocked:
 
 - DSE.17 `SHA256SUMS`: 56 entries; 29 verified, 0 mismatched, 27 missing.
 - Missing files include `norm3.npz`, all ten `weights/*.f64`, all 13 raw/final parity witnesses, and the training/native/qualification logs.
@@ -50,25 +50,26 @@ The shadow-only `tb_dse18_evidence` library derives 48 bounded causal features f
 - `research/dse18/evidence18.py`: offline Python mirror of the C11 evidence ABI.
 - `research/dse18/corpus18.py`: deterministic synthetic episode builder with high-positive-utility normal hard negatives, matched volatility/polarity strata, persistent/transient/compound collapse, hidden and ambiguous cases, separate protective/economic labels, and versioned `2681`-input model ABI.
 - `research/dse18/train18.py`: symmetric `2580 → 2681` first-layer expansion, protective/economic weighted loss, calibration-only worst-environment weighting, finite gradient checks, and incumbent retention. It writes and activates no weights.
-- `research/dse18/recover18.py`: exact manifest/archive verifier and blocker report.
+- `research/dse18/recover18.py` and `recover18_test.py`: exact manifest/archive verifier, fail-closed status report, and contract test.
 
 ## Executed evidence
 
 | Command | Result |
 |---|---|
 | `cmake --build .../build-m00-dev -j4` | PASS |
-| `ctest --test-dir .../build-m00-dev --output-on-failure -j4` | 76/77 in sandbox; sole failure `retention_authority_ipc_contracts` because sandbox denied Unix-socket `bind` with `EPERM` |
+| `ctest --test-dir .../build-m00-dev --output-on-failure -j4` | 77/78 in sandbox; sole failure `retention_authority_ipc_contracts` because sandbox denied Unix-socket `bind` with `EPERM` |
 | `ctest ... -R '^retention_authority_ipc_contracts$'` outside sandbox | 1/1 PASS |
-| Combined Release result | 77/77 PASS |
-| `env ASAN_OPTIONS=detect_leaks=0 ctest --test-dir .../build-m00-san ... -j4` | 76/77 in sandbox; same socket `EPERM` |
+| Combined Release result | 78/78 PASS |
+| `env ASAN_OPTIONS=detect_leaks=0 ctest --test-dir .../build-m00-san ... -j4` | 77/78 in sandbox; same socket `EPERM` |
 | Sanitizer socket test outside sandbox | 1/1 PASS |
-| Combined ASan/UBSan result | 77/77 PASS |
+| Combined ASan/UBSan result | 78/78 PASS |
 | Stable-only CTest (`TB_BUILD_SHADOW=OFF`) | 13/14 in sandbox; socket test 1/1 PASS outside sandbox; 14/14 combined |
 | `/usr/local/bin/python3.11 training/train_offline_test.py` | PASS, 24/24 synthetic development exports, no promotion |
 | `python3 research/dse18/evidence18_test.py <dump>` | PASS, 23 causal records, 1,104 feature values, panel disagreement |
+| `python3 research/dse18/recover18_test.py` | PASS, manifest ok/missing/mismatch and missing-archive fail-closed contracts |
 | `python3 research/dse18/corpus18_test.py` | PASS, 525 causal origins, 96 matched-strata pairs, ABI 2681 |
 | `python3 research/dse18/train18_test.py` | PASS, DSE.17 169,392 → DSE.18 175,856 parameters, weighted gradient, incumbent retention |
-| `python3 research/dse18/recover18.py` | Exit 2, `BLOCKED` on 27 missing DSE.17 files and all three predecessor archives |
+| `python3 research/dse18/recover18.py --artifact-dir .../recovered` | Exit 1, `complete: false`, 29 ok / 27 missing / 0 mismatch DSE.17 files, all three predecessor archives missing |
 
 The focused native DSE.18 test covers prefix/future causality, non-core indicator invariance, transient versus persistent hysteresis, cross-timeframe contradiction, missing/stale uncertainty, closure and missing-open reset, cross-calendar rejection, monotonic counter rejection, streak saturation, ring wrap, recovery confirmation, and expert-panel disagreement. Python/C parity includes normal, collapse, contradiction, missing, stale, closure, post-closure, reset, and post-reset records.
 
@@ -88,7 +89,7 @@ The focused native DSE.18 test covers prefix/future causality, non-core indicato
 Restore the three predecessor archives and the complete DSE.17 manifest into authorized local artifact storage, then run:
 
 ```sh
-python3 research/dse18/recover18.py --artifacts <authorized-artifact-directory>
+python3 research/dse18/recover18.py --artifact-dir <authorized-artifact-directory>
 ```
 
 A zero exit is required before reproducing DSE.17 and running actual DSE.18 multi-seed training. If the artifacts remain unavailable, retain the DSE gates as `HOLD` and continue independent M02/M03 native feature, strategy-ontology, and HF-X/HyperROOT work without claiming DSE closure.
