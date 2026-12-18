@@ -49,12 +49,32 @@ This remains synthetic structural evidence. It proves native/offline contract
 parity; it does not prove provider provenance, authentic trading calendars,
 complete historical coverage, a calibrated feature ABI or production safety.
 
+## M02.3 causal session replay
+
+`test_calendar_session_replay_dump` drives the canonical C11 calendar observer
+through three sessions: a 12,000-minute run, a scheduled closure, a second
+session containing a deliberately omitted open minute, and a second scheduled
+closure. It emits seven complete TBRATIO2 packets only when the native observer
+reports readiness.
+
+`training/calendar_session_replay_test.py` contains an independent Python
+session and timeframe-frame oracle. It does not call the native calendar code;
+it derives expected dependency starts, contiguous-run lengths, closures,
+missing-open resets, reopen times, closure durations, jump bps, completed-frame
+counts and elapsed wall-time intervals from the session schedule and supplied
+bars. Every emitted field matches the oracle. The test also runs the stream
+twice for determinism and audits the complete stream, including the exact
+post-closure 1,440-minute H4 elapsed interval and the 12,238-minute M1 run
+after the missing-open reset.
+
 ## Qualification
 
 - M02.1 offline reader: `COMPONENT PASS`; six synthetic contract/negative tests.
 - M02.2 native writer/offline reader parity: `COMPONENT PASS`; four integration
   tests plus native rejection self-checks on a sparse, dense and reopening
   witness stream.
+- M02.3 session/gap replay: `COMPONENT PASS`; three independent-oracle tests
+  over seven ready packets spanning two closures and a missing-open reset.
 - Remaining M02 gates: authentic provider/session provenance, real gap and
   multi-day continuity replay, causal normalized feature ABI, strategy ontology
   and independent economics. DSE.18 predecessor recovery remains `BLOCKED`;
@@ -77,6 +97,25 @@ complete historical coverage, a calibrated feature ABI or production safety.
 - Release CTest: 79/80 in the sandbox; the sole `EPERM` socket test passed when
   run outside the sandbox, giving 80/80 combined.
 - ASan/UBSan CTest (`ASAN_OPTIONS=detect_leaks=0`): same result, 80/80
+  combined.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 13/14 in the sandbox plus the exact IPC
+  rerun outside the sandbox, giving 14/14 combined.
+- `git diff --check`: exit 0.
+
+## Executed evidence — M02.3 cycle
+
+- Baseline: `dev` `ee6e3c77a2d099083ced16422fb5d3712baa6fc5`; remote `main`
+  `3bc6582b8f9e0bc6fff82a14af2b26e763e3f377`, unchanged.
+- Changed/new paths: `CMakeLists.txt`,
+  `tests/integration/calendar_session_replay_dump.c`,
+  `training/calendar_session_replay_test.py` and this document.
+- `python3 training/calendar_session_replay_test.py <replay-dump>`: exit 0,
+  3/3 tests passed over seven packets and 29,440 native-observer bars.
+- `ctest -R '^calendar_(ratio_v2|session_replay)_' --output-on-failure`: exit
+  0, 3/3 passed.
+- Release CTest: 80/81 in the sandbox; the sole `EPERM` socket test passed when
+  run outside the sandbox, giving 81/81 combined.
+- ASan/UBSan CTest (`ASAN_OPTIONS=detect_leaks=0`): same result, 81/81
   combined.
 - Stable-only `TB_BUILD_SHADOW=OFF`: 13/14 in the sandbox plus the exact IPC
   rerun outside the sandbox, giving 14/14 combined.

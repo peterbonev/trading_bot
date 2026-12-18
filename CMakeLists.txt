@@ -330,6 +330,17 @@ if(TARGET tb_calendar_observation AND BUILD_TESTING)
     add_test(NAME calendar_ratio_v2_reader_contracts COMMAND "${Python3_EXECUTABLE}"
       -m unittest -v training.calendar_ratio_v2_test
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_executable(test_calendar_session_replay_dump
+      tests/integration/calendar_session_replay_dump.c)
+    target_link_libraries(test_calendar_session_replay_dump PRIVATE tb_calendar_observation)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_calendar_session_replay_dump PRIVATE
+        -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+    add_test(NAME calendar_session_replay_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_session_replay_test.py"
+      "$<TARGET_FILE:test_calendar_session_replay_dump>"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
   endif()
 endif()
 
