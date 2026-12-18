@@ -9,7 +9,8 @@ Status:
 
 ## Baseline and source boundary
 
-- Baseline `dev`: `e63c819a7ecf195954b65430937bdd9047ad7c0a`.
+- Baseline `dev` for the current qualification view:
+  `34148e209dc7b5a85713bbd85bb9996257225a7e`.
 - Reconciled remote `main`: `dd5362d646f26362d4ddb54f3d97002af6ce8b65`;
   unchanged.
 - No production deployment, broker connection, credential access, real-money
@@ -33,8 +34,8 @@ Status:
   private keys/tokens in tracked production paths, live-mode refusal, shadow
   authority status and broker/order symbol absence in native binaries.
 - New CTest registrations: `shadow_service_contracts`,
-  `shadow_service_cli_contracts`, `m09_security_contracts` and
-  `m11_mock_lifecycle_contracts`.
+  `shadow_service_cli_contracts`, `m09_security_contracts`,
+  `m11_mock_lifecycle_contracts` and `ctrader_demo_mock_contracts`.
 
 ### Executed native builds and tests
 
@@ -42,12 +43,12 @@ All builds used `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/p
 because the configured system Python lacks `cryptography`. No package was
 installed or changed.
 
-- Latest M09 refresh (base `47d9499` with the current benchmark/source tree):
-  Release full CTest 106/107 inside the sandbox, with only the sandbox
+- Current Release full CTest (base `34148e2` plus the cTrader offline demo
+  lifecycle slice): 107/108 inside the sandbox, with only the sandbox
   Unix-socket `EPERM` failure; the exact isolated rerun outside the sandbox
-  passed, giving **107/107 combined**. ASan/UBSan gave the same result:
-  **107/107 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 28/29 inside
-  plus the exact IPC rerun, **29/29 combined**.
+  passed, giving **108/108 combined**. ASan/UBSan gave the same result:
+  **108/108 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 29/30 inside
+  plus the exact IPC rerun, **30/30 combined**.
 - Initial M09 component publication (base `e63c819`): Release full CTest 94/95
   inside the sandbox; only
   `retention_authority_ipc_contracts` failed with sandbox `bind EPERM`.
@@ -64,7 +65,7 @@ installed or changed.
 
 ### Fault-injection campaign
 
-`scripts/m09_fault_campaign.py` completed **11/11 modules with exit 0**:
+`scripts/m09_fault_campaign.py` completed **12/12 modules with exit 0**:
 
 ```
 execution_storage_fault_test
@@ -78,6 +79,7 @@ execution_authority_restart_test
 execution_reconciliation_test
 multifill_execution_integration_test
 m11_mock_lifecycle_test
+ctrader_demo_adapter_test
 ```
 
 These cover storage write failures, corrupted/rolled-back journals, restart and
@@ -116,7 +118,7 @@ storage-controller qualification remain **BLOCKED**.
 
 `scripts/m09_security_check.py` passed **7/7 checks**:
 
-- 425 tracked production/source files scanned; no high-confidence private-key,
+- 429 tracked production/source files scanned; no high-confidence private-key,
   GitHub-token or AWS-key finding;
 - stable executable reports `PRODUCTION_HOLD` and `orders_authorized=false`;
 - stable and shadow executables refuse `--live`;
@@ -161,6 +163,20 @@ deployment security audits remain `NOT EXECUTED`.
 - Mock lifecycle tests pass 3/3 and report `order_authorized=false`,
   `execution_qualified=false`, `source_authenticated=false` and
   `production_qualified=false`.
+- `training/ctrader_demo_adapter.py` implements a strict offline
+  `MockCTraderDemoTransport` lifecycle using verified official cTrader payload
+  IDs/enums (`ORDER_PARTIAL_FILL=11` included). MARKET entries omit absolute
+  SL/TP as required by the official `ProtoOANewOrderReq` schema; the adapter
+  immediately sends `ProtoOAAmendPositionSLTPReq` after a fill and blocks new
+  entries until the broker confirms matching protection. It covers partial and
+  duplicate fills, reordered/conflicting acknowledgements, reconciliation,
+  kill switch, three-consecutive-loss stop, reducing-only protection/close,
+  operator review, immutable authorization, scope-bound fsynced journal,
+  concurrent-writer refusal, corruption/tamper rejection, restart and
+  simulated disk-full recovery.
+- The cTrader offline demo lifecycle suite passes 18/18 tests and is
+  registered as `ctrader_demo_mock_contracts` in Release, ASan/UBSan and
+  stable-only suites. See [ctrader-demo-mock.md](ctrader-demo-mock.md).
 - No account-specific demo authorization or authenticated demo credentials were
   supplied. Actual demo connection, broker acknowledgement and order submission
   therefore remain **AUTHORIZATION REQUIRED**; no synthetic/mock result is
@@ -188,7 +204,7 @@ M12 release preparation cannot begin from a qualified candidate until:
 
 ```sh
 cmake --build build -j4
-ctest --test-dir build -R '^(shadow_service|m09_security|m11_mock)' --output-on-failure
+ctest --test-dir build -R '^(shadow_service|m09_security|m11_mock|ctrader_demo_mock)' --output-on-failure
 python3 scripts/m09_security_check.py --repo . \
   --stable build/trading_bot --shadow build/trading_bot_shadow
 <venv-python> scripts/m09_fault_campaign.py --repo . \

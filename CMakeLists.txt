@@ -118,6 +118,9 @@ if(BUILD_TESTING)
     add_test(NAME m11_mock_lifecycle_contracts COMMAND "${Python3_EXECUTABLE}"
       -B -m unittest -v m11_mock_lifecycle_test
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME ctrader_demo_mock_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v ctrader_demo_adapter_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
     add_test(NAME binance_public_acquisition_contracts COMMAND "${Python3_EXECUTABLE}"
       -B -m unittest -v binance_public_acquisition_test
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")

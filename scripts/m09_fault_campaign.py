@@ -22,6 +22,7 @@ MODULES = (
     "execution_reconciliation_test",
     "multifill_execution_integration_test",
     "m11_mock_lifecycle_test",
+    "ctrader_demo_adapter_test",
 )
 
 

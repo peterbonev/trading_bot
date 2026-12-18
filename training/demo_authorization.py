@@ -4,7 +4,7 @@ from __future__ import annotations
 from demo_position_reconciliation import need, pin, uint
 
 SCHEMA = "TBDEMOAUTH01"
-ALLOWED_INSTRUMENTS = frozenset({"EURUSD", "XAUUSD", "GBPUSD"})
+ALLOWED_INSTRUMENTS = frozenset({"EURUSD", "XAUUSD", "GBPUSD", "XAGUSD"})
 ALLOWED_OPERATIONS = frozenset({
     "ORDER_SUBMIT", "ORDER_CANCEL", "PROTECTION_MODIFY", "REDUCE_ONLY", "FLATTEN"
 })

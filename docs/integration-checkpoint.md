@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the cTrader campaign-manifest slice:
-  `586c00fcc69d406a7466f06f6c2c4453948fbea9`.
+- Reconciled remote `dev` baseline for the cTrader offline demo lifecycle
+  slice: `34148e209dc7b5a85713bbd85bb9996257225a7e`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -80,6 +80,18 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   streams, per-broker/account-alias/instrument stream identities, SHA-256
   review/artifact/stream bindings, overlap conflict rejection, identical-capture
   deduplication and explicit diagnostic-only/non-execution flags.
+- **M11 — cTrader offline demo lifecycle adapter** (base `34148e2`): strict
+  mock-only `CTraderDemoAdapter` using verified official payload IDs/enums
+  (including `ORDER_PARTIAL_FILL=11`), immutable pinned demo authorization,
+  MARKET entries without unsupported absolute SL/TP followed by mandatory
+  `AmendPositionSLTPReq` protection and protection-pending entry freeze,
+  partial/full fills, duplicate/reordered/conflicting broker observations,
+  reconciliation, kill switch, three-consecutive-loss stop, reducing-only
+  protection/close and operator review. The fsynced, scoped, locked lifecycle
+  journal refuses corruption, tampering and concurrent stale writers and
+  recovers fail-closed after interruption or simulated disk-full failure.
+  Actual demo execution remains AUTHORIZATION REQUIRED; no network path or
+  credential exists.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -122,15 +134,15 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   `binance_multiday_test` (3); CTest
   `binance_corpus_certify_contracts`, `binance_public_acquisition_contracts`
   and `binance_multiday_contracts` all PASS.
-- Release full CTest: 106/107 inside the sandbox; only
+- Release full CTest: 107/108 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 107/107 combined.
+  giving **108/108 combined**.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 107/107
-  combined after the exact outside-sandbox rerun.
-- Stable-only `TB_BUILD_SHADOW=OFF`: 28/29 inside the sandbox plus the exact
-  socket rerun, 29/29 combined.
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure,
+  **108/108 combined** after the exact outside-sandbox rerun.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 29/30 inside the sandbox plus the exact
+  socket rerun, **30/30 combined**.
 - Binance real-data ingestion: 26/26 official archives checksum-verified
   (4,566,404 raw bytes); 5,760 verified M1 rows across four dates; zero missing
   intervals/conflicts; 2,880 exact daily/monthly overlaps deduplicated; both
@@ -145,7 +157,13 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 - cTrader data-only protocol and campaign-manifest suite: 46/46 contract tests
   PASS (including 4 new campaign-manifest tests); real account access not
   attempted because all required `CTRADER_*` authorization variables are absent.
-- M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
+- cTrader offline demo lifecycle suite: 18/18 tests PASS; registered CTest
+  target `ctrader_demo_mock_contracts` passes in Release, ASan/UBSan and
+  stable-only builds. Actual cTrader connectivity and demo execution remain
+  AUTHORIZATION REQUIRED.
+- M09 fault campaign: 12/12 modules PASS (including
+  `ctrader_demo_adapter_test`); M09 security checks: 7/7 PASS over 429 tracked
+  files;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
   storage verification still false/HOLD.
 - Latest M09 benchmark refresh: 12/12 native metrics PASS on AMD Ryzen 7
@@ -154,8 +172,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   0.002675 ms; max RSS 9,628 KiB; target CPU match true. These are research
   component budgets, not operator-approved production budgets.
 - M10 shadow component: 2/2 PASS, synthetic provenance only; genuine market
-  campaign HOLD. M11 mock lifecycle: 3/3 PASS; actual demo execution
-  AUTHORIZATION REQUIRED.
+  campaign HOLD. M11 mock lifecycle: 3/3 PASS and cTrader offline demo
+  lifecycle: 18/18 PASS; actual demo execution AUTHORIZATION REQUIRED.
 - Full Python suites use the existing local pinned environment
   `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/python`
   because the configured system Python lacks `cryptography`.
@@ -191,13 +209,13 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 ## Next executable work
 
-1. Continue independent work compatible with the missing external inputs:
-   implement the isolated cTrader demo authorization/lifecycle adapter with an
-   offline mock transport, official message validation, reconciliation,
-   restart, kill-switch and durable settlement tests without real order
-   authority; keep M10 genuine shadow and M11 actual demo execution at HOLD/
-   AUTHORIZATION REQUIRED until authentic observations and account-specific
-   authorization exist.
+1. Continue with independent executable M10/M09 work while external inputs
+   remain unavailable: extend the read-only shadow service toward replayable
+   durable decision records and historical/shadow parity checks on qualified
+   canonical observations, without claiming a genuine market campaign; keep
+   actual cTrader connectivity, genuine M10 observations and M11 demo
+   execution at HOLD/AUTHORIZATION REQUIRED until authorized data and
+   account-specific demo authorization exist.
 2. When exact DSE archives are restored in authorized local storage, run
    `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
    training.
@@ -214,6 +232,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 python3 -m unittest -v tests.test_qualification_verifier tests.test_development_loop
 PYTHONPATH=training python3 -m unittest -v binance_corpus_certify_test binance_public_acquisition_test binance_multiday_test
 ctest --test-dir build -R '^ctrader_data_only_contracts$' --output-on-failure
+ctest --test-dir build -R '^ctrader_demo_mock_contracts$' --output-on-failure
 ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|strategy_extension|strategy_proposal|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4

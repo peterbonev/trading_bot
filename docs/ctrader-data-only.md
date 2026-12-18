@@ -88,6 +88,11 @@ out-of-order and duplicate replies, rate-limit recovery, reconnect/resubscriptio
 resume without duplicate pages, quote-state causality, deterministic capture
 review and campaign-manifest provenance/duplicate/overlap rejection.
 
+The separate offline M11 demo lifecycle mock is documented in
+[ctrader-demo-mock.md](ctrader-demo-mock.md). It never shares this read-only
+connection or message allowlist and does not qualify actual account
+connectivity or demo order execution.
+
 ## Authorization blocker
 
 No account-specific demo authorization or OAuth credentials were supplied, so
