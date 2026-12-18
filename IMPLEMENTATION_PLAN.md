@@ -1,6 +1,6 @@
 # Implementation plan — Options trader to production deployment
 
-Baseline: 2026-12-18; dev b3efd4241fdcad0ea977c0abc1339d2df1581d93; implementation reference 8b7979649114a10839f57b9789f67d0e133ea4d7 (DSE.17). This is an executable backlog, not a declaration of qualification. Reconcile against newer source and evidence each time it is resumed. Read [AGENTS.md](AGENTS.md), [SKILLS.md](SKILLS.md), [DSE.17 qualification](research/dse17/QUALIFICATION.md) and [canonical integration checkpoint](docs/integration-checkpoint.md).
+Historical plan baseline: 2026-12-18; original dev b3efd4241fdcad0ea977c0abc1339d2df1581d93; implementation reference 8b7979649114a10839f57b9789f67d0e133ea4d7 (DSE.17). This is an executable backlog, not a declaration of qualification. Reconcile against newer source and evidence each time it is resumed. Read [AGENTS.md](AGENTS.md), [SKILLS.md](SKILLS.md), [DSE.17 qualification](research/dse17/QUALIFICATION.md) and [canonical integration checkpoint](docs/integration-checkpoint.md).
 
 ## 0. Baseline and critical path
 
@@ -111,3 +111,27 @@ Priorities P0 decision/corpus/economic closure; P1 safety/execution/qualificatio
 After each stage create a durable evidence report with baseline SHA, sources, commands/exit codes, corpus/split/model identities, metrics and scope, assumptions, predecessor regression, unresolved gates, next task and remote commit. Use PASS/COMPONENT PASS/FAIL/HOLD/BLOCKED/UNVERIFIED/NOT EXECUTED. Commit actual sources, tests, reports and manifests on dev, non-force push, verify remote. Keep main unchanged until approved. Continue independent tasks when local market data, physical hardware or authorization is blocked; never fabricate completion. No release without authentic economic and safety evidence.
 
 Immediate next: M00 recover and hash DSE artifacts, reproduce frozen DSE17 without modifying original report, then DSE18.1 implement causal collapse persistence and cross-timeframe corroboration; lock fresh evaluation before retraining. Continue until every gate qualifies or a genuine blocker/authorization is required.
+
+
+## Automatic development and release-gate loop — M-LOOP (active)
+
+The executable coordinator is scripts/development_loop.py, independently tested by tests/test_development_loop.py. It is an opt-in **foreground** process requiring an actual coding-agent CLI and linked dev worktree. README/agent instructions alone do not schedule autonomous work. No GitHub Actions. Script logs and checkpoint in ignored .agent-loop/; each invocation continues from prior cycle, performs a bounded development slice, requires a structured checkpoint, stops on branch violations/timeouts/failed agent/no progress, and stops only at *operator review* for a release candidate. The launcher does not itself run the project's economic tests, verify the agent's evidence or grant production permission; the coding agent and independent reviewer must supply exact executed proof.
+
+**State at 2026-12-18:** dev baseline b85f710d0a286187af1990c5cc23737aadc997b6; main already 3bc6582b8f9e0bc6fff82a14af2b26e763e3f377 from PR #2. The latest M00 / DSE.18 qualification states Release and sanitizer 78/78 combined, stable-only 14/14 combined, DSE.18.1 causal evidence COMPONENT PASS, DSE.18.2 synthetic corpus/trainer mechanics COMPONENT PASS, DSE.18.3 full training BLOCKED, DSE.18.4 final independent holdout NOT EXECUTED. The required DSE16, DSE7, DSE8 archives and 27 missing DSE17 manifest entries remain prerequisites; run research/dse18/recover18.py on authorized artifacts and require zero exit before reproducing DSE17 or continuing actual multi-seed training. M02.1 offline TBRATIO2 validator and its five synthetic tests are COMPONENT PASS; native C11 writer/reader witness parity, authentic session provenance and model ABI remain outstanding. These statuses are source-reported or prior component executed results, not renewed full repository qualification.
+
+**Continuous scheduling logic:**
+
+| Stage | Dependency | Next executable work | Exit evidence |
+|---|---|---|---|
+| LOOP.0 | Dev worktree and agent CLI | Reconcile source, branch/remote, checkpoint, all qualification reports | Baseline SHA + work ownership |
+| LOOP.1 | DSE archives unavailable | M02.2 native-to-Python TBRATIO2 witness parity; causal calendar/provenance; mathematical ontology | Source + negative tests + exact parity |
+| LOOP.2 | Authenticated recovered predecessor artifacts | DSE17 reproduction; DSE18 ten-bank multi-seed training with independent validation | All exact model/corpus hashes + reproducible logs |
+| LOOP.3 | Training/calibration ready | Lock gates; untouched holdouts; economic utility, coverage and collapse safety | Joint PASS in every declared evaluation environment |
+| LOOP.4 | Native ABI + qualified model | Integrated HF-X/HyperROOT, common orchestrator, signed manifest/authority, lifecycle and guards | Native parity, durability and failure-injection PASS |
+| LOOP.5 | Approved real provider data | Purged chronological real-market training/testing with stressed realistic costs | Verified instrument- and broker-specific economic evidence |
+| LOOP.6 | Joint quantitative + native safety PASS | Target hardware, sanitizers, read-only shadow, authorized demo, backup/restore and rollback | Independent qualification bound to frozen artifact hashes |
+| LOOP.7 | Every mandatory M00–M12 gate PASS | Sign release-candidate manifest, independent review of exact commit and proofs | READY_FOR_OPERATOR_REVIEW; production submissions still disabled |
+
+One loop cycle chooses the first independently executable incomplete task with the highest priority and owns its file set. Causal feature/strategy and data contract work can proceed when DSE is blocked; do not falsely mark downstream joint qualification PASS. If an implementation fails, root-cause and iterate, retaining the best predecessor and retiring any compromised test holdout. Never relax thresholds to end the loop.
+
+**Stop/continue rules:** If a run returns a nonzero exit, has no valid checkpoint, fails its tests, observes changes to main, or stalls twice, checkpoint and stop safely with a precise next action. Continue after a human or external scheduler restarts the runner; do not assert that chat continues in the background. READY_FOR_OPERATOR_REVIEW means all claimed gates require external inspection; it is not production PASS. Actual deployment to main, broker login/order submission and real-money activation remain separate explicit approvals. A release must have real market evidence, bounded risk and verified end-to-end failures and recoveries; missing authentic corpus or physical testing remains HOLD.
