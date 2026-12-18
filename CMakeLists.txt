@@ -396,6 +396,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.7 canonical strategy ontology and deterministic deduplication, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_strategy_ontology STATIC src/strategy/strategy_ontology.c)
+  target_include_directories(tb_strategy_ontology PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_strategy_ontology PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_strategy_ontology PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_strategy_ontology tests/unit/strategy_ontology_test.c)
+    target_link_libraries(test_strategy_ontology PRIVATE tb_strategy_ontology tb_strategy_geometry tb_elliott_wave)
+    target_compile_options(test_strategy_ontology PRIVATE -UNDEBUG)
+    add_test(NAME strategy_ontology_contracts COMMAND test_strategy_ontology)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(strategy_ontology_dump tests/integration/strategy_ontology_dump.c)
+      target_link_libraries(strategy_ontology_dump PRIVATE tb_strategy_ontology)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(strategy_ontology_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME strategy_ontology_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/strategy_ontology_parity_test.py"
+        "$<TARGET_FILE:strategy_ontology_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # M02.2: native TBRATIO2 codec witnesses checked by the isolated offline reader.
 if(TARGET tb_calendar_observation AND BUILD_TESTING)
   find_package(Python3 QUIET COMPONENTS Interpreter)
