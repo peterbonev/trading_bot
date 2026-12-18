@@ -158,4 +158,3 @@ int tb_pivot_copy_swings(const tb_pivot_state *state, uint64_t asof,
   }
   return 1;
 }
-

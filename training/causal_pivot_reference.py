@@ -133,4 +133,3 @@ class CausalPivotReference:
         if cap < required:
             return False, required, None
         return True, required, list(self.pivots)
-

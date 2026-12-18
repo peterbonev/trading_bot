@@ -245,4 +245,3 @@ int main(void) {
   puts("M02.6 causal pivots PASS: strict confirmation, replacement, gaps, validity, bounded history and geometry/Elliott interfaces");
   return 0;
 }
-

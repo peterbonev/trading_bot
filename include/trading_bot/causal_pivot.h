@@ -76,4 +76,3 @@ int tb_pivot_copy_swings(const tb_pivot_state *state, uint64_t asof,
                          tb_swing_point *out, size_t cap, size_t *required);
 
 #endif
-

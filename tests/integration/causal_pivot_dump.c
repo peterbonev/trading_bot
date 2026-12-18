@@ -71,4 +71,3 @@ int main(void) {
   }
   return ferror(stdin) || fflush(stdout) ? 6 : 0;
 }
-
