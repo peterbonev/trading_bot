@@ -542,6 +542,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.10 causal cross-instrument ratios, divergence and contradiction, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_cross_instrument STATIC src/strategy/cross_instrument.c)
+  target_include_directories(tb_cross_instrument PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_cross_instrument PUBLIC tb_volatility_normalization tb_causal_statistics m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_cross_instrument PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_cross_instrument tests/unit/cross_instrument_test.c)
+    target_link_libraries(test_cross_instrument PRIVATE tb_cross_instrument)
+    target_compile_options(test_cross_instrument PRIVATE -UNDEBUG)
+    add_test(NAME cross_instrument_contracts COMMAND test_cross_instrument)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(cross_instrument_dump tests/integration/cross_instrument_dump.c)
+      target_link_libraries(cross_instrument_dump PRIVATE tb_cross_instrument)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(cross_instrument_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME cross_instrument_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/cross_instrument_parity_test.py"
+        "$<TARGET_FILE:cross_instrument_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # M09 native benchmark target (component only on non-target virtual hardware).
 if(TB_BUILD_SHADOW)
   add_executable(tb_m09_benchmark tools/m09_benchmark.c)

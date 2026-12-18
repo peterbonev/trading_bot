@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M02.9 volatility-normalization
-  slice: `8de898f7e555b0381a3e7686e02368330fd2e792`.
+- Reconciled remote `dev` baseline for the M02.10 cross-instrument slice:
+  `ab63b33d96355f00de2fd3375b71746b713c9ca4`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -46,6 +46,12 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   intervals, caller-locked volatility regimes, weighted structural proximity,
   regime-aware pattern equivalence and explicit validity/staleness contracts
   with native/Python parity.
+- **M02.10 — causal cross-instrument ratios and contradiction**
+  (base `ab63b33`): exact-timestamp alignment without interpolation, same-broker
+  identity and price-kind enforcement, broker-normalized price ratios,
+  volatility-normalized returns and relative momentum, translation-invariant
+  ratio divergence, M02.8 correlation/cointegration policy reuse, gated spread
+  mean reversion, deterministic contradiction scoring and native/Python parity.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -81,13 +87,14 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 - Controller/verifier suite: 31/31 tests PASS
   (`tests.test_development_loop`, `tests.test_qualification_verifier`).
-- M02.9 focused CTest: 2/2 PASS; independent Python parity 4/4 PASS.
-- Release full CTest: 100/101 inside the sandbox; only
+- M02.10 focused CTest: 2/2 PASS; independent Python parity 3/3 methods over
+  26 cases (64 fields each) PASS.
+- Release full CTest: 102/103 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 101/101 combined.
+  giving 103/103 combined.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 101/101
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 103/103
   combined after the exact outside-sandbox rerun.
 - Stable-only `TB_BUILD_SHADOW=OFF`: 27/28 inside the sandbox plus the exact
   socket rerun, 28/28 combined.
@@ -139,9 +146,10 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 1. Continue independent M02 mathematics without duplicating existing DSE18
    cross-timeframe collapse evidence or the single strategy architecture:
-   complete cross-instrument mathematical ratios and contradiction evidence,
-   then connect volatility-normalized and cross-instrument results to the
-   canonical strategy ontology and proposal architecture.
+   connect Fibonacci, harmonic, Elliott, volatility-normalized, correlation,
+   cointegration and cross-instrument results to the canonical strategy
+   ontology and existing proposal architecture, including cross-timeframe
+   reasoning and multi-pair contradiction aggregation.
 2. When exact DSE archives are restored in authorized local storage, run
    `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
    training.
@@ -156,7 +164,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 ```sh
 python3 -m unittest -v tests.test_qualification_verifier tests.test_development_loop
-ctest --test-dir build -R '^(causal_pivot|causal_statistics|strategy_ontology|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
+ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4
 ctest --test-dir build-stable --output-on-failure -j4
