@@ -1,10 +1,13 @@
 #define _POSIX_C_SOURCE 200809L
 #include "trading_bot/causal_pivot.h"
 #include "trading_bot/causal_statistics.h"
+#include "trading_bot/cross_instrument.h"
 #include "trading_bot/elliott_wave.h"
 #include "trading_bot/shadow_service.h"
 #include "trading_bot/strategy_geometry.h"
 #include "trading_bot/strategy_ontology.h"
+#include "trading_bot/strategy_proposal.h"
+#include "trading_bot/volatility_normalization.h"
 
 #include <fcntl.h>
 #include <math.h>
@@ -248,6 +251,170 @@ static metric benchmark_cointegration(void) {
   return ok ? result : (metric){.name = "cointegration_evaluate", .pass = 0};
 }
 
+static metric benchmark_volatility_normalization(void) {
+  tb_bar bars[120];
+  for (unsigned i = 0; i < 120; i++) {
+    double t = (double)i;
+    double close = 100.0 + 0.03 * t + 0.25 * sin(t * 0.31) + 0.05 * cos(t * 0.17);
+    double open = i ? bars[i - 1u].c : close;
+    bars[i] = (tb_bar){(uint64_t)(i + 1u) * 5u, open,
+                       fmax(open, close) + 0.08, fmin(open, close) - 0.08, close};
+  }
+  tb_vol_norm_request request = {
+    .bars = bars,
+    .n = 120,
+    .asof = 600,
+    .step = 5,
+    .max_staleness = 5,
+    .valid_until = 10000,
+    .policy = {.atr_period = 14u, .min_ewma_returns = 20u,
+               .ewma_decay = 0.94, .critical_z = 1.959963984540054,
+               .regime_cut_low = 0.001, .regime_cut_high = 0.005}
+  };
+  const size_t n = 20000;
+  double *samples = calloc(n, sizeof *samples);
+  uint64_t start = now_ns();
+  int ok = 1;
+  volatile double sink = 0;
+  for (size_t i = 0; i < n; i++) {
+    tb_volatility_context context;
+    tb_normalized_value distance, momentum, trend;
+    int step_ok = 0;
+    TIME_CALL(i, step_ok = tb_volatility_context_evaluate(&request, &context) &&
+                           context.available &&
+                           tb_vol_normalize_atr_distance(&context, bars[119].c,
+                                                         100.0, &distance) &&
+                           tb_vol_normalize_ewma_momentum(&context, bars[115].c,
+                                                          bars[115].t, bars[119].c,
+                                                          4u, &momentum) &&
+                           tb_vol_normalize_trend(&context, 100.2, 100.0, &trend));
+    ok &= step_ok;
+    if (step_ok) sink += distance.value + momentum.value + trend.value;
+  }
+  ok &= isfinite(sink) && sink != 0.0;
+  double elapsed = (double)(now_ns() - start) / 1e9;
+  metric result = summarize("volatility_normalization_pipeline", samples, n,
+                            1.0, elapsed);
+  free(samples);
+  return ok ? result : (metric){.name = "volatility_normalization_pipeline", .pass = 0};
+}
+
+static void benchmark_bars_from_closes(const uint64_t *at, const double *close,
+                                       tb_bar *bars, size_t n) {
+  for (size_t i = 0; i < n; i++) {
+    double open = i ? close[i - 1u] : close[i];
+    bars[i] = (tb_bar){at[i], open, fmax(open, close[i]) * 1.001,
+                       fmin(open, close[i]) * 0.999, close[i]};
+  }
+}
+
+static metric benchmark_cross_instrument(void) {
+  uint64_t at[120];
+  double x[120], y[120];
+  pair_fixture(at, x, y);
+  tb_bar x_bars[120], y_bars[120];
+  benchmark_bars_from_closes(at, x, x_bars, 120);
+  benchmark_bars_from_closes(at, y, y_bars, 120);
+  tb_vol_norm_policy np = {.atr_period = 14u, .min_ewma_returns = 20u,
+                           .ewma_decay = 0.94,
+                           .critical_z = 1.959963984540054,
+                           .regime_cut_low = 0.001, .regime_cut_high = 0.005};
+  tb_vol_norm_request xr = {.bars = x_bars, .n = 120, .asof = at[119],
+                            .step = 15, .max_staleness = 15,
+                            .valid_until = 4000, .policy = np};
+  tb_vol_norm_request yr = xr;
+  yr.bars = y_bars;
+  tb_volatility_context xv, yv;
+  if (!tb_volatility_context_evaluate(&xr, &xv) ||
+      !tb_volatility_context_evaluate(&yr, &yv)) {
+    return (metric){.name = "cross_instrument_pair", .pass = 0};
+  }
+  tb_cross_series a = {.broker_id = 1, .instrument_id = 10,
+                       .timeframe_minutes = 15,
+                       .price_kind = TB_CROSS_PRICE_MID,
+                       .reference_price = 100.0, .at = at, .price = x,
+                       .n = 120, .volatility = xv};
+  tb_cross_series b = a;
+  b.instrument_id = 11;
+  b.price = y;
+  b.volatility = yv;
+  tb_cross_policy policy = {.asof = at[119], .max_staleness = 15,
+                            .valid_until = 5000, .step = 15,
+                            .lookback_bars = 10u, .cointegration_lags = 1u,
+                            .critical_z = 1.959963984540054,
+                            .critical_t = -3.0, .contradiction_limit = 0.5};
+  const size_t n = 5000;
+  double *samples = calloc(n, sizeof *samples);
+  uint64_t start = now_ns();
+  int ok = 1;
+  volatile double sink = 0;
+  for (size_t i = 0; i < n; i++) {
+    tb_cross_result result;
+    int step_ok = 0;
+    TIME_CALL(i, step_ok = tb_cross_pair_evaluate(&a, &b, &policy, &result) &&
+                           result.available && result.correlation.available &&
+                           result.cointegration.available);
+    ok &= step_ok;
+    if (step_ok) sink += result.volatility_scaled_divergence;
+  }
+  ok &= isfinite(sink) && sink != 0.0;
+  double elapsed = (double)(now_ns() - start) / 1e9;
+  metric metric_result = summarize("cross_instrument_pair", samples, n,
+                                   1.0, elapsed);
+  free(samples);
+  return ok ? metric_result : (metric){.name = "cross_instrument_pair", .pass = 0};
+}
+
+static metric benchmark_strategy_proposal(void) {
+  const unsigned frames[6] = {5, 15, 30, 60, 240, 60};
+  tb_strategy_candidate candidates[6];
+  for (unsigned i = 0; i < 6; i++) {
+    tb_vol_normalized_pattern pattern = {
+      .regime = TB_VOL_REGIME_NORMAL,
+      .feature_count = 3u,
+      .feature = {0.5 + 0.01 * (double)i, -0.25, 1.25},
+      .valid_from = 300,
+      .valid_until = 10000
+    };
+    tb_strategy strategy;
+    if (!tb_so_from_volatility(&pattern, 1, 10, frames[i], 1, 100u + i,
+                               &strategy) ||
+        !tb_sp_single_candidate(&strategy, 10.0 + (double)i, 2.0, 1.0,
+                                0.85, 300, 0u, &candidates[i])) {
+      return (metric){.name = "strategy_proposal_batch", .pass = 0};
+    }
+  }
+  tb_strategy_policy policy = {
+    .asof = 5000,
+    .anchor_timeframe_minutes = 60u,
+    .parameter_tolerance = 0.01,
+    .critical_z = 1.96,
+    .min_confidence = 0.6,
+    .min_expected_net_bps = 2.0,
+    .max_uncertainty_bps = 5.0,
+    .require_anchor_alignment = 1u
+  };
+  const size_t n = 5000;
+  double *samples = calloc(n, sizeof *samples);
+  uint64_t start = now_ns();
+  int ok = 1;
+  volatile double sink = 0;
+  for (size_t i = 0; i < n; i++) {
+    tb_strategy_evaluation evaluation;
+    int step_ok = 0;
+    TIME_CALL(i, step_ok = tb_sp_evaluate(candidates, 6, &policy,
+                                          &evaluation) &&
+                           evaluation.ranked_count == 6);
+    ok &= step_ok;
+    if (step_ok) sink += evaluation.candidate[0].lower_bound_bps;
+  }
+  ok &= isfinite(sink) && sink != 0.0;
+  double elapsed = (double)(now_ns() - start) / 1e9;
+  metric result = summarize("strategy_proposal_batch", samples, n, 1.0, elapsed);
+  free(samples);
+  return ok ? result : (metric){.name = "strategy_proposal_batch", .pass = 0};
+}
+
 static metric benchmark_observer(void) {
   static tb_observer observer;
   for (uint64_t t = 1; t <= 14400; t++) {
@@ -328,7 +495,7 @@ int main(int argc, char **argv) {
     return 2;
   }
 
-  metric metrics[8];
+  metric metrics[11];
   metrics[0] = benchmark_harmonic();
   metrics[1] = benchmark_elliott();
   metrics[2] = benchmark_pivot();
@@ -337,10 +504,13 @@ int main(int argc, char **argv) {
   metrics[5] = benchmark_cointegration();
   metrics[6] = benchmark_observer();
   metrics[7] = benchmark_journal(journal_pairs);
+  metrics[8] = benchmark_volatility_normalization();
+  metrics[9] = benchmark_cross_instrument();
+  metrics[10] = benchmark_strategy_proposal();
   metric shadow = benchmark_shadow_service();
 
   int all_pass = 1;
-  for (unsigned i = 0; i < 8; i++) all_pass &= metrics[i].pass;
+  for (unsigned i = 0; i < 11; i++) all_pass &= metrics[i].pass;
   all_pass &= shadow.pass;
   struct rusage usage;
   getrusage(RUSAGE_SELF, &usage);
@@ -358,7 +528,7 @@ int main(int argc, char **argv) {
          all_pass ? "COMPONENT_PASS" : "COMPONENT_FAIL",
          cpu_target ? "true" : "false", cpu, usage.ru_maxrss);
   int first = 1;
-  for (unsigned i = 0; i < 8; i++) print_metric(&metrics[i], &first);
+  for (unsigned i = 0; i < 11; i++) print_metric(&metrics[i], &first);
   print_metric(&shadow, &first);
   printf("]}\n");
   return all_pass ? 0 : 1;

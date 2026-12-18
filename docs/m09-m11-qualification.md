@@ -23,8 +23,9 @@ Status:
 
 - `tools/m09_benchmark.c`: reproducible native latency/throughput/memory
   benchmark for mathematical recognition, causal pivots, ontology dedup,
-  correlation/cointegration, native observer snapshots, durable journal pairs
-  and the read-only shadow pipeline.
+  correlation/cointegration, volatility normalization, cross-instrument
+  analysis, strategy proposal ranking, native observer snapshots, durable
+  journal pairs and the read-only shadow pipeline.
 - `scripts/m09_fault_campaign.py`: bounded runner over eleven independent
   storage, recovery, protection-generation, restart, reconciliation,
   multi-fill and mock-lifecycle fault modules with preserved logs.
@@ -41,14 +42,21 @@ All builds used `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/p
 because the configured system Python lacks `cryptography`. No package was
 installed or changed.
 
-- Release full CTest: 94/95 inside the sandbox; only
+- Latest M09 refresh (base `47d9499` with the current benchmark/source tree):
+  Release full CTest 106/107 inside the sandbox, with only the sandbox
+  Unix-socket `EPERM` failure; the exact isolated rerun outside the sandbox
+  passed, giving **107/107 combined**. ASan/UBSan gave the same result:
+  **107/107 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 28/29 inside
+  plus the exact IPC rerun, **29/29 combined**.
+- Initial M09 component publication (base `e63c819`): Release full CTest 94/95
+  inside the sandbox; only
   `retention_authority_ipc_contracts` failed with sandbox `bind EPERM`.
   The exact isolated rerun outside the sandbox passed, giving **95/95 combined**.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only failure, **95/95
+  `UBSAN_OPTIONS=halt_on_error=1`): initial publication 95/95
   combined** after the isolated rerun.
 - Stable-only `TB_BUILD_SHADOW=OFF`: 23/24 inside the sandbox plus the exact
-  IPC rerun, **24/24 combined**. The stable executable remains
+  IPC rerun at initial publication, **24/24 combined**. The stable executable remains
   `PRODUCTION_HOLD` with `orders_authorized=false`.
 - M02 mathematical native/Python parity, scalar/SIMD, model gate/bank,
   registry shadow, observed shadow, risk/protection and durable execution
@@ -81,19 +89,23 @@ not physical power-loss qualification.
 ### Native benchmark evidence
 
 Executed `./build/tb_m09_benchmark --journal-pairs 128` on the host reporting
-`AMD Ryzen 7 5700U with Radeon Graphics`, max RSS **7,496 KiB**:
+`AMD Ryzen 7 5700U with Radeon Graphics`, max RSS **9,628 KiB** (latest
+M02.9-M02.11 refresh):
 
 | Operation | Samples | p50 ms | p95 ms | p99 ms | Worst ms | Ops/s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| harmonic_evaluate | 20,000 | 0.000040 | 0.000050 | 0.000050 | 0.012493 | 14,236,922 |
-| elliott_evaluate | 20,000 | 0.000060 | 0.000080 | 0.000090 | 0.001733 | 10,645,671 |
-| causal_pivot_push | 100,000 | 0.000040 | 0.000050 | 0.000060 | 0.002686 | 13,105,313 |
-| strategy_ontology_dedup | 20,000 | 0.000190 | 0.000210 | 0.000261 | 0.001313 | 4,469,714 |
-| correlation_evaluate | 10,000 | 0.001693 | 0.002434 | 0.002655 | 0.025238 | 505,372 |
-| cointegration_evaluate | 2,000 | 0.008286 | 0.010269 | 0.010329 | 0.026801 | 116,844 |
-| observer_snapshot | 20,000 | 0.000220 | 0.000341 | 0.000351 | 0.000862 | 3,822,618 |
-| durable_journal_pair | 128 | 0.004880 | 0.006132 | 0.007354 | 0.021210 | 191,701 |
-| shadow_service_pipeline | 20 | 9.739127 | 10.951629 | 10.951629 | 11.313177 | 101.5 |
+| harmonic_evaluate | 20,000 | 0.000030 | 0.000040 | 0.000041 | 0.000962 | 15,598,957 |
+| elliott_evaluate | 20,000 | 0.000050 | 0.000051 | 0.000060 | 0.001734 | 13,528,047 |
+| causal_pivot_push | 100,000 | 0.000040 | 0.000050 | 0.000050 | 0.008646 | 13,973,975 |
+| strategy_ontology_dedup | 20,000 | 0.000190 | 0.000191 | 0.000191 | 0.009298 | 4,645,067 |
+| correlation_evaluate | 10,000 | 0.001543 | 0.001573 | 0.002044 | 0.035187 | 601,473 |
+| cointegration_evaluate | 2,000 | 0.007875 | 0.007935 | 0.009188 | 0.018956 | 125,808 |
+| observer_snapshot | 20,000 | 0.000201 | 0.000250 | 0.000281 | 0.008446 | 4,254,737 |
+| durable_journal_pair | 128 | 0.004308 | 0.005039 | 0.006292 | 0.020259 | 219,336 |
+| volatility_normalization_pipeline | 20,000 | 0.002325 | 0.002494 | 0.002956 | 0.014608 | 417,335 |
+| cross_instrument_pair | 5,000 | 0.014258 | 0.017333 | 0.018044 | 0.035588 | 68,307 |
+| strategy_proposal_batch | 5,000 | 0.002144 | 0.002404 | 0.002675 | 0.015159 | 454,328 |
+| shadow_service_pipeline | 20 | 8.508189 | 9.526354 | 9.526354 | 10.577112 | 114.8 |
 
 All research component budgets passed. They are not operator-approved release
 budgets; the benchmark reports `physical_hardware_qualified=false` and
@@ -104,7 +116,7 @@ storage-controller qualification remain **BLOCKED**.
 
 `scripts/m09_security_check.py` passed **7/7 checks**:
 
-- 393 tracked production/source files scanned; no high-confidence private-key,
+- 425 tracked production/source files scanned; no high-confidence private-key,
   GitHub-token or AWS-key finding;
 - stable executable reports `PRODUCTION_HOLD` and `orders_authorized=false`;
 - stable and shadow executables refuse `--live`;

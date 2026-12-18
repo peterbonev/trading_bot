@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the Binance archive-refresh and corpus-
-  certification slice: `118e7d751bcbcd562c2b8c3d4c08cf889970ec28`.
+- Reconciled remote `dev` baseline for the M09 benchmark refresh:
+  `47d9499d9087bdd9a4e39ab7e174d3a478677853`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -68,6 +68,13 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   daily/monthly overlaps deduplicated, millisecond/microsecond coverage, native
   rechecks) with neural training, economic backtesting and broker execution
   explicitly `HOLD`.
+- **M09 — native benchmark refresh for M02.9-M02.11** (base `47d9499`):
+  extended `tb_m09_benchmark` to measure the volatility normalization pipeline,
+  cross-instrument pair analysis and strategy proposal batch. All 12 component
+  metrics passed on target CPU AMD Ryzen 7 5700U (max RSS 9,628 KiB); security
+  checks 7/7 PASS over 425 tracked files; fault campaign 11/11 PASS. Physical
+  hardware/storage qualification and operator-approved release budgets remain
+  HOLD.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -135,6 +142,11 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 - M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
   storage verification still false/HOLD.
+- Latest M09 benchmark refresh: 12/12 native metrics PASS on AMD Ryzen 7
+  5700U, including `volatility_normalization_pipeline` p99 0.002956 ms,
+  `cross_instrument_pair` p99 0.018044 ms and `strategy_proposal_batch` p99
+  0.002675 ms; max RSS 9,628 KiB; target CPU match true. These are research
+  component budgets, not operator-approved production budgets.
 - M10 shadow component: 2/2 PASS, synthetic provenance only; genuine market
   campaign HOLD. M11 mock lifecycle: 3/3 PASS; actual demo execution
   AUTHORIZATION REQUIRED.

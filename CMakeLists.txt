@@ -612,7 +612,8 @@ if(TB_BUILD_SHADOW)
   add_executable(tb_m09_benchmark tools/m09_benchmark.c)
   target_link_libraries(tb_m09_benchmark PRIVATE
     tb_shadow tb_shadow_service tb_strategy_geometry tb_elliott_wave
-    tb_causal_pivot tb_strategy_ontology tb_causal_statistics m)
+    tb_causal_pivot tb_strategy_ontology tb_causal_statistics
+    tb_volatility_normalization tb_cross_instrument tb_strategy_proposal m)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(tb_m09_benchmark PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
   endif()
