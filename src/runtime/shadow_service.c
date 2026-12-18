@@ -106,7 +106,11 @@ int tb_shadow_service_evaluate(const tb_shadow_service_request *request,
     out->entry = result.order.entry;
     out->sl = result.order.stop;
     out->tp = result.order.target;
-    out->deadline_ms = result.order.deadline;
+    if (result.order.deadline > UINT64_MAX / 60000ULL) {
+      *out = (tb_shadow_service_record){0};
+      return -1;
+    }
+    out->deadline_ms = result.order.deadline * 60000ULL;
     memcpy(out->fingerprint, result.fingerprint, 32);
     out->fingerprint_valid = 1;
   } else if (rc == A4N_FLATTEN) {

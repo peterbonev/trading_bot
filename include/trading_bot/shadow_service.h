@@ -38,7 +38,7 @@ typedef struct {
   double bid, ask, spread_bps;
   double fee_bps, slip_bps, decision_latency_us;
   double proposed_qty, entry, sl, tp;
-  uint64_t deadline_ms;
+  uint64_t deadline_ms;       /* UTC epoch milliseconds */
   unsigned char fingerprint[32];
   unsigned fingerprint_valid;
 } tb_shadow_service_record;

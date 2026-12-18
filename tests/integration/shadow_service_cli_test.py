@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 
@@ -41,6 +43,66 @@ class ShadowServiceCliTest(unittest.TestCase):
             result = self.run_cli(*args)
             self.assertNotEqual(result.returncode, 0, args)
             self.assertIn("SHADOW_ONLY", result.stderr)
+
+    def test_shadow_journal_append_deduplicate_and_verify(self):
+        with tempfile.TemporaryDirectory() as directory:
+            journal = Path(directory) / "shadow.journal"
+            first = self.run_cli("--shadow-only", "--self-test", "--journal", str(journal))
+            self.assertEqual(first.returncode, 0, first.stderr)
+            record = json.loads(first.stdout)
+            self.assertTrue(record["journal_appended"])
+            self.assertFalse(record["journal_duplicate"])
+            self.assertEqual(record["journal_sequence"], 1)
+            self.assertEqual(record["journal_records"], 1)
+            first_latency = record["decision_latency_us"]
+            self.assertEqual(len(record["journal_head"]), 64)
+            self.assertFalse(record["order_submitted"])
+            self.assertFalse(record["model_qualified"])
+            self.assertFalse(record["authentic_market_data"])
+            self.assertEqual(journal.stat().st_size, 16 + 544)
+
+            second = self.run_cli("--shadow-only", "--self-test", "--journal", str(journal))
+            self.assertEqual(second.returncode, 0, second.stderr)
+            duplicate = json.loads(second.stdout)
+            self.assertFalse(duplicate["journal_appended"])
+            self.assertTrue(duplicate["journal_duplicate"])
+            self.assertEqual(duplicate["journal_sequence"], 1)
+            self.assertEqual(duplicate["journal_records"], 1)
+            self.assertEqual(duplicate["decision_latency_us"], first_latency)
+            self.assertEqual(journal.stat().st_size, 16 + 544)
+
+            verified = self.run_cli("--shadow-only", "--verify-journal", str(journal))
+            self.assertEqual(verified.returncode, 0, verified.stderr)
+            summary = json.loads(verified.stdout)
+            self.assertEqual(summary["status"], "VALID")
+            self.assertEqual(summary["records"], 1)
+            self.assertEqual(summary["decisions"], 1)
+            self.assertEqual(summary["allowed"], 1)
+            self.assertEqual(summary["outcomes"], 0)
+            self.assertFalse(summary["order_submitted_any"])
+            self.assertFalse(summary["model_qualified_any"])
+            self.assertFalse(summary["authentic_market_data_any"])
+            self.assertTrue(summary["shadow_only"])
+            self.assertFalse(summary["broker_access"])
+
+            raw = bytearray(journal.read_bytes())
+            raw[16 + 128] ^= 1
+            journal.write_bytes(raw)
+            corrupt = self.run_cli("--shadow-only", "--verify-journal", str(journal))
+            self.assertNotEqual(corrupt.returncode, 0)
+            invalid = json.loads(corrupt.stdout)
+            self.assertEqual(invalid["status"], "INVALID")
+            self.assertFalse(invalid["order_submitted_any"])
+
+            missing = Path(directory) / "missing.journal"
+            absent = self.run_cli("--shadow-only", "--verify-journal", str(missing))
+            self.assertNotEqual(absent.returncode, 0)
+            self.assertEqual(json.loads(absent.stdout)["status"], "INVALID")
+
+            unwritable = Path(directory) / "missing-dir" / "shadow.journal"
+            failed = self.run_cli("--shadow-only", "--self-test", "--journal", str(unwritable))
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertFalse(unwritable.exists())
 
 
 def main(argv):

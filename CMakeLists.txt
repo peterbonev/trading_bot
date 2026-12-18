@@ -82,7 +82,8 @@ if(TB_BUILD_SHADOW)
   endif()
 
   # M10 read-only shadow service boundary: no broker/order-submission link graph.
-  add_library(tb_shadow_service STATIC src/runtime/shadow_service.c)
+  add_library(tb_shadow_service STATIC src/runtime/shadow_service.c
+    src/runtime/shadow_journal.c)
   target_include_directories(tb_shadow_service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
   target_link_libraries(tb_shadow_service PUBLIC tb_shadow m)
   add_executable(trading_bot_shadow src/app/shadow_main.c)
@@ -96,6 +97,10 @@ if(TB_BUILD_SHADOW)
     target_link_libraries(test_shadow_service PRIVATE tb_shadow_service)
     target_compile_options(test_shadow_service PRIVATE -UNDEBUG)
     add_test(NAME shadow_service_contracts COMMAND test_shadow_service)
+    add_executable(test_shadow_journal tests/unit/shadow_journal_test.c)
+    target_link_libraries(test_shadow_journal PRIVATE tb_shadow_service)
+    target_compile_options(test_shadow_journal PRIVATE -UNDEBUG)
+    add_test(NAME shadow_journal_contracts COMMAND test_shadow_journal)
     find_package(Python3 QUIET COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
       add_test(NAME shadow_service_cli_contracts COMMAND "${Python3_EXECUTABLE}"

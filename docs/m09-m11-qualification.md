@@ -10,7 +10,7 @@ Status:
 ## Baseline and source boundary
 
 - Baseline `dev` for the current qualification view:
-  `34148e209dc7b5a85713bbd85bb9996257225a7e`.
+  `d8d42db6d74f4edb71fdd21c468349dbda06fcbd`.
 - Reconciled remote `main`: `dd5362d646f26362d4ddb54f3d97002af6ce8b65`;
   unchanged.
 - No production deployment, broker connection, credential access, real-money
@@ -34,7 +34,8 @@ Status:
   private keys/tokens in tracked production paths, live-mode refusal, shadow
   authority status and broker/order symbol absence in native binaries.
 - New CTest registrations: `shadow_service_contracts`,
-  `shadow_service_cli_contracts`, `m09_security_contracts`,
+  `shadow_journal_contracts`, `shadow_service_cli_contracts`,
+  `m09_security_contracts`,
   `m11_mock_lifecycle_contracts` and `ctrader_demo_mock_contracts`.
 
 ### Executed native builds and tests
@@ -43,11 +44,11 @@ All builds used `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/p
 because the configured system Python lacks `cryptography`. No package was
 installed or changed.
 
-- Current Release full CTest (base `34148e2` plus the cTrader offline demo
-  lifecycle slice): 107/108 inside the sandbox, with only the sandbox
+- Current Release full CTest (base `d8d42db` plus the M10 shadow journal
+  slice): 108/109 inside the sandbox, with only the sandbox
   Unix-socket `EPERM` failure; the exact isolated rerun outside the sandbox
-  passed, giving **108/108 combined**. ASan/UBSan gave the same result:
-  **108/108 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 29/30 inside
+  passed, giving **109/109 combined**. ASan/UBSan gave the same result:
+  **109/109 combined**. Stable-only `TB_BUILD_SHADOW=OFF` gave 29/30 inside
   plus the exact IPC rerun, **30/30 combined**.
 - Initial M09 component publication (base `e63c819`): Release full CTest 94/95
   inside the sandbox; only
@@ -118,7 +119,7 @@ storage-controller qualification remain **BLOCKED**.
 
 `scripts/m09_security_check.py` passed **7/7 checks**:
 
-- 429 tracked production/source files scanned; no high-confidence private-key,
+- 431 tracked production/source files scanned; no high-confidence private-key,
   GitHub-token or AWS-key finding;
 - stable executable reports `PRODUCTION_HOLD` and `orders_authorized=false`;
 - stable and shadow executables refuse `--live`;
@@ -147,6 +148,23 @@ deployment security audits remain `NOT EXECUTED`.
   authenticated feed, qualified model bank, genuine regime campaign,
   historical/shadow parity and economic/drift review are absent, so M10 remains
   **HOLD** for deployment qualification despite the read-only component PASS.
+- `include/trading_bot/shadow_journal.h`, `src/runtime/shadow_journal.c` and
+  `tests/unit/shadow_journal_test.c` add a native append-only 544-byte
+  hash-chained decision journal. It binds provider/feed/instrument and
+  data/model/policy/config/session hashes, validates every decision invariant,
+  links at most one later hypothetical outcome to each decision, detects
+  duplicate/conflicting decisions or outcomes, enforces chronological origin
+  order, fsyncs each record under an exclusive file lock and verifies the
+  complete file read-only. Invalid mode/order flags, non-finite prices,
+  inconsistent geometry/deadlines, tampered hashes, broken predecessor chains,
+  truncated records, symlinks and concurrent writers fail closed.
+- `trading_bot_shadow` now supports `--shadow-only --self-test --journal PATH`
+  (idempotent duplicate reporting and stored-record replay) and
+  `--shadow-only --verify-journal PATH` (read-only `TBM10SHADOWJOURNAL01`
+  summary). `tb_shadow_service_record.deadline_ms` is corrected to UTC epoch
+  milliseconds. Focused shadow service/journal/CLI CTests pass 3/3 in Release
+  and ASan/UBSan; synthetic component only, no authentic campaign or economic
+  qualification is claimed.
 
 ## M11 — authorized demo execution preparation
 
@@ -204,7 +222,7 @@ M12 release preparation cannot begin from a qualified candidate until:
 
 ```sh
 cmake --build build -j4
-ctest --test-dir build -R '^(shadow_service|m09_security|m11_mock|ctrader_demo_mock)' --output-on-failure
+ctest --test-dir build -R '^(shadow_(service|journal)|m09_security|m11_mock|ctrader_demo_mock)' --output-on-failure
 python3 scripts/m09_security_check.py --repo . \
   --stable build/trading_bot --shadow build/trading_bot_shadow
 <venv-python> scripts/m09_fault_campaign.py --repo . \
