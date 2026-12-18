@@ -16,10 +16,72 @@ Component scope: offline parser and structural validator only. Native runtime, o
 From repository root:
 
     python3 -m unittest -v training.calendar_ratio_v2_test
+    python3 training/calendar_ratio_v2_native_test.py <path-to-native-witness-dump>
+    ctest --test-dir <build> -R '^calendar_ratio_v2_' --output-on-failure
     python3 -m training.calendar_ratio_v2 <path-to-raw-TBRATIO2-stream>
 
-No external packages are required. The tests use synthetic, independently assembled wire fixtures, validate schema, closure state, feature shapes and reject malformed header, mask, nonfinite/sign-zero values, invalid metadata, reordered origins, changed calendars and trailing partial records.
+No external packages are required. The tests use synthetic, independently
+assembled wire fixtures, validate schema, closure state, feature shapes and
+reject malformed header, mask, nonfinite/sign-zero values, invalid metadata,
+impossible session transitions, reordered origins, changed calendars and
+trailing partial records.
+
+## M02.2 native writer parity
+
+`test_calendar_ratio_v2_witness_dump` is linked against the canonical C11
+`tb_calendar_observation` target. It emits three full `TBRATIO2` packets:
+
+1. a sparse-mask uninterrupted packet;
+2. a dense packet populating all 55 frame fields in all six frames; and
+3. a packet after a closure whose reopen time is later than the preceding
+   packet origin and whose completed-frame counts increase without a reset.
+
+The Python test independently assembles the 54,336 expected bytes from local
+frozen wire constants, without using the reader's parser or codec math. It
+compares the complete byte stream, all 330 frame values, all 330 validity bits,
+all 1,902 trailing values, and every calendar suffix field. Native packing
+canonicalizes negative zero in frame, trailing and closure-jump entries. Before
+emitting, the native witness verifies rejection of ten malformed wire cases and
+six invalid pack inputs; the Python reader independently rejects the identical
+wire mutations.
+
+This remains synthetic structural evidence. It proves native/offline contract
+parity; it does not prove provider provenance, authentic trading calendars,
+complete historical coverage, a calibrated feature ABI or production safety.
 
 ## Qualification
 
-Five Python unittest methods passed locally on synthetic fixtures. This is COMPONENT PASS for the offline reader, not full cross-language native writer/reader parity, authentic market-data acquisition, a qualified calendar feature normalizer or a trained model. Further gates: generate an independently verified real tb_cal_pack witness from the same commit, byte-compare offline/native contracts, add chronology/provenance on actual provider files, then train and qualify a separate ABI before any runtime integration. DSE.18 predecessor recovery remains BLOCKED; production HOLD.
+- M02.1 offline reader: `COMPONENT PASS`; six synthetic contract/negative tests.
+- M02.2 native writer/offline reader parity: `COMPONENT PASS`; four integration
+  tests plus native rejection self-checks on a sparse, dense and reopening
+  witness stream.
+- Remaining M02 gates: authentic provider/session provenance, real gap and
+  multi-day continuity replay, causal normalized feature ABI, strategy ontology
+  and independent economics. DSE.18 predecessor recovery remains `BLOCKED`;
+  production remains `HOLD`.
+
+## Executed evidence — M02.2 cycle
+
+- Baseline: `dev` `51b7df8771cb41d2e6f90583d3d9cd3ae7e005a3`; remote `main`
+  `3bc6582b8f9e0bc6fff82a14af2b26e763e3f377`, unchanged.
+- Changed/new paths: `CMakeLists.txt`, `training/calendar_ratio_v2.py`,
+  `training/calendar_ratio_v2_test.py`,
+  `tests/integration/calendar_ratio_v2_witness_dump.c`,
+  `training/calendar_ratio_v2_native_test.py` and this document.
+- `python3 -m unittest -v training.calendar_ratio_v2_test`: exit 0, 6/6
+  reader, malformed-input and causal stream-transition tests passed.
+- `python3 training/calendar_ratio_v2_native_test.py <witness-dump>`: exit 0,
+  4/4 parity, complete-field decode, matched-rejection and stream-audit tests
+  passed.
+- `ctest -R '^calendar_ratio_v2_' --output-on-failure`: exit 0, 2/2 passed.
+- Release CTest: 79/80 in the sandbox; the sole `EPERM` socket test passed when
+  run outside the sandbox, giving 80/80 combined.
+- ASan/UBSan CTest (`ASAN_OPTIONS=detect_leaks=0`): same result, 80/80
+  combined.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 13/14 in the sandbox plus the exact IPC
+  rerun outside the sandbox, giving 14/14 combined.
+- `git diff --check`: exit 0.
+
+The witness data is synthetic and contains no authentic provider provenance.
+No production codec, model ABI, risk guard or order path changed. DSE.18
+training remains `BLOCKED` and production remains `HOLD`.

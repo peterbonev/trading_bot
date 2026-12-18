@@ -312,6 +312,27 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.2: native TBRATIO2 codec witnesses checked by the isolated offline reader.
+if(TARGET tb_calendar_observation AND BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_executable(test_calendar_ratio_v2_witness_dump
+      tests/integration/calendar_ratio_v2_witness_dump.c)
+    target_link_libraries(test_calendar_ratio_v2_witness_dump PRIVATE tb_calendar_observation)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_calendar_ratio_v2_witness_dump PRIVATE
+        -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+    add_test(NAME calendar_ratio_v2_native_witness COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_ratio_v2_native_test.py"
+      "$<TARGET_FILE:test_calendar_ratio_v2_witness_dump>"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME calendar_ratio_v2_reader_contracts COMMAND "${Python3_EXECUTABLE}"
+      -m unittest -v training.calendar_ratio_v2_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+  endif()
+endif()
+
 # DSE.18 causal collapse persistence and cross-timeframe evidence (shadow only).
 if(TARGET tb_calendar_observation)
   add_library(tb_dse18_evidence STATIC src/market/dse18_evidence.c)

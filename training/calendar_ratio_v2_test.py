@@ -17,7 +17,7 @@ from training.calendar_ratio_v2 import (
 
 
 def fixture(*, origin=60001, dep=1, calendar=17, reopened=0, closed=0,
-            closures=0, run=None, jump=0.0):
+            closures=0, run=None, jump=0.0, count0=None, counts=None):
     if run is None:
         run = origin - reopened + 1 if reopened else origin - dep
     header = b"TBRATIO2" + struct.pack("<5Q", origin, 2, 6, 55, 1902)
@@ -28,7 +28,8 @@ def fixture(*, origin=60001, dep=1, calendar=17, reopened=0, closed=0,
         out.extend(struct.pack("<55d", (origin % step) / step, *([0.0] * 54)))
     out.extend(struct.pack("<1902d", *([0.0] * 1902)))
     assert len(out) == BASE_BYTES
-    counts = (max(run, 241), 50, 50, 50, 50, 50)
+    if counts is None:
+        counts = (max(run, 241) if count0 is None else count0, 50, 50, 50, 50, 50)
     elapsed = FRAME_MINUTES
     out.extend(struct.pack("<7Qd12Q", calendar, dep, run, closures, 0,
                            reopened, closed, jump, *counts, *elapsed))
@@ -77,6 +78,29 @@ class CalendarRatioV2ReaderTest(unittest.TestCase):
             audit_stream(io.BytesIO(first + fixture(calendar=18, origin=60002)))
         with self.assertRaises(CalendarRatioError):
             audit_stream(io.BytesIO(b""))
+
+    def test_stream_session_transitions_must_be_causal_and_ordered(self):
+        first = fixture(origin=60001, count0=60000)
+        normal = fixture(origin=60002, count0=60001)
+        valid_closure = fixture(origin=60250, reopened=60010, closed=6,
+                                closures=1, run=241, count0=60242)
+        result = audit_stream(io.BytesIO(first + normal + valid_closure))
+        self.assertEqual(result["packets"], 3)
+        self.assertEqual(result["last_origin"], 60250)
+
+        bad_cases = {
+            "closure_before_prior_packet": first + fixture(
+                origin=60250, reopened=55000, closed=2880, closures=1,
+                run=5251, count0=60242),
+            "dependency_changed_without_reset": first + fixture(
+                origin=60002, dep=2, count0=60000),
+            "counts_decreased_without_reset": fixture(
+                origin=60001, counts=(60000, 100, 50, 50, 50, 50)) + fixture(
+                origin=60002, counts=(60001, 50, 50, 50, 50, 50)),
+        }
+        for name, data in bad_cases.items():
+            with self.subTest(case=name), self.assertRaises(CalendarRatioError):
+                audit_stream(io.BytesIO(data))
 
     def test_invalid_versions_lengths_masks_and_ages(self):
         b = fixture()

@@ -176,6 +176,20 @@ def audit_stream(handle: BinaryIO) -> dict:
                     p.dependency_start < prev.dependency_start or
                     p.resets < prev.resets or p.closures < prev.closures):
                 raise CalendarRatioError("non-monotone stream or changed calendar identity")
+            if p.resets == prev.resets:
+                if p.dependency_start != prev.dependency_start:
+                    raise CalendarRatioError("dependency changed without a recorded reset")
+                if any(now < before for now, before in zip(p.counts, prev.counts)):
+                    raise CalendarRatioError("frame counts decreased without a recorded reset")
+                if p.closures == prev.closures and p.reopened != prev.reopened:
+                    raise CalendarRatioError("reopen state changed without closure or reset")
+            elif p.dependency_start < prev.origin:
+                raise CalendarRatioError("reset dependency does not follow the prior origin")
+            if p.closures > prev.closures:
+                if p.resets == prev.resets and p.reopened <= prev.origin:
+                    raise CalendarRatioError("closure was not observed after the prior packet")
+                if p.reopened and p.reopened <= prev.origin:
+                    raise CalendarRatioError("closure reopen time did not follow the prior packet")
         if first is None:
             first = p.origin
             calendar = p.calendar_id
