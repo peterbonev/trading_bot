@@ -1,0 +1,27 @@
+{
+  "stage": "A4.13A.150",
+  "status": "HOLD",
+  "live_enabled": false,
+  "models": [
+    "ridge VAR(1)",
+    "correlation PCA"
+  ],
+  "instruments": [
+    "XAUUSD",
+    "XAGUSD",
+    "EURUSD",
+    "GBPUSD"
+  ],
+  "qualified_parameters": [],
+  "validation": {
+    "synthetic_rows": 6000,
+    "training_pairs": 3591,
+    "holdout_pairs": 1196,
+    "var_mse": 0.366142,
+    "baseline_mse": 0.400528,
+    "pca_first_two_share": 0.953063,
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "market_qualified": false
+  }
+}

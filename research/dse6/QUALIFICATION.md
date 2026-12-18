@@ -1,0 +1,14 @@
+# DSE.6 — conditional economic reasoning
+DSE.5 archive recovered, 15 manifest entries verified, actual native temporal guard regression PASS. Synthetic research only. Main unchanged. No broker authentication or order submission.
+48-64-48-156 ReLU MLP, 13,900 parameters, 39 trading cells, four outputs (profit probability, positive and negative unconditional payoff moments, tail probability below -0.5). Expected utility positive moment minus negative moment. Conditional magnitudes derived with denominator floor. Independent heads not jointly probability-consistent or calibrated. Two seeds, 8000 training, 2000 tuning, 2000 confirmation, 12000 matched test and 12000 fresh test per seed. Early stopping 23/30 iterations, no iteration-limit warnings. 253 policy configurations per seed; selection uses only tuning data. Approximate paired one-sided t bounds diagnostic, not pointwise guarantees. No policy promoted.
+
+| Fresh policy | Normal coverage | Normal utility | Collapse utility | Collapse admissions |
+|---|---:|---:|---:|---:|
+| Guarded reference | 97.8752% | 0.9022598 | -0.1498871 | 4645/4753 |
+| Constrained | 97.8752% | 0.9022037 | -0.1496580 | 4645/4753 |
+| Collapse reduction | 94.4035% | 0.8398447 | -0.0565958 | 2249/4753 |
+| Full economic | 97.5432% | 0.6823775 | -0.1138002 | 4523/4753 |
+
+Constrained regression 0.0062% vs guarded, 1.7251% vs unguarded. Seed 29 selected unchanged reference; seed 17 fresh paired normal delta -0.0001121, lower one-sided 95% -0.0004106. Matched collapse counts unchanged 4648/4784. Full non-regression FAIL. Collapse rejection FAIL. Fresh collapse reduction utility loss improvement 62.24% but normal coverage FAIL. Tail cap applies to alternatives, fallback not guaranteed to meet candidate cap. No explicit flash-crash or oscillation path classes in predecessor corpus.
+Observability audit: generator modes 0,1,2,5 have identical observation distributions; modes 3,4 likewise. Normal group weights .95/.05; collapse weights .25/.75. Original guard pass probability b=.98*Phi((.83-.6)/.075)^2=.977879839. Under 95% normal coverage, even group oracle has minimum collapse admission .25*b+.75*(.95-.95*b)/.05=.559682254. Maximum rejection 44.0318%. Population bound specific to generator, not market. Need new causal features.
+Native isolated moment expansion: 39 trade cells -> 42 row-major cells including zero HOLD; optimized and ASan/UBSan 42/42 cells and 10/10 invalid cases PASS. Actual trained-weight Python to native C11 parity 43,008 utility cells exact expected and tail values. Not native neural inference, not original 3D-Argmax ABI, not HF-X binding. No full CMake integration. Direct Git DNS failed; source files and this report published through connector; tests, weights, full results and manifest in local research archive. Production HOLD.

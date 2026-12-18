@@ -1,0 +1,261 @@
+{
+  "schema": "TB_NN3E_COMBINED_RESEARCH01",
+  "source_commit": "91d463d3b84a90b68b2eee86c8ebe12e15765f02",
+  "scope": "binance_usdm:XAUUSDT",
+  "source_bundle_blobs": [
+    "f84ed5fb55de5f6d6879978fec14490cf9973582",
+    "6d4652aeff7ea148a43979d03352313428aae0b5"
+  ],
+  "cal_manifest_blob": "dc4499f1523ab69c8c60b78bc760b308d7a54ed8",
+  "train_origins": 1194,
+  "learnable": 1008,
+  "calibration_origins": 197,
+  "guard_parity": 1391,
+  "prefix_probes": 9,
+  "stats": [
+    {
+      "buy": 130,
+      "sell": 122,
+      "hold": 345,
+      "unresolved": 0,
+      "eligible": 22560,
+      "ambiguous": 0,
+      "rejected": 53856,
+      "candidates": 76416,
+      "origins_no_eligible": 160
+    },
+    {
+      "buy": 237,
+      "sell": 206,
+      "hold": 154,
+      "unresolved": 0,
+      "eligible": 40400,
+      "ambiguous": 0,
+      "rejected": 36016,
+      "candidates": 76416,
+      "origins_no_eligible": 26
+    },
+    {
+      "buy": 69,
+      "sell": 87,
+      "hold": 41,
+      "unresolved": 0,
+      "eligible": 12584,
+      "ambiguous": 0,
+      "rejected": 12632,
+      "candidates": 25216,
+      "origins_no_eligible": 0
+    }
+  ],
+  "volatility_cuts": [
+    0.003053238993213048,
+    0.008298706814701073
+  ],
+  "training_regime_counts": [
+    336,
+    336,
+    336
+  ],
+  "training_class_counts": [
+    313,
+    367,
+    328
+  ],
+  "histories": {
+    "global": [
+      2.937027238177518,
+      2.835970569370107,
+      2.7850473164670344,
+      2.7448098788390713,
+      2.708801510766842,
+      2.6754432554303036,
+      2.642686432613091,
+      2.6130730668960367
+    ],
+    "larger": [
+      2.9482030757792015,
+      2.8041245236958594,
+      2.722468778147082,
+      2.6516699012390244,
+      2.587939522313021,
+      2.5315786394697444,
+      2.476360809503526,
+      2.429603770168827
+    ],
+    "projected": [
+      2.9432446711803797,
+      2.836525403666458,
+      2.7842533563681475,
+      2.744828270947518,
+      2.7094833283515665,
+      2.677817660447262,
+      2.646332652374802,
+      2.617395657790235
+    ],
+    "specialists": [
+      [
+        2.120630869714891,
+        2.0751883627369607,
+        2.0405114430974787,
+        2.0095710687263884,
+        1.9808574250930069,
+        1.9532361263945257,
+        1.9260911276280015,
+        1.899540797166235
+      ],
+      [
+        2.7832718804045817,
+        2.72340448960659,
+        2.675597710108082,
+        2.634079524887235,
+        2.5959205751726144,
+        2.5596753683887634,
+        2.5249064149376568,
+        2.4910172691992827
+      ],
+      [
+        3.781304607092513,
+        3.6834178846861025,
+        3.6133750227919856,
+        3.559104225904724,
+        3.5141233121874373,
+        3.4749865961575006,
+        3.4386407618108863,
+        3.404108304713826
+      ]
+    ]
+  },
+  "train_report": {
+    "rows": 1194,
+    "action_correct": 819,
+    "joint_correct": 338,
+    "proposed": 562,
+    "teacher_direction_correct": 357,
+    "replay": {
+      "trades": 317,
+      "lower_positive": 125,
+      "lower_bps": -1088.1082038929571,
+      "upper_bps": -1088.1082038929571,
+      "overlap_blocked": 245,
+      "invalid": 0,
+      "direction_correct": 200
+    }
+  },
+  "calibration": {
+    "deterministic": {
+      "rows": 197,
+      "action_correct": 64,
+      "joint_correct": 18,
+      "proposed": 126,
+      "teacher_direction_correct": 47,
+      "replay": {
+        "trades": 126,
+        "lower_positive": 18,
+        "lower_bps": -1324.1800012456983,
+        "upper_bps": -1324.1800012456983,
+        "overlap_blocked": 0,
+        "invalid": 0,
+        "direction_correct": 47
+      }
+    },
+    "projected4": {
+      "rows": 197,
+      "action_correct": 66,
+      "joint_correct": 30,
+      "proposed": 93,
+      "teacher_direction_correct": 39,
+      "replay": {
+        "trades": 54,
+        "lower_positive": 15,
+        "lower_bps": -588.2457962161782,
+        "upper_bps": -588.2457962161782,
+        "overlap_blocked": 39,
+        "invalid": 0,
+        "direction_correct": 26
+      }
+    },
+    "indicator4": {
+      "rows": 197,
+      "action_correct": 62,
+      "joint_correct": 28,
+      "proposed": 105,
+      "teacher_direction_correct": 39,
+      "replay": {
+        "trades": 74,
+        "lower_positive": 15,
+        "lower_bps": -829.0317285375156,
+        "upper_bps": -829.0317285375156,
+        "overlap_blocked": 31,
+        "invalid": 0,
+        "direction_correct": 28
+      }
+    },
+    "indicator16": {
+      "rows": 197,
+      "action_correct": 73,
+      "joint_correct": 21,
+      "proposed": 132,
+      "teacher_direction_correct": 57,
+      "replay": {
+        "trades": 63,
+        "lower_positive": 15,
+        "lower_bps": -744.7793792237811,
+        "upper_bps": -744.7793792237811,
+        "overlap_blocked": 69,
+        "invalid": 0,
+        "direction_correct": 32
+      }
+    },
+    "volatility4": {
+      "rows": 197,
+      "action_correct": 57,
+      "joint_correct": 30,
+      "proposed": 89,
+      "teacher_direction_correct": 33,
+      "replay": {
+        "trades": 60,
+        "lower_positive": 15,
+        "lower_bps": -678.6262950324367,
+        "upper_bps": -678.6262950324367,
+        "overlap_blocked": 29,
+        "invalid": 0,
+        "direction_correct": 23
+      }
+    },
+    "hybrid": {
+      "rows": 197,
+      "action_correct": 41,
+      "joint_correct": 38,
+      "proposed": 10,
+      "teacher_direction_correct": 3,
+      "replay": {
+        "trades": 7,
+        "lower_positive": 1,
+        "lower_bps": -84.26712800525739,
+        "upper_bps": -84.26712800525739,
+        "overlap_blocked": 3,
+        "invalid": 0,
+        "direction_correct": 1
+      }
+    },
+    "always_hold": {
+      "rows": 197,
+      "action_correct": 41,
+      "joint_correct": 41,
+      "proposed": 0,
+      "teacher_direction_correct": 0,
+      "replay": {
+        "trades": 0,
+        "lower_positive": 0,
+        "lower_bps": 0,
+        "upper_bps": 0,
+        "overlap_blocked": 0,
+        "invalid": 0,
+        "direction_correct": 0
+      }
+    }
+  },
+  "epochs": 8,
+  "test_evaluated": false,
+  "production_qualified": false
+}

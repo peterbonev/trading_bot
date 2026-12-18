@@ -1,0 +1,138 @@
+{
+  "schema": "TBMTF_H1_ARGMAX_RESEARCH01",
+  "source": "binance_usdm XAUUSDT",
+  "profile": [
+    240,
+    60,
+    15
+  ],
+  "horizonsHours": [
+    1,
+    4,
+    12,
+    24
+  ],
+  "stopsAtr": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "targetsAtr": [
+    0.5,
+    1,
+    1.5,
+    2
+  ],
+  "row": [
+    "origin",
+    "featureStart",
+    "settled",
+    "members",
+    "dictionary",
+    "128indices"
+  ],
+  "costBps": 10,
+  "stressBps": 5,
+  "folds": [
+    {
+      "fold": "train",
+      "configs": 226,
+      "active": 96,
+      "origins": 174,
+      "first": 1779044400000,
+      "last": 1779667200000,
+      "featureStart": 1773230400000,
+      "settled": 1779753600000,
+      "count": {
+        "signals": 746,
+        "positive": 4987,
+        "negative": 28491,
+        "neutral": 52,
+        "uncertain": 2278
+      },
+      "pins": [
+        {
+          "path": "research/nn4b_mtf_h1_v1/train/counts.json",
+          "sha": "296120e26b2b0f70733a01cd1667153f6351f03a"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/train/h4.json",
+          "sha": "77249a9f6fd19ed5aa3bf11360cccd08239aa0b5"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/train/m15.json",
+          "sha": "f159033af32067ac76b711d026d4b8e775e6c6f4"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/train/origins_00.json",
+          "sha": "8113857a99bf06d92e123433430b666c8c74f2c2"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/train/origins_01.json",
+          "sha": "a7b9a8e92c14d0b81f54a3eb36077f695a043fef"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/train/origins_02.json",
+          "sha": "e381d3dcb9e5963fefd49b170fbef8d3bb868c11"
+        },
+        {
+          "path": "research/nn4b_pair_h1_v1/train/XAUUSDT.json",
+          "sha": "734e5d6f95f9974a5992e192fd42bf4ed80c4e22"
+        }
+      ]
+    },
+    {
+      "fold": "validation",
+      "configs": 226,
+      "active": 83,
+      "origins": 174,
+      "first": 1794942000000,
+      "last": 1795564800000,
+      "featureStart": 1789128000000,
+      "settled": 1795651200000,
+      "count": {
+        "signals": 1384,
+        "positive": 25581,
+        "negative": 36656,
+        "neutral": 571,
+        "uncertain": 3624
+      },
+      "pins": [
+        {
+          "path": "research/nn4b_mtf_h1_v1/validation/counts.json",
+          "sha": "ce26b7216bbc8c945494ddad1751dec9b6595ba6"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/validation/h4.json",
+          "sha": "b1282a74136527c647bc705c34fcc3cfda2a19a2"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/validation/m15.json",
+          "sha": "8853f91b4a767d4afc52f4c12b0c7b58cbc3c986"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/validation/origins_00.json",
+          "sha": "1a9dada495fe1c52d66d881fc94370bc7616e715"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/validation/origins_01.json",
+          "sha": "c0383f0b232beb01f607ff5d97d063e6a67c3450"
+        },
+        {
+          "path": "research/nn4b_mtf_h1_v1/validation/origins_02.json",
+          "sha": "cbddff775f6d0eeadc14116e338e6e93ef5b05c8"
+        },
+        {
+          "path": "research/nn4b_pair_h1_v1/validation/XAUUSDT.json",
+          "sha": "cd9b730c504502edd62a199dae7b5f2dfcc53eb8"
+        }
+      ]
+    }
+  ],
+  "independentProvider": false,
+  "executable": false,
+  "purge": true,
+  "finalTestLoaded": false,
+  "readbackConservation": true
+}

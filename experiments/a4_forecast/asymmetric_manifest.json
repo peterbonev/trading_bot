@@ -1,0 +1,37 @@
+{
+  "stage": "A4.13A.146",
+  "status": "HOLD",
+  "live_enabled": false,
+  "models": [
+    "GARCH",
+    "GJR-GARCH",
+    "EGARCH"
+  ],
+  "horizons_minutes": [
+    5,
+    15,
+    30,
+    60
+  ],
+  "instruments": [
+    "XAUUSD",
+    "XAGUSD",
+    "EURUSD",
+    "GBPUSD"
+  ],
+  "regimes": [
+    "LOW",
+    "MID",
+    "HIGH"
+  ],
+  "qualified_parameters": [],
+  "validation": {
+    "synthetic_returns": 6000,
+    "holdout_origins": 37,
+    "horizon": 30,
+    "kernel_pass": true,
+    "fit_pass": true,
+    "market_qualified": false
+  },
+  "production_nn_training": "deferred to local machine"
+}

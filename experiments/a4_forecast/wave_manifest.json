@@ -1,0 +1,32 @@
+{
+  "stage": "A4.13A.148",
+  "status": "HOLD",
+  "live_enabled": false,
+  "frames_minutes": [
+    1,
+    5,
+    15,
+    30,
+    60
+  ],
+  "state": [
+    "log_price",
+    "velocity",
+    "acceleration"
+  ],
+  "qualified_parameters": [],
+  "validation": {
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "synthetic_reversal_truth": 150,
+    "synthetic_detection": 151,
+    "frame_updates": [
+      120,
+      24,
+      8,
+      4,
+      2
+    ],
+    "market_qualified": false
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "stage": "A4.13A.145",
+  "status": "HOLD",
+  "live_enabled": false,
+  "fit": {
+    "scope": "per instrument",
+    "instruments": [
+      "XAUUSD",
+      "XAGUSD",
+      "EURUSD",
+      "GBPUSD"
+    ],
+    "regimes": [
+      "POOLED",
+      "LOW",
+      "MID",
+      "HIGH"
+    ],
+    "horizons_minutes": [
+      5,
+      15,
+      30,
+      60
+    ],
+    "min_fit_origins": 30,
+    "calibrate_all_models": true,
+    "training_only": [
+      "ARIMA",
+      "3D",
+      "Argmax"
+    ],
+    "production_nn_training": "local machine after development",
+    "qualified_parameters": []
+  },
+  "validation": {
+    "synthetic_configurations": 16,
+    "post_cutoff_invariance": true,
+    "gap_rejection": true,
+    "market_qualification": false
+  }
+}

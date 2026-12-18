@@ -1,0 +1,171 @@
+{
+  "policy": {
+    "highCut": 17.17657584273166,
+    "margin": 1,
+    "cost": 10,
+    "stress": 5,
+    "k": 24,
+    "minNeighbors": 12,
+    "minDays": 3,
+    "minPerDay": 2,
+    "minProbability": 0.85,
+    "minCoverage": 0.1,
+    "minTrades": 30,
+    "epochs": 12,
+    "pairs": 16,
+    "lr": 0.006
+  },
+  "origins": {
+    "train": 597,
+    "calibration": 197,
+    "highTrain": 401,
+    "highCalibration": 197
+  },
+  "pairwise": {
+    "groups": 220,
+    "pairs": 42240,
+    "hardPairs": 2184,
+    "history": [
+      0.6547196879284906,
+      0.5648691814670882,
+      0.5599736504650346,
+      0.5484747926738104,
+      0.520045361971422,
+      0.5213068034485824,
+      0.509421832154266,
+      0.5099401162316715,
+      0.4975233515862876,
+      0.4824337060417419,
+      0.48958406025330453,
+      0.47254305854562545
+    ]
+  },
+  "stats": {
+    "origins": 197,
+    "rankedOrigins": 197,
+    "topPositive": 44,
+    "topStressPositive": 35,
+    "oraclePositive": 152,
+    "oracleStressPositive": 116,
+    "baselineTopPositive": 42,
+    "distributionCandidates": 12584,
+    "positiveEvidence": 0,
+    "negativeEvidence": 8887,
+    "uncertain": 3697,
+    "insufficient": 0,
+    "gateCandidates": 0,
+    "brier": 0.11280134770686448,
+    "brierN": 12584,
+    "lowerMagnitudeCount": 9234,
+    "negativeMagnitudeCount": 12584,
+    "quantileCoverage": 0.5975047679593134,
+    "quantileN": 12584,
+    "negativeFalsePositive": 1499,
+    "negativeStressFalsePositive": 1039,
+    "negativeAmbiguous": 329,
+    "negativeKnownLoss": 7059
+  },
+  "replay": {
+    "trades": 0,
+    "wins": 0,
+    "netBps": 0,
+    "stressBps": 0,
+    "drawdownBps": 0,
+    "accuracy": null,
+    "coverage": 0,
+    "gate": false
+  },
+  "foldReplay": [
+    {
+      "trades": 0,
+      "wins": 0,
+      "stressBps": 0
+    },
+    {
+      "trades": 0,
+      "wins": 0,
+      "stressBps": 0
+    }
+  ],
+  "selectedRows": [],
+  "testLoaded": false,
+  "qualified": false,
+  "nativeIntegration": false,
+  "sourcePins": [
+    {
+      "path": "training/nn3n_protection_research.js",
+      "sha": "96a3c11a157445b4697fe514dec4c7d8380711ab"
+    },
+    {
+      "path": "training/argmax_ohlc_research.js",
+      "sha": "4620ebb9c5087d218ac80bfcd91fea657e8324c4"
+    }
+  ],
+  "pins": [
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/manifest.json",
+      "sha": "97a950c0400dd266a27ea3e79678236112bfcead"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/nn3n_warmup.json",
+      "sha": "cd94cf9e02fa82e64d1678afc1137e9f0cd2f2e1"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_00.json",
+      "sha": "825a9dd626e4b29d9da31f98afea4c6bf935efaa"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_01.json",
+      "sha": "afbd28f3e81336d69535ea7c9db8ae0f3d688be1"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_02.json",
+      "sha": "1f4f16409db8ea65d37fadae184fc87baf272715"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_03.json",
+      "sha": "d53dda5f17f8ecbe8685b60088ce6121d813f7ec"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_04.json",
+      "sha": "a0fc96d070871b11edff1b1d4680473c7c9d0967"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_05.json",
+      "sha": "93e60ed1e9f095cb3b99e669e2eb4bdd6e7baed5"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_06.json",
+      "sha": "276ebaff53fbb218b731c7bc90a9ce9d68333971"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/train/m1_07.json",
+      "sha": "b33adb677a4342abf671ac359e25762df60ca930"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/calibration/manifest.json",
+      "sha": "dc4499f1523ab69c8c60b78bc760b308d7a54ed8"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/calibration/nn3n_warmup.json",
+      "sha": "e164bc2ec62428cedb1716cfd2ee4a353b392ae4"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/calibration/m1_00.json",
+      "sha": "2b2b0f4eec49a442bc9c13a75de502e7da4551e8"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/calibration/m1_01.json",
+      "sha": "7f4406d624f865727d2070d0618c61e2c19f401a"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/calibration/m1_02.json",
+      "sha": "16ef8bd4d64d1a2cb824814adab9f427e4acdd60"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/calibration/m1_03.json",
+      "sha": "fa2fa07691f8fa56e34f707fb815fa4c01b59b41"
+    }
+  ],
+  "base": "2adb63c02559a7ed45615ee8e3a4b41dda56d424"
+}

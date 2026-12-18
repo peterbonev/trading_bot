@@ -1,0 +1,2914 @@
+{
+  "schema": "TB_NN3D_CAPACITY_DIAGNOSTIC01",
+  "source_commit": "6adc66a0c2268bdce6dbfa3205bb8072caf16474",
+  "corpus": "argmax_ohlc_xauusdt_v1",
+  "venue": "binance_usdm",
+  "symbol": "XAUUSDT",
+  "guard_parity": 794,
+  "epochs": 4,
+  "train_rows": 597,
+  "calibration_rows": 197,
+  "selection": "calibration grid, minimum 20 proposals, directional agreement >= .85; no independent test",
+  "test_evaluated": false,
+  "production_qualified": false,
+  "results": [
+    {
+      "width": 4,
+      "parameters": 12835,
+      "history": [
+        2.471210358392133,
+        2.418352847256226,
+        2.3746043687282254,
+        2.3359253310008103
+      ],
+      "regime_cuts": [
+        0.002738922842278525,
+        0.0033968754921609237
+      ],
+      "class_counts": [
+        185,
+        130,
+        122
+      ],
+      "volatility_counts": [
+        145,
+        146,
+        146
+      ],
+      "base": {
+        "action_correct": 67,
+        "joint_correct": 28,
+        "trades": 109,
+        "direction_correct": 42,
+        "positive_scenarios": 20,
+        "scenario_sum_bps": -1298.6684317898068,
+        "invalid": 0,
+        "confusion": [
+          [
+            25,
+            13,
+            3
+          ],
+          [
+            27,
+            39,
+            3
+          ],
+          [
+            36,
+            48,
+            3
+          ]
+        ]
+      },
+      "best_min20": {
+        "threshold": 0,
+        "minGain": -1000000,
+        "action_correct": 67,
+        "joint_correct": 28,
+        "trades": 109,
+        "direction_correct": 42,
+        "positive_scenarios": 20,
+        "scenario_sum_bps": -1298.6684317898068,
+        "invalid": 0,
+        "confusion": [
+          [
+            25,
+            13,
+            3
+          ],
+          [
+            27,
+            39,
+            3
+          ],
+          [
+            36,
+            48,
+            3
+          ]
+        ]
+      },
+      "gate_pass": false,
+      "grid": [
+        {
+          "threshold": 0,
+          "minGain": -1000000,
+          "action_correct": 67,
+          "joint_correct": 28,
+          "trades": 109,
+          "direction_correct": 42,
+          "positive_scenarios": 20,
+          "scenario_sum_bps": -1298.6684317898068,
+          "invalid": 0,
+          "confusion": [
+            [
+              25,
+              13,
+              3
+            ],
+            [
+              27,
+              39,
+              3
+            ],
+            [
+              36,
+              48,
+              3
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 0,
+          "action_correct": 50,
+          "joint_correct": 34,
+          "trades": 52,
+          "direction_correct": 18,
+          "positive_scenarios": 6,
+          "scenario_sum_bps": -618.090297377803,
+          "invalid": 0,
+          "confusion": [
+            [
+              32,
+              6,
+              3
+            ],
+            [
+              50,
+              17,
+              2
+            ],
+            [
+              63,
+              23,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 2,
+          "action_correct": 45,
+          "joint_correct": 37,
+          "trades": 33,
+          "direction_correct": 9,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -462.76625292572515,
+          "invalid": 0,
+          "confusion": [
+            [
+              36,
+              3,
+              2
+            ],
+            [
+              59,
+              8,
+              2
+            ],
+            [
+              69,
+              17,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": -1000000,
+          "action_correct": 52,
+          "joint_correct": 35,
+          "trades": 53,
+          "direction_correct": 18,
+          "positive_scenarios": 7,
+          "scenario_sum_bps": -678.224737922957,
+          "invalid": 0,
+          "confusion": [
+            [
+              34,
+              7,
+              0
+            ],
+            [
+              51,
+              18,
+              0
+            ],
+            [
+              59,
+              28,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 0,
+          "action_correct": 46,
+          "joint_correct": 38,
+          "trades": 26,
+          "direction_correct": 9,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -257.6148183123748,
+          "invalid": 0,
+          "confusion": [
+            [
+              37,
+              4,
+              0
+            ],
+            [
+              60,
+              9,
+              0
+            ],
+            [
+              74,
+              13,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 2,
+          "action_correct": 45,
+          "joint_correct": 41,
+          "trades": 15,
+          "direction_correct": 5,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -192.5660973632705,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              64,
+              5,
+              0
+            ],
+            [
+              78,
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": -1000000,
+          "action_correct": 45,
+          "joint_correct": 39,
+          "trades": 20,
+          "direction_correct": 6,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -274.65148500093596,
+          "invalid": 0,
+          "confusion": [
+            [
+              39,
+              2,
+              0
+            ],
+            [
+              63,
+              6,
+              0
+            ],
+            [
+              75,
+              12,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 0,
+          "action_correct": 42,
+          "joint_correct": 40,
+          "trades": 9,
+          "direction_correct": 2,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -92.65409170878844,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              81,
+              6,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 3,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -37.733254232475275,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              84,
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": -1000000,
+          "action_correct": 41,
+          "joint_correct": 40,
+          "trades": 2,
+          "direction_correct": 1,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -39.273549040130476,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              68,
+              1,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 0,
+          "action_correct": 40,
+          "joint_correct": 40,
+          "trades": 1,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -19.512318257216982,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": -1000000,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": -1000000,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 16,
+      "parameters": 50563,
+      "history": [
+        2.520797420007945,
+        2.3803945320214375,
+        2.2958595005021296,
+        2.2229597064597697
+      ],
+      "regime_cuts": [
+        0.002738922842278525,
+        0.0033968754921609237
+      ],
+      "class_counts": [
+        185,
+        130,
+        122
+      ],
+      "volatility_counts": [
+        145,
+        146,
+        146
+      ],
+      "base": {
+        "action_correct": 49,
+        "joint_correct": 29,
+        "trades": 67,
+        "direction_correct": 21,
+        "positive_scenarios": 13,
+        "scenario_sum_bps": -894.233867416415,
+        "invalid": 0,
+        "confusion": [
+          [
+            28,
+            13,
+            0
+          ],
+          [
+            48,
+            21,
+            0
+          ],
+          [
+            54,
+            33,
+            0
+          ]
+        ]
+      },
+      "best_min20": {
+        "threshold": 0,
+        "minGain": 2,
+        "action_correct": 46,
+        "joint_correct": 37,
+        "trades": 28,
+        "direction_correct": 10,
+        "positive_scenarios": 7,
+        "scenario_sum_bps": -347.2019801557853,
+        "invalid": 0,
+        "confusion": [
+          [
+            36,
+            5,
+            0
+          ],
+          [
+            59,
+            10,
+            0
+          ],
+          [
+            74,
+            13,
+            0
+          ]
+        ]
+      },
+      "gate_pass": false,
+      "grid": [
+        {
+          "threshold": 0,
+          "minGain": -1000000,
+          "action_correct": 49,
+          "joint_correct": 29,
+          "trades": 67,
+          "direction_correct": 21,
+          "positive_scenarios": 13,
+          "scenario_sum_bps": -894.233867416415,
+          "invalid": 0,
+          "confusion": [
+            [
+              28,
+              13,
+              0
+            ],
+            [
+              48,
+              21,
+              0
+            ],
+            [
+              54,
+              33,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 0,
+          "action_correct": 43,
+          "joint_correct": 33,
+          "trades": 43,
+          "direction_correct": 11,
+          "positive_scenarios": 7,
+          "scenario_sum_bps": -638.8915639091523,
+          "invalid": 0,
+          "confusion": [
+            [
+              32,
+              9,
+              0
+            ],
+            [
+              58,
+              11,
+              0
+            ],
+            [
+              64,
+              23,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 2,
+          "action_correct": 46,
+          "joint_correct": 37,
+          "trades": 28,
+          "direction_correct": 10,
+          "positive_scenarios": 7,
+          "scenario_sum_bps": -347.2019801557853,
+          "invalid": 0,
+          "confusion": [
+            [
+              36,
+              5,
+              0
+            ],
+            [
+              59,
+              10,
+              0
+            ],
+            [
+              74,
+              13,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": -1000000,
+          "action_correct": 51,
+          "joint_correct": 32,
+          "trades": 59,
+          "direction_correct": 20,
+          "positive_scenarios": 12,
+          "scenario_sum_bps": -779.2214121371735,
+          "invalid": 0,
+          "confusion": [
+            [
+              31,
+              10,
+              0
+            ],
+            [
+              49,
+              20,
+              0
+            ],
+            [
+              58,
+              29,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 0,
+          "action_correct": 44,
+          "joint_correct": 35,
+          "trades": 38,
+          "direction_correct": 10,
+          "positive_scenarios": 6,
+          "scenario_sum_bps": -577.254351238666,
+          "invalid": 0,
+          "confusion": [
+            [
+              34,
+              7,
+              0
+            ],
+            [
+              59,
+              10,
+              0
+            ],
+            [
+              66,
+              21,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 2,
+          "action_correct": 46,
+          "joint_correct": 38,
+          "trades": 26,
+          "direction_correct": 9,
+          "positive_scenarios": 6,
+          "scenario_sum_bps": -346.06735973425765,
+          "invalid": 0,
+          "confusion": [
+            [
+              37,
+              4,
+              0
+            ],
+            [
+              60,
+              9,
+              0
+            ],
+            [
+              74,
+              13,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": -1000000,
+          "action_correct": 44,
+          "joint_correct": 35,
+          "trades": 36,
+          "direction_correct": 9,
+          "positive_scenarios": 4,
+          "scenario_sum_bps": -554.1767908766313,
+          "invalid": 0,
+          "confusion": [
+            [
+              35,
+              6,
+              0
+            ],
+            [
+              60,
+              9,
+              0
+            ],
+            [
+              66,
+              21,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 37,
+          "trades": 23,
+          "direction_correct": 4,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -396.47364092923493,
+          "invalid": 0,
+          "confusion": [
+            [
+              37,
+              4,
+              0
+            ],
+            [
+              65,
+              4,
+              0
+            ],
+            [
+              72,
+              15,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 38,
+          "trades": 14,
+          "direction_correct": 3,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -211.27372397861154,
+          "invalid": 0,
+          "confusion": [
+            [
+              38,
+              3,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              79,
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": -1000000,
+          "action_correct": 45,
+          "joint_correct": 40,
+          "trades": 14,
+          "direction_correct": 5,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -206.75768534700484,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              64,
+              5,
+              0
+            ],
+            [
+              79,
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 40,
+          "trades": 8,
+          "direction_correct": 1,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -161.34053035802998,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              68,
+              1,
+              0
+            ],
+            [
+              81,
+              6,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 40,
+          "trades": 5,
+          "direction_correct": 1,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -84.73694115927515,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              68,
+              1,
+              0
+            ],
+            [
+              84,
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": -1000000,
+          "action_correct": 44,
+          "joint_correct": 41,
+          "trades": 5,
+          "direction_correct": 3,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -26.298895160680814,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              85,
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 1,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -18.93982442695138,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              86,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 1,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -18.93982442695138,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              86,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": -1000000,
+          "action_correct": 42,
+          "joint_correct": 41,
+          "trades": 1,
+          "direction_correct": 1,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": 2.6419044014498443,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              68,
+              1,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 32,
+      "parameters": 100867,
+      "history": [
+        2.55410904837851,
+        2.360459804907709,
+        2.236581406471648,
+        2.1331704572394425
+      ],
+      "regime_cuts": [
+        0.002738922842278525,
+        0.0033968754921609237
+      ],
+      "class_counts": [
+        185,
+        130,
+        122
+      ],
+      "volatility_counts": [
+        145,
+        146,
+        146
+      ],
+      "base": {
+        "action_correct": 49,
+        "joint_correct": 40,
+        "trades": 13,
+        "direction_correct": 9,
+        "positive_scenarios": 4,
+        "scenario_sum_bps": -100.04508792664956,
+        "invalid": 0,
+        "confusion": [
+          [
+            40,
+            1,
+            0
+          ],
+          [
+            63,
+            5,
+            1
+          ],
+          [
+            81,
+            2,
+            4
+          ]
+        ]
+      },
+      "best_min20": null,
+      "gate_pass": false,
+      "grid": [
+        {
+          "threshold": 0,
+          "minGain": -1000000,
+          "action_correct": 49,
+          "joint_correct": 40,
+          "trades": 13,
+          "direction_correct": 9,
+          "positive_scenarios": 4,
+          "scenario_sum_bps": -100.04508792664956,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              63,
+              5,
+              1
+            ],
+            [
+              81,
+              2,
+              4
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 0,
+          "action_correct": 45,
+          "joint_correct": 41,
+          "trades": 7,
+          "direction_correct": 4,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -67.35210392474309,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              65,
+              3,
+              1
+            ],
+            [
+              84,
+              2,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 2,
+          "action_correct": 45,
+          "joint_correct": 41,
+          "trades": 5,
+          "direction_correct": 4,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": 9.217179630728637,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              85,
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": -1000000,
+          "action_correct": 48,
+          "joint_correct": 40,
+          "trades": 11,
+          "direction_correct": 8,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -74.03918153464133,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              63,
+              5,
+              1
+            ],
+            [
+              83,
+              1,
+              3
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 0,
+          "action_correct": 45,
+          "joint_correct": 41,
+          "trades": 6,
+          "direction_correct": 4,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -30.256702616464768,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              65,
+              3,
+              1
+            ],
+            [
+              85,
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 2,
+          "action_correct": 45,
+          "joint_correct": 41,
+          "trades": 5,
+          "direction_correct": 4,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": 9.217179630728637,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              85,
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": -1000000,
+          "action_correct": 44,
+          "joint_correct": 40,
+          "trades": 5,
+          "direction_correct": 4,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -28.218506914341702,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              65,
+              4,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 0,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 2,
+          "direction_correct": 2,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": 7.932269817784064,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 2,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 2,
+          "direction_correct": 2,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": 7.932269817784064,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": -1000000,
+          "action_correct": 44,
+          "joint_correct": 41,
+          "trades": 3,
+          "direction_correct": 3,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -29.42162893721853,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 0,
+          "action_correct": 42,
+          "joint_correct": 41,
+          "trades": 1,
+          "direction_correct": 1,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -2.8811626123382226,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              68,
+              1,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 2,
+          "action_correct": 42,
+          "joint_correct": 41,
+          "trades": 1,
+          "direction_correct": 1,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -2.8811626123382226,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              68,
+              1,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": -1000000,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 2,
+          "direction_correct": 2,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -26.540466324880306,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": -1000000,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 0,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 41,
+          "trades": 0,
+          "direction_correct": 0,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": 0,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              69,
+              0,
+              0
+            ],
+            [
+              87,
+              0,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 64,
+      "parameters": 201475,
+      "history": [
+        2.54881463307435,
+        2.2752468188242734,
+        2.109793510846036,
+        1.973762062732954
+      ],
+      "regime_cuts": [
+        0.002738922842278525,
+        0.0033968754921609237
+      ],
+      "class_counts": [
+        185,
+        130,
+        122
+      ],
+      "volatility_counts": [
+        145,
+        146,
+        146
+      ],
+      "base": {
+        "action_correct": 48,
+        "joint_correct": 32,
+        "trades": 61,
+        "direction_correct": 18,
+        "positive_scenarios": 11,
+        "scenario_sum_bps": -836.2768847349645,
+        "invalid": 0,
+        "confusion": [
+          [
+            30,
+            11,
+            0
+          ],
+          [
+            53,
+            14,
+            2
+          ],
+          [
+            53,
+            30,
+            4
+          ]
+        ]
+      },
+      "best_min20": {
+        "threshold": 0.55,
+        "minGain": 0,
+        "action_correct": 47,
+        "joint_correct": 39,
+        "trades": 22,
+        "direction_correct": 9,
+        "positive_scenarios": 3,
+        "scenario_sum_bps": -327.06377928513035,
+        "invalid": 0,
+        "confusion": [
+          [
+            38,
+            3,
+            0
+          ],
+          [
+            62,
+            7,
+            0
+          ],
+          [
+            75,
+            10,
+            2
+          ]
+        ]
+      },
+      "gate_pass": false,
+      "grid": [
+        {
+          "threshold": 0,
+          "minGain": -1000000,
+          "action_correct": 48,
+          "joint_correct": 32,
+          "trades": 61,
+          "direction_correct": 18,
+          "positive_scenarios": 11,
+          "scenario_sum_bps": -836.2768847349645,
+          "invalid": 0,
+          "confusion": [
+            [
+              30,
+              11,
+              0
+            ],
+            [
+              53,
+              14,
+              2
+            ],
+            [
+              53,
+              30,
+              4
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 0,
+          "action_correct": 47,
+          "joint_correct": 37,
+          "trades": 33,
+          "direction_correct": 12,
+          "positive_scenarios": 5,
+          "scenario_sum_bps": -491.43484926001287,
+          "invalid": 0,
+          "confusion": [
+            [
+              35,
+              6,
+              0
+            ],
+            [
+              59,
+              10,
+              0
+            ],
+            [
+              70,
+              15,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 2,
+          "action_correct": 47,
+          "joint_correct": 38,
+          "trades": 27,
+          "direction_correct": 11,
+          "positive_scenarios": 5,
+          "scenario_sum_bps": -350.55032464694995,
+          "invalid": 0,
+          "confusion": [
+            [
+              36,
+              5,
+              0
+            ],
+            [
+              60,
+              9,
+              0
+            ],
+            [
+              74,
+              11,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": -1000000,
+          "action_correct": 48,
+          "joint_correct": 33,
+          "trades": 58,
+          "direction_correct": 17,
+          "positive_scenarios": 10,
+          "scenario_sum_bps": -820.3322196285839,
+          "invalid": 0,
+          "confusion": [
+            [
+              31,
+              10,
+              0
+            ],
+            [
+              54,
+              13,
+              2
+            ],
+            [
+              54,
+              29,
+              4
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 0,
+          "action_correct": 47,
+          "joint_correct": 38,
+          "trades": 31,
+          "direction_correct": 11,
+          "positive_scenarios": 4,
+          "scenario_sum_bps": -494.9229631263217,
+          "invalid": 0,
+          "confusion": [
+            [
+              36,
+              5,
+              0
+            ],
+            [
+              60,
+              9,
+              0
+            ],
+            [
+              70,
+              15,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 2,
+          "action_correct": 46,
+          "joint_correct": 38,
+          "trades": 26,
+          "direction_correct": 10,
+          "positive_scenarios": 4,
+          "scenario_sum_bps": -355.7292271311928,
+          "invalid": 0,
+          "confusion": [
+            [
+              36,
+              5,
+              0
+            ],
+            [
+              61,
+              8,
+              0
+            ],
+            [
+              74,
+              11,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": -1000000,
+          "action_correct": 46,
+          "joint_correct": 35,
+          "trades": 40,
+          "direction_correct": 12,
+          "positive_scenarios": 5,
+          "scenario_sum_bps": -632.5056035267974,
+          "invalid": 0,
+          "confusion": [
+            [
+              34,
+              7,
+              0
+            ],
+            [
+              58,
+              10,
+              1
+            ],
+            [
+              65,
+              20,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 0,
+          "action_correct": 47,
+          "joint_correct": 39,
+          "trades": 22,
+          "direction_correct": 9,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -327.06377928513035,
+          "invalid": 0,
+          "confusion": [
+            [
+              38,
+              3,
+              0
+            ],
+            [
+              62,
+              7,
+              0
+            ],
+            [
+              75,
+              10,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 2,
+          "action_correct": 46,
+          "joint_correct": 39,
+          "trades": 18,
+          "direction_correct": 8,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -223.7815973039208,
+          "invalid": 0,
+          "confusion": [
+            [
+              38,
+              3,
+              0
+            ],
+            [
+              63,
+              6,
+              0
+            ],
+            [
+              78,
+              7,
+              2
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": -1000000,
+          "action_correct": 47,
+          "joint_correct": 41,
+          "trades": 18,
+          "direction_correct": 7,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -316.2120180693532,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              63,
+              6,
+              0
+            ],
+            [
+              76,
+              10,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 0,
+          "action_correct": 48,
+          "joint_correct": 42,
+          "trades": 13,
+          "direction_correct": 7,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -194.2346475510402,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              63,
+              6,
+              0
+            ],
+            [
+              80,
+              6,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 2,
+          "action_correct": 47,
+          "joint_correct": 42,
+          "trades": 10,
+          "direction_correct": 6,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -118.2793189102246,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              64,
+              5,
+              0
+            ],
+            [
+              82,
+              4,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": -1000000,
+          "action_correct": 44,
+          "joint_correct": 41,
+          "trades": 6,
+          "direction_correct": 3,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -106.05781220738803,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              84,
+              3,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 0,
+          "action_correct": 44,
+          "joint_correct": 41,
+          "trades": 5,
+          "direction_correct": 3,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -90.45100643761741,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              85,
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 2,
+          "action_correct": 44,
+          "joint_correct": 41,
+          "trades": 5,
+          "direction_correct": 3,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -90.45100643761741,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              85,
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": -1000000,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 3,
+          "direction_correct": 2,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -48.02630916139776,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              86,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 0,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 3,
+          "direction_correct": 2,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -48.02630916139776,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              86,
+              1,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 2,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 3,
+          "direction_correct": 2,
+          "positive_scenarios": 0,
+          "scenario_sum_bps": -48.02630916139776,
+          "invalid": 0,
+          "confusion": [
+            [
+              41,
+              0,
+              0
+            ],
+            [
+              67,
+              2,
+              0
+            ],
+            [
+              86,
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "width": 128,
+      "parameters": 402691,
+      "history": [
+        2.4818586273495584,
+        2.200941363499574,
+        2.0078973348090994,
+        1.8574841173169077
+      ],
+      "regime_cuts": [
+        0.002738922842278525,
+        0.0033968754921609237
+      ],
+      "class_counts": [
+        185,
+        130,
+        122
+      ],
+      "volatility_counts": [
+        145,
+        146,
+        146
+      ],
+      "base": {
+        "action_correct": 45,
+        "joint_correct": 23,
+        "trades": 71,
+        "direction_correct": 24,
+        "positive_scenarios": 13,
+        "scenario_sum_bps": -828.3971586630686,
+        "invalid": 0,
+        "confusion": [
+          [
+            21,
+            20,
+            0
+          ],
+          [
+            46,
+            23,
+            0
+          ],
+          [
+            59,
+            27,
+            1
+          ]
+        ]
+      },
+      "best_min20": {
+        "threshold": 0.55,
+        "minGain": -1000000,
+        "action_correct": 48,
+        "joint_correct": 28,
+        "trades": 56,
+        "direction_correct": 22,
+        "positive_scenarios": 11,
+        "scenario_sum_bps": -637.5730412107666,
+        "invalid": 0,
+        "confusion": [
+          [
+            26,
+            15,
+            0
+          ],
+          [
+            48,
+            21,
+            0
+          ],
+          [
+            67,
+            19,
+            1
+          ]
+        ]
+      },
+      "gate_pass": false,
+      "grid": [
+        {
+          "threshold": 0,
+          "minGain": -1000000,
+          "action_correct": 45,
+          "joint_correct": 23,
+          "trades": 71,
+          "direction_correct": 24,
+          "positive_scenarios": 13,
+          "scenario_sum_bps": -828.3971586630686,
+          "invalid": 0,
+          "confusion": [
+            [
+              21,
+              20,
+              0
+            ],
+            [
+              46,
+              23,
+              0
+            ],
+            [
+              59,
+              27,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 0,
+          "action_correct": 42,
+          "joint_correct": 33,
+          "trades": 32,
+          "direction_correct": 11,
+          "positive_scenarios": 6,
+          "scenario_sum_bps": -339.57481497599963,
+          "invalid": 0,
+          "confusion": [
+            [
+              31,
+              10,
+              0
+            ],
+            [
+              58,
+              11,
+              0
+            ],
+            [
+              76,
+              11,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 35,
+          "trades": 23,
+          "direction_correct": 7,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -309.9985992048489,
+          "invalid": 0,
+          "confusion": [
+            [
+              34,
+              7,
+              0
+            ],
+            [
+              62,
+              7,
+              0
+            ],
+            [
+              78,
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": -1000000,
+          "action_correct": 45,
+          "joint_correct": 23,
+          "trades": 71,
+          "direction_correct": 24,
+          "positive_scenarios": 13,
+          "scenario_sum_bps": -828.3971586630686,
+          "invalid": 0,
+          "confusion": [
+            [
+              21,
+              20,
+              0
+            ],
+            [
+              46,
+              23,
+              0
+            ],
+            [
+              59,
+              27,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 0,
+          "action_correct": 42,
+          "joint_correct": 33,
+          "trades": 32,
+          "direction_correct": 11,
+          "positive_scenarios": 6,
+          "scenario_sum_bps": -339.57481497599963,
+          "invalid": 0,
+          "confusion": [
+            [
+              31,
+              10,
+              0
+            ],
+            [
+              58,
+              11,
+              0
+            ],
+            [
+              76,
+              11,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.45,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 35,
+          "trades": 23,
+          "direction_correct": 7,
+          "positive_scenarios": 3,
+          "scenario_sum_bps": -309.9985992048489,
+          "invalid": 0,
+          "confusion": [
+            [
+              34,
+              7,
+              0
+            ],
+            [
+              62,
+              7,
+              0
+            ],
+            [
+              78,
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": -1000000,
+          "action_correct": 48,
+          "joint_correct": 28,
+          "trades": 56,
+          "direction_correct": 22,
+          "positive_scenarios": 11,
+          "scenario_sum_bps": -637.5730412107666,
+          "invalid": 0,
+          "confusion": [
+            [
+              26,
+              15,
+              0
+            ],
+            [
+              48,
+              21,
+              0
+            ],
+            [
+              67,
+              19,
+              1
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 0,
+          "action_correct": 42,
+          "joint_correct": 35,
+          "trades": 27,
+          "direction_correct": 9,
+          "positive_scenarios": 4,
+          "scenario_sum_bps": -331.15790451923203,
+          "invalid": 0,
+          "confusion": [
+            [
+              33,
+              8,
+              0
+            ],
+            [
+              60,
+              9,
+              0
+            ],
+            [
+              77,
+              10,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.55,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 36,
+          "trades": 20,
+          "direction_correct": 6,
+          "positive_scenarios": 2,
+          "scenario_sum_bps": -284.4844778322579,
+          "invalid": 0,
+          "confusion": [
+            [
+              35,
+              6,
+              0
+            ],
+            [
+              63,
+              6,
+              0
+            ],
+            [
+              79,
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": -1000000,
+          "action_correct": 42,
+          "joint_correct": 30,
+          "trades": 39,
+          "direction_correct": 13,
+          "positive_scenarios": 5,
+          "scenario_sum_bps": -544.383916021275,
+          "invalid": 0,
+          "confusion": [
+            [
+              29,
+              12,
+              0
+            ],
+            [
+              56,
+              13,
+              0
+            ],
+            [
+              73,
+              14,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 0,
+          "action_correct": 40,
+          "joint_correct": 35,
+          "trades": 22,
+          "direction_correct": 6,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -350.83637998517645,
+          "invalid": 0,
+          "confusion": [
+            [
+              34,
+              7,
+              0
+            ],
+            [
+              63,
+              6,
+              0
+            ],
+            [
+              78,
+              9,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.65,
+          "minGain": 2,
+          "action_correct": 41,
+          "joint_correct": 37,
+          "trades": 17,
+          "direction_correct": 5,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -266.6912818872754,
+          "invalid": 0,
+          "confusion": [
+            [
+              36,
+              5,
+              0
+            ],
+            [
+              64,
+              5,
+              0
+            ],
+            [
+              80,
+              7,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": -1000000,
+          "action_correct": 45,
+          "joint_correct": 39,
+          "trades": 18,
+          "direction_correct": 7,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -310.9273083069393,
+          "invalid": 0,
+          "confusion": [
+            [
+              38,
+              3,
+              0
+            ],
+            [
+              62,
+              7,
+              0
+            ],
+            [
+              79,
+              8,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 0,
+          "action_correct": 44,
+          "joint_correct": 40,
+          "trades": 12,
+          "direction_correct": 5,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -181.65977758044139,
+          "invalid": 0,
+          "confusion": [
+            [
+              39,
+              2,
+              0
+            ],
+            [
+              64,
+              5,
+              0
+            ],
+            [
+              82,
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.75,
+          "minGain": 2,
+          "action_correct": 43,
+          "joint_correct": 40,
+          "trades": 11,
+          "direction_correct": 4,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -177.395456429247,
+          "invalid": 0,
+          "confusion": [
+            [
+              39,
+              2,
+              0
+            ],
+            [
+              65,
+              4,
+              0
+            ],
+            [
+              82,
+              5,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": -1000000,
+          "action_correct": 45,
+          "joint_correct": 41,
+          "trades": 8,
+          "direction_correct": 5,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -103.97903380706856,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              64,
+              5,
+              0
+            ],
+            [
+              85,
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 0,
+          "action_correct": 44,
+          "joint_correct": 41,
+          "trades": 7,
+          "direction_correct": 4,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -81.7028886333827,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              65,
+              4,
+              0
+            ],
+            [
+              85,
+              2,
+              0
+            ]
+          ]
+        },
+        {
+          "threshold": 0.85,
+          "minGain": 2,
+          "action_correct": 43,
+          "joint_correct": 41,
+          "trades": 6,
+          "direction_correct": 3,
+          "positive_scenarios": 1,
+          "scenario_sum_bps": -77.43856748218826,
+          "invalid": 0,
+          "confusion": [
+            [
+              40,
+              1,
+              0
+            ],
+            [
+              66,
+              3,
+              0
+            ],
+            [
+              85,
+              2,
+              0
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

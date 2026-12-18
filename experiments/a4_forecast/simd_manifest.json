@@ -1,0 +1,19 @@
+{
+  "stage": "A4.13A.153",
+  "status": "HOLD",
+  "live_enabled": false,
+  "training_only": true,
+  "isa": "AVX2 with scalar fallback",
+  "fp64_lanes": 4,
+  "validation": {
+    "rows": 4096,
+    "rejected": 721,
+    "worker_slices": 4,
+    "scalar_equivalence": true,
+    "parallel_equivalence": true,
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "throughput_measured": false,
+    "market_qualified": false
+  }
+}

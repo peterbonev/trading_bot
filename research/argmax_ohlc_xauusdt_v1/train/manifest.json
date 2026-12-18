@@ -1,0 +1,152 @@
+{
+  "schema": "TBARGMAXOHLC_RESEARCH01",
+  "venue": "binance_usdm",
+  "symbol": "XAUUSDT",
+  "frames": [
+    1,
+    5,
+    15,
+    30,
+    60,
+    240
+  ],
+  "feature_bars_per_frame": 50,
+  "horizons": [
+    5,
+    15,
+    30,
+    60
+  ],
+  "stops_atr": [
+    0.25,
+    0.5,
+    0.75,
+    1
+  ],
+  "targets_atr": [
+    0.5,
+    1,
+    1.5,
+    2
+  ],
+  "cost_scenario_bps": 10,
+  "min_scenario_reward_risk": 1.1,
+  "decision_cadence_minutes": 15,
+  "source_m1": 12000,
+  "source_h4_warmup": 50,
+  "first_m1_ms": 1768176000000,
+  "end_ms": 1768896000000,
+  "eligible_for_executable_training": false,
+  "cube_axis_order": [
+    "side_BUY_SELL",
+    "horizon",
+    "stop",
+    "target"
+  ],
+  "cube_cell": [
+    "lower_net_bps",
+    "upper_net_bps",
+    "exit_minute_offset",
+    "reason"
+  ],
+  "label": [
+    "horizon_index",
+    "stop_index",
+    "target_index",
+    "known_scenario_net_bps"
+  ],
+  "stats": {
+    "buy": 130,
+    "sell": 122,
+    "hold": 345,
+    "unresolved": 0,
+    "eligible": 22560,
+    "ambiguous": 0,
+    "rejected": 53856,
+    "candidates": 76416,
+    "origins_no_eligible": 160
+  },
+  "fold": "train",
+  "rows": 597,
+  "m1_files": [
+    "m1_00.json",
+    "m1_01.json",
+    "m1_02.json",
+    "m1_03.json",
+    "m1_04.json",
+    "m1_05.json",
+    "m1_06.json",
+    "m1_07.json"
+  ],
+  "h4_file": "h4_warmup.json",
+  "labels_file": "decisions.json",
+  "source_git_blobs": {
+    "m1_00.json": "825a9dd626e4b29d9da31f98afea4c6bf935efaa",
+    "m1_01.json": "afbd28f3e81336d69535ea7c9db8ae0f3d688be1",
+    "m1_02.json": "1f4f16409db8ea65d37fadae184fc87baf272715",
+    "m1_03.json": "d53dda5f17f8ecbe8685b60088ce6121d813f7ec",
+    "m1_04.json": "a0fc96d070871b11edff1b1d4680473c7c9d0967",
+    "m1_05.json": "93e60ed1e9f095cb3b99e669e2eb4bdd6e7baed5",
+    "m1_06.json": "276ebaff53fbb218b731c7bc90a9ce9d68333971",
+    "m1_07.json": "b33adb677a4342abf671ac359e25762df60ca930",
+    "h4_warmup.json": "d5724f937ab11d63ec9e843c56c7ff83044ab0fe"
+  },
+  "labels_git_blob": "e3754e6a24ca98914b635f0008bf68ed77ef3bf7",
+  "builder_git_blob": "4620ebb9c5087d218ac80bfcd91fea657e8324c4",
+  "feature_start_min": 1767628800000,
+  "first_origin": 1768356000000,
+  "last_origin": 1768892400000,
+  "unreferenced_files": [
+    "labels_00.json",
+    "labels_01.json"
+  ],
+  "data_status": "RESEARCH_ONLY",
+  "tensor_encoding": "each row [origin_ms, dictionary_of_exact_cells, 128_dictionary_indices]; index 0 is null/ineligible; reconstruct row-major [2,4,4,4]",
+  "tensor_files": [
+    {
+      "file": "tensor_00.json",
+      "rows": 100,
+      "commit": "7c081567e39da613809d3f8b3f2b38119d5c5766",
+      "bytes": 85523,
+      "git_blob": "e94db4567fc18526a2f16a2f411979de8e7ab604"
+    },
+    {
+      "file": "tensor_01.json",
+      "rows": 100,
+      "commit": "e553815ac690db1892067f9d94cfe0b6fc76c417",
+      "bytes": 80987,
+      "git_blob": "77e9e46afeed8e1922e4ef6f35b4c56cb3cb0d53"
+    },
+    {
+      "file": "tensor_02.json",
+      "rows": 100,
+      "commit": "d717d22239b259f1d7c1f3d3a531654416cd53ba",
+      "bytes": 78067,
+      "git_blob": "03db93a6e432ce225a01b6b603fe2b2fdc5889c7"
+    },
+    {
+      "file": "tensor_03.json",
+      "rows": 100,
+      "commit": "a293204a2ce9619ef897926df68144e812bdb255",
+      "bytes": 32931,
+      "git_blob": "e85708f9e12c848475725ea0a9cde3e7779ca49c"
+    },
+    {
+      "file": "tensor_04.json",
+      "rows": 100,
+      "commit": "151412931765f0b6296aee93a2058b73e651ff28",
+      "bytes": 43234,
+      "git_blob": "1ceef5ecf8d8e92cd417caa2013d680eccadd801"
+    },
+    {
+      "file": "tensor_05.json",
+      "rows": 97,
+      "commit": "f120d002d2451f3cab61931f792d3972c412c99b",
+      "bytes": 71406,
+      "git_blob": "bbd5e035c053ffd9bc02971b0370e7ed911b8701"
+    }
+  ],
+  "tensor_cells": 76416,
+  "tensor_roundtrip": "PASS",
+  "tensor_readback": "PASS"
+}

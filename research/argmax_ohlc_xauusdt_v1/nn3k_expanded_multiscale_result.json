@@ -1,0 +1,187 @@
+{
+  "schema": "TB_NN3K_EXPANDED_MULTISCALE01",
+  "scope": "binance_usdm:XAUUSDT",
+  "source_blob": "75c7b5b880f5c04984f6b01d445f1d2de491d2cd",
+  "prior_roster": [
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3j_v2_train_0.json",
+      "blob": "57f73b0866245187ae4f36e04544bb7300adc081",
+      "rows": 200
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3j_v2_train_1.json",
+      "blob": "99a153b108f7722c92d63595ce8221bd9fc7eaed",
+      "rows": 200
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3j_v2_train_2.json",
+      "blob": "3144b3c9b8e72e82d830dbe89b136b1d79d53fe7",
+      "rows": 197
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3j_v2_calibration_0.json",
+      "blob": "8c9b6eb773286288482f1a32cfb6190120a47da4",
+      "rows": 197
+    }
+  ],
+  "extension_roster": [
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_surface_0.json",
+      "rows": 200,
+      "commit": "a8084212080531e8e31881f8fd0838a0dc07c23d",
+      "blob": "e1953ded5cdcacade9c42fd6225decf85f44060f"
+    },
+    {
+      "path": "research/argmax_ohlc_xauusdt_v1/nn3k_extension_surface_1.json",
+      "rows": 197,
+      "commit": "ada8135910777e04ae08f023e0bc7904fb667df2",
+      "blob": "7bb77232ad44b5be4dccddff391ce16f3afe9ebb"
+    }
+  ],
+  "train_origins": 994,
+  "cal_origins": 197,
+  "threshold": 17.17657584273166,
+  "dependency_disjoint": true,
+  "results": [
+    {
+      "p": {
+        "name": "fixed",
+        "radius": 0.35,
+        "axis": 1,
+        "kind": 0
+      },
+      "train": {
+        "high": 564,
+        "eligible": 42536,
+        "unresolved": 42536,
+        "negative": 0,
+        "positive": 0,
+        "withSupport": 0,
+        "maxBlocks": 2,
+        "nnOrigins": 561,
+        "avoidedOrigins": 0,
+        "selected": 0,
+        "trades": 0,
+        "wins": 0,
+        "netBps": 0,
+        "upperBps": 0,
+        "negativeCorrect": 0,
+        "positiveCorrect": 0,
+        "overlapBlocked": 0
+      },
+      "calibration": {
+        "high": 129,
+        "eligible": 8248,
+        "unresolved": 8248,
+        "negative": 0,
+        "positive": 0,
+        "withSupport": 0,
+        "maxBlocks": 0,
+        "nnOrigins": 129,
+        "avoidedOrigins": 0,
+        "selected": 0,
+        "trades": 0,
+        "wins": 0,
+        "netBps": 0,
+        "upperBps": 0,
+        "negativeCorrect": 0,
+        "positiveCorrect": 0,
+        "overlapBlocked": 0
+      }
+    },
+    {
+      "p": {
+        "name": "weighted",
+        "radius": 0.65,
+        "axis": 2,
+        "kind": 1
+      },
+      "train": {
+        "high": 564,
+        "eligible": 42536,
+        "unresolved": 41533,
+        "negative": 1003,
+        "positive": 0,
+        "withSupport": 1072,
+        "maxBlocks": 4,
+        "nnOrigins": 552,
+        "avoidedOrigins": 9,
+        "selected": 0,
+        "trades": 0,
+        "wins": 0,
+        "netBps": 0,
+        "upperBps": 0,
+        "negativeCorrect": 838,
+        "positiveCorrect": 0,
+        "overlapBlocked": 0
+      },
+      "calibration": {
+        "high": 129,
+        "eligible": 8248,
+        "unresolved": 8248,
+        "negative": 0,
+        "positive": 0,
+        "withSupport": 0,
+        "maxBlocks": 0,
+        "nnOrigins": 129,
+        "avoidedOrigins": 0,
+        "selected": 0,
+        "trades": 0,
+        "wins": 0,
+        "netBps": 0,
+        "upperBps": 0,
+        "negativeCorrect": 0,
+        "positiveCorrect": 0,
+        "overlapBlocked": 0
+      }
+    },
+    {
+      "p": {
+        "name": "structural",
+        "radius": 1,
+        "axis": 3,
+        "kind": 2
+      },
+      "train": {
+        "high": 564,
+        "eligible": 42536,
+        "unresolved": 42536,
+        "negative": 0,
+        "positive": 0,
+        "withSupport": 0,
+        "maxBlocks": 2,
+        "nnOrigins": 561,
+        "avoidedOrigins": 0,
+        "selected": 0,
+        "trades": 0,
+        "wins": 0,
+        "netBps": 0,
+        "upperBps": 0,
+        "negativeCorrect": 0,
+        "positiveCorrect": 0,
+        "overlapBlocked": 0
+      },
+      "calibration": {
+        "high": 129,
+        "eligible": 8248,
+        "unresolved": 8248,
+        "negative": 0,
+        "positive": 0,
+        "withSupport": 0,
+        "maxBlocks": 1,
+        "nnOrigins": 129,
+        "avoidedOrigins": 0,
+        "selected": 0,
+        "trades": 0,
+        "wins": 0,
+        "netBps": 0,
+        "upperBps": 0,
+        "negativeCorrect": 0,
+        "positiveCorrect": 0,
+        "overlapBlocked": 0
+      }
+    }
+  ],
+  "testLoaded": false,
+  "qualified": false
+}

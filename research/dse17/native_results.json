@@ -1,0 +1,10 @@
+{
+  "normalizer_cases": 192,
+  "normalizer_cells_exact": 495360,
+  "causal_label_future_mutation_cases": 192,
+  "forward_output_comparisons": 61440,
+  "policy_decision_comparisons": 768,
+  "max_abs_output_error": 1.3361052676685858e-05,
+  "status": "PASS",
+  "scope": "prepared-feature ABI, synthetic only"
+}

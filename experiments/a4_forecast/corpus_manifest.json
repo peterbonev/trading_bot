@@ -1,0 +1,39 @@
+{
+  "stage": "A4.13A.154",
+  "status": "HOLD",
+  "live_enabled": false,
+  "format": "A4CORP01",
+  "teacher_widths": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    10,
+    10,
+    9,
+    4,
+    5,
+    1
+  ],
+  "student_tensor_shape": [
+    5,
+    60,
+    6
+  ],
+  "qualified_parameters": [],
+  "validation": {
+    "adapter_fixture_count": 11,
+    "record_bytes": 4456,
+    "native_pass": true,
+    "asan_ubsan_pass": true,
+    "market_qualified": false
+  },
+  "pending": [
+    "historical ingestion",
+    "walk-forward driver",
+    "artifact hashes",
+    "original NN schema",
+    "real corpus"
+  ]
+}

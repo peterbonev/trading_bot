@@ -1,0 +1,40 @@
+{
+  "schema": "TB_NN3E_SETTLED_WEIGHT_DIAGNOSTIC01",
+  "scope": "binance_usdm:XAUUSDT",
+  "source_commit": "3d1baa4c331227e3ddb4f4b562422e19a77e6584",
+  "global_weight_blob": "a282a5f8d3b6b98397bb87e8dedb723e53a36547",
+  "global_weight_reproduction": true,
+  "expert_order": [
+    "deterministic",
+    "global_indicator4",
+    "regime_indicator4"
+  ],
+  "eta": 0.2,
+  "settled_shadow_positions": [
+    126,
+    73,
+    59
+  ],
+  "final_weights": [
+    0.15559427987524146,
+    0.3901070764157471,
+    0.4542986437090116
+  ],
+  "replay": {
+    "trades": 71,
+    "lower_positive": 13,
+    "lower_bps": -892.6323050531314,
+    "upper_bps": -892.6323050531314,
+    "overlap_blocked": 0,
+    "invalid": 0,
+    "direction_correct": 23
+  },
+  "calibration_rows": 197,
+  "calibration_regime_counts": [
+    0,
+    197,
+    0
+  ],
+  "test_evaluated": false,
+  "production_qualified": false
+}

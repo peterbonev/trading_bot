@@ -1,0 +1,73 @@
+{
+  "schema": "TBRESEARCH_EXPERT_CORPUS01",
+  "scope": "binance_usdm:XAUUSDT:ohlc_research",
+  "role": "expert_train",
+  "source_m1": 12000,
+  "source_h4": 50,
+  "rows": 597,
+  "stats": {
+    "buy": 130,
+    "sell": 122,
+    "hold": 345,
+    "unresolved": 0,
+    "eligible": 22560,
+    "ambiguous": 0,
+    "rejected": 53856,
+    "candidates": 76416,
+    "origins_no_eligible": 160
+  },
+  "first_dependency": 1767628800000,
+  "last_label": 1768895999999,
+  "reused_source_manifest": "97a950c0400dd266a27ea3e79678236112bfcead",
+  "source_dir": "research/argmax_ohlc_xauusdt_v1/train",
+  "source_blobs": {
+    "m1_00.json": "825a9dd626e4b29d9da31f98afea4c6bf935efaa",
+    "m1_01.json": "afbd28f3e81336d69535ea7c9db8ae0f3d688be1",
+    "m1_02.json": "1f4f16409db8ea65d37fadae184fc87baf272715",
+    "m1_03.json": "d53dda5f17f8ecbe8685b60088ce6121d813f7ec",
+    "m1_04.json": "a0fc96d070871b11edff1b1d4680473c7c9d0967",
+    "m1_05.json": "93e60ed1e9f095cb3b99e669e2eb4bdd6e7baed5",
+    "m1_06.json": "276ebaff53fbb218b731c7bc90a9ce9d68333971",
+    "m1_07.json": "b33adb677a4342abf671ac359e25762df60ca930",
+    "h4_warmup.json": "d5724f937ab11d63ec9e843c56c7ff83044ab0fe"
+  },
+  "compiler_blobs": [
+    "4620ebb9c5087d218ac80bfcd91fea657e8324c4",
+    "5e507df1d86653ceb87635c91d0d75e1867e6483",
+    "3671ab3853831c3bc953d0df00c27e707aa54040"
+  ],
+  "shards": [
+    {
+      "file": "expert_0.json",
+      "rows": 100,
+      "commit": "304d10ed189448737bd1c6a546da820837aee6ff"
+    },
+    {
+      "file": "expert_1.json",
+      "rows": 100,
+      "commit": "cea152788d94770b6dafa0546356787cfc8d289d"
+    },
+    {
+      "file": "expert_2.json",
+      "rows": 100,
+      "commit": "48f8a6a7e117d543c9506bc6fcb15b8a6c992fcd"
+    },
+    {
+      "file": "expert_3.json",
+      "rows": 100,
+      "commit": "9b05a3b4a6f4fc9071538d6ee220c8e56164c8ac"
+    },
+    {
+      "file": "expert_4.json",
+      "rows": 100,
+      "commit": "f7196347d0d6ac7f487a231238315527a4bda689"
+    },
+    {
+      "file": "expert_5.json",
+      "rows": 97,
+      "commit": "feedaba11d5dfe2c0bffef281e2d4ab8c3eea04f"
+    }
+  ],
+  "production_qualified": false,
+  "native_parity": false
+}

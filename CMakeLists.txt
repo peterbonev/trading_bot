@@ -36,3 +36,754 @@ if(BUILD_TESTING)
   add_test(NAME default_refused COMMAND trading_bot)
   set_tests_properties(default_refused PROPERTIES WILL_FAIL TRUE)
 endif()
+
+# Dev-only candidate modules. The stable executable never links this target.
+option(TB_BUILD_SHADOW "Build native shadow candidate and regression tests" ON)
+if(TB_BUILD_SHADOW)
+  find_package(OpenSSL REQUIRED COMPONENTS Crypto)
+  find_package(Threads REQUIRED)
+  add_library(tb_shadow STATIC src/runtime/shadow_runtime.c src/runtime/observed_shadow.c)
+  target_include_directories(tb_shadow PUBLIC
+    src/runtime src/market src/nn src/strategy src/risk src/memory)
+  target_compile_definitions(tb_shadow PUBLIC _POSIX_C_SOURCE=200809L)
+  target_link_libraries(tb_shadow PUBLIC trading_bot_core OpenSSL::Crypto Threads::Threads m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_shadow PUBLIC -Wall -Wextra -Werror -Wno-misleading-indentation -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    foreach(name nn_router model_gate settlement_journal hierarchy simd_infer shadow_bridge replay_builder portfolio_guard)
+      add_executable(test_${name} tests/unit/${name}_test.c)
+      target_include_directories(test_${name} PRIVATE training/native)
+      target_link_libraries(test_${name} PRIVATE tb_shadow)
+      target_compile_options(test_${name} PRIVATE -UNDEBUG)
+      add_test(NAME ${name} COMMAND test_${name})
+    endforeach()
+    add_executable(test_shadow_integration tests/integration/integration_test.c)
+    target_include_directories(test_shadow_integration PRIVATE training/native)
+    target_link_libraries(test_shadow_integration PRIVATE tb_shadow)
+    target_compile_options(test_shadow_integration PRIVATE -UNDEBUG)
+    add_test(NAME shadow_integration COMMAND test_shadow_integration)
+    add_executable(test_observed_shadow tests/integration/observed_shadow_test.c)
+    target_link_libraries(test_observed_shadow PRIVATE tb_shadow)
+    target_compile_options(test_observed_shadow PRIVATE -UNDEBUG)
+    add_test(NAME observed_shadow COMMAND test_observed_shadow)
+  endif()
+endif()
+
+# Independent parity against the frozen R180 research observer, dev only.
+if(BUILD_TESTING)
+  find_program(TB_NODE node)
+  if(TB_NODE)
+    add_executable(indicator_dump tests/integration/indicator_dump.c)
+    target_link_libraries(indicator_dump PRIVATE trading_bot_core)
+    add_test(NAME indicator_r180_parity COMMAND "${TB_NODE}" "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/indicator_parity.mjs" $<TARGET_FILE:indicator_dump>)
+  endif()
+endif()
+
+# A168A trading-side durable profitability ledger; not yet wired to HyperROOT.
+if(TB_BUILD_SHADOW)
+  add_library(tb_profit_ledger STATIC src/memory/profit_ledger.c)
+  target_include_directories(tb_profit_ledger PUBLIC src/memory)
+  target_link_libraries(tb_profit_ledger PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_profit_ledger PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_profit_ledger tests/unit/profit_ledger_test.c)
+    target_link_libraries(test_profit_ledger PRIVATE tb_profit_ledger)
+    target_compile_options(test_profit_ledger PRIVATE -UNDEBUG)
+    add_test(NAME profit_ledger COMMAND test_profit_ledger)
+  endif()
+endif()
+
+# A168B: immutable trading-side identity catalog and ledger binding.
+if(TB_BUILD_SHADOW)
+  add_library(tb_profit_registry STATIC src/memory/profit_registry.c src/memory/registry_router.c)
+  target_link_libraries(tb_profit_registry PUBLIC tb_profit_ledger tb_shadow)
+  if(BUILD_TESTING)
+    add_executable(test_profit_registry tests/unit/profit_registry_test.c)
+    target_link_libraries(test_profit_registry PRIVATE tb_profit_registry)
+    target_compile_options(test_profit_registry PRIVATE -UNDEBUG)
+    add_test(NAME profit_registry COMMAND test_profit_registry)
+    add_executable(test_profit_growth tests/unit/profit_growth_test.c)
+    target_link_libraries(test_profit_growth PRIVATE tb_profit_registry)
+    target_compile_options(test_profit_growth PRIVATE -UNDEBUG)
+    add_test(NAME profit_growth COMMAND test_profit_growth)
+  endif()
+endif()
+
+# A168D: signed identity manifest and serialized registry-backed shadow path.
+if(TB_BUILD_SHADOW)
+  add_library(tb_registry_shadow STATIC src/runtime/registry_shadow.c)
+  target_link_libraries(tb_registry_shadow PUBLIC tb_profit_registry)
+  if(BUILD_TESTING)
+    add_executable(test_registry_shadow tests/integration/registry_shadow_test.c)
+    target_link_libraries(test_registry_shadow PRIVATE tb_registry_shadow)
+    target_compile_options(test_registry_shadow PRIVATE -UNDEBUG)
+    add_test(NAME registry_shadow COMMAND test_registry_shadow)
+  endif()
+endif()
+
+# A169A: immutable signed model bank, separate from broker execution.
+if(TB_BUILD_SHADOW)
+  add_library(tb_model_bank STATIC src/nn/model_bank.c)
+  target_link_libraries(tb_model_bank PUBLIC tb_shadow)
+  if(BUILD_TESTING)
+    add_executable(test_model_bank tests/unit/model_bank_test.c)
+    target_link_libraries(test_model_bank PRIVATE tb_model_bank)
+    target_compile_options(test_model_bank PRIVATE -UNDEBUG)
+    add_test(NAME model_bank COMMAND test_model_bank)
+  endif()
+endif()
+
+# A169A.2: asset-independent mathematical ratios, new ABI; dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_ratios STATIC src/market/ratios.c)
+  target_link_libraries(tb_ratios PUBLIC trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_ratios PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_ratios tests/unit/ratios_test.c)
+    target_link_libraries(test_ratios PRIVATE tb_ratios)
+    target_compile_options(test_ratios PRIVATE -UNDEBUG)
+    add_test(NAME mathematical_ratios COMMAND test_ratios)
+  endif()
+endif()
+
+# A169A.3b.1: canonical ratio payload. Optional explicit native development dependency.
+if(TB_BUILD_SHADOW)
+  add_library(tb_ratio_wire STATIC src/market/ratio_wire.c)
+  target_link_libraries(tb_ratio_wire PUBLIC tb_ratios)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_ratio_wire PRIVATE -Wall -Wextra -Wpedantic -Werror -Wno-misleading-indentation)
+  endif()
+  set(TB_HYPERROOT_DEV "" CACHE PATH "Local checkout of pinned HyperROOT development revision")
+  if(BUILD_TESTING)
+    add_executable(test_ratio_wire tests/unit/ratio_wire_test.c)
+    target_link_libraries(test_ratio_wire PRIVATE tb_ratio_wire)
+    target_compile_options(test_ratio_wire PRIVATE -UNDEBUG)
+    add_test(NAME ratio_wire COMMAND test_ratio_wire)
+    if(TB_HYPERROOT_DEV)
+      add_executable(test_ratio_backing tests/integration/ratio_backing_test.c
+        "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c")
+      target_include_directories(test_ratio_backing PRIVATE "${TB_HYPERROOT_DEV}/include")
+      target_link_libraries(test_ratio_backing PRIVATE tb_ratio_wire)
+      target_compile_options(test_ratio_backing PRIVATE -UNDEBUG)
+      add_test(NAME ratio_backing COMMAND test_ratio_backing)
+    endif()
+  endif()
+endif()
+
+# A169A.3b.2: native allocation/reconstruction integration against explicit pinned checkout.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_ratio_node_store tests/integration/ratio_node_store_test.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_ratio_node_store PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_ratio_node_store PRIVATE tb_ratio_wire)
+  target_compile_options(test_ratio_node_store PRIVATE -UNDEBUG)
+  add_test(NAME ratio_native_node_recovery COMMAND test_ratio_node_store)
+endif()
+
+# A169A.4: attached-membership mathematical matching, explicit native dependency.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_ratio_match tests/integration/ratio_match_test.c
+    src/memory/ratio_match.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_ratio_match PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_ratio_match PRIVATE tb_ratio_wire)
+  target_compile_options(test_ratio_match PRIVATE -UNDEBUG)
+  add_test(NAME ratio_attached_lookup COMMAND test_ratio_match)
+endif()
+
+# A169A.5: native committed membership and settlement integration.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_ratio_forest tests/integration/ratio_forest_test.c
+    src/memory/ratio_match.c src/memory/ratio_forest.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_forest.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_ratio_forest PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_ratio_forest PRIVATE tb_ratio_wire)
+  target_compile_options(test_ratio_forest PRIVATE -UNDEBUG)
+  add_test(NAME ratio_native_profitable_membership COMMAND test_ratio_forest)
+endif()
+
+# A169A.6: asset-independent six-layer mathematical expert reference.
+if(TB_BUILD_SHADOW)
+  add_library(tb_math_experts STATIC src/nn/math_experts.c)
+  target_link_libraries(tb_math_experts PUBLIC tb_ratio_wire)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_math_experts PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_math_experts tests/unit/math_experts_test.c)
+    target_link_libraries(test_math_experts PRIVATE tb_math_experts)
+    target_compile_options(test_math_experts PRIVATE -UNDEBUG)
+    add_test(NAME mathematical_expert_bank COMMAND test_math_experts)
+  endif()
+endif()
+
+# A169A.7: atomic market-entry Trading Consultant (development only).
+if(TB_BUILD_SHADOW)
+  add_library(tb_consultant STATIC src/nn/consultant.c)
+  target_link_libraries(tb_consultant PUBLIC tb_math_experts)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_consultant PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_consultant tests/unit/consultant_test.c)
+    target_link_libraries(test_consultant PRIVATE tb_consultant)
+    target_compile_options(test_consultant PRIVATE -UNDEBUG)
+    add_test(NAME atomic_trading_consultant COMMAND test_consultant)
+  endif()
+endif()
+
+# A169A.8: parallel observation/label contract, native committed HF-X first.
+if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
+  add_executable(test_adaptive_observer tests/integration/adaptive_observer_test.c
+    src/nn/adaptive_observer.c src/memory/ratio_match.c src/memory/ratio_forest.c
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_forest.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_store.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_node_backing.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_unattached_node.c"
+    "${TB_HYPERROOT_DEV}/src/foundation/hr_arena.c"
+    "${TB_HYPERROOT_DEV}/src/identity/hr_identity.c"
+    "${TB_HYPERROOT_DEV}/src/descriptors/hr_descriptor.c"
+    "${TB_HYPERROOT_DEV}/src/realization/hr_realization.c")
+  target_include_directories(test_adaptive_observer PRIVATE "${TB_HYPERROOT_DEV}/include")
+  target_link_libraries(test_adaptive_observer PRIVATE tb_consultant)
+  target_compile_options(test_adaptive_observer PRIVATE -UNDEBUG)
+  add_test(NAME parallel_adaptive_observation COMMAND test_adaptive_observer)
+endif()
+
+# A169A.10a: continuous position consultant, development-only reference.
+if(TB_BUILD_SHADOW)
+  add_library(tb_position_consultant STATIC src/nn/position_consultant.c)
+  target_link_libraries(tb_position_consultant PUBLIC tb_math_experts)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_position_consultant PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_position_consultant tests/unit/position_consultant_test.c)
+    target_link_libraries(test_position_consultant PRIVATE tb_position_consultant)
+    target_compile_options(test_position_consultant PRIVATE -UNDEBUG)
+    add_test(NAME continuous_position_consultation COMMAND test_position_consultant)
+  endif()
+endif()
+
+# A169A.11a.2a: isolated calendar-aware indicator qualification.
+if(TB_BUILD_SHADOW AND BUILD_TESTING)
+  add_executable(test_calendar_indicators tests/unit/calendar_indicators_test.c)
+  target_link_libraries(test_calendar_indicators PRIVATE trading_bot_core)
+  target_compile_options(test_calendar_indicators PRIVATE -UNDEBUG)
+  add_test(NAME calendar_indicator_contracts COMMAND test_calendar_indicators)
+endif()
+
+# A169A.11a.2b: version-isolated calendar observation.
+if(TB_BUILD_SHADOW)
+  add_library(tb_calendar_observation STATIC src/market/calendar_observation.c)
+  target_link_libraries(tb_calendar_observation PUBLIC tb_ratio_wire)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_calendar_observation PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_calendar_observation tests/unit/calendar_observation_test.c)
+    target_link_libraries(test_calendar_observation PRIVATE tb_calendar_observation)
+    target_compile_options(test_calendar_observation PRIVATE -UNDEBUG)
+    add_test(NAME calendar_observation_contracts COMMAND test_calendar_observation)
+  endif()
+endif()
+
+# A169A.12a: independent behavioral benchmark, shadow development only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_behavior_benchmark STATIC src/risk/behavior_benchmark.c)
+  target_include_directories(tb_behavior_benchmark PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_behavior_benchmark PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_benchmark PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_benchmark tests/unit/behavior_benchmark_test.c)
+    target_link_libraries(test_behavior_benchmark PRIVATE tb_behavior_benchmark)
+    target_compile_options(test_behavior_benchmark PRIVATE -UNDEBUG)
+    add_test(NAME behavior_benchmark_contracts COMMAND test_behavior_benchmark)
+  endif()
+endif()
+
+# A169A.12b: deterministic exact-knot behavior discrepancy.
+if(TARGET tb_behavior_benchmark)
+  add_library(tb_behavior_discrepancy STATIC src/risk/behavior_discrepancy.c)
+  target_link_libraries(tb_behavior_discrepancy PUBLIC tb_behavior_benchmark)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_discrepancy PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_discrepancy tests/unit/behavior_discrepancy_test.c)
+    target_link_libraries(test_behavior_discrepancy PRIVATE tb_behavior_discrepancy)
+    target_compile_options(test_behavior_discrepancy PRIVATE -UNDEBUG)
+    add_test(NAME behavior_discrepancy_contracts COMMAND test_behavior_discrepancy)
+  endif()
+endif()
+
+# A169A.12c: research-only protective intents.
+if(TARGET tb_behavior_discrepancy)
+  add_library(tb_behavior_protection STATIC src/risk/behavior_protection.c)
+  target_link_libraries(tb_behavior_protection PUBLIC tb_behavior_discrepancy)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_protection PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_protection tests/unit/behavior_protection_test.c)
+    target_link_libraries(test_behavior_protection PRIVATE tb_behavior_protection)
+    target_compile_options(test_behavior_protection PRIVATE -UNDEBUG)
+    add_test(NAME behavior_protection_contracts COMMAND test_behavior_protection)
+  endif()
+endif()
+
+# A169A.12d: common mandatory guard and explicit arbitration.
+if(TARGET tb_behavior_protection AND TARGET tb_position_consultant)
+  add_library(tb_behavior_router STATIC src/risk/behavior_router.c)
+  target_link_libraries(tb_behavior_router PUBLIC tb_behavior_protection tb_position_consultant)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_router PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_router tests/unit/behavior_router_test.c)
+    target_link_libraries(test_behavior_router PRIVATE tb_behavior_router)
+    target_compile_options(test_behavior_router PRIVATE -UNDEBUG)
+    add_test(NAME behavior_router_contracts COMMAND test_behavior_router)
+  endif()
+endif()
+
+# A169A.12e: actual calendar bar replay clock, no closure-spanning forecast.
+if(TARGET tb_behavior_discrepancy AND TARGET tb_calendar_observation)
+  add_library(tb_behavior_replay STATIC src/risk/behavior_replay.c)
+  target_link_libraries(tb_behavior_replay PUBLIC tb_behavior_discrepancy tb_calendar_observation)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_replay tests/unit/behavior_replay_test.c)
+    target_link_libraries(test_behavior_replay PRIVATE tb_behavior_replay)
+    target_compile_options(test_behavior_replay PRIVATE -UNDEBUG)
+    add_test(NAME behavior_replay_contracts COMMAND test_behavior_replay)
+  endif()
+endif()
+
+# A169A.12g: independent settlement labels and optional V1 native adapter.
+if(TARGET tb_behavior_benchmark)
+  add_library(tb_behavior_settlement STATIC src/memory/behavior_settlement.c)
+  target_link_libraries(tb_behavior_settlement PUBLIC tb_behavior_benchmark)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_settlement PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_settlement tests/unit/behavior_settlement_test.c)
+    target_link_libraries(test_behavior_settlement PRIVATE tb_behavior_settlement)
+    target_compile_options(test_behavior_settlement PRIVATE -UNDEBUG)
+    add_test(NAME behavior_settlement_contracts COMMAND test_behavior_settlement)
+  endif()
+  if(TB_HYPERROOT_DEV)
+    add_library(tb_behavior_hfx STATIC src/memory/behavior_hfx.c)
+    target_include_directories(tb_behavior_hfx PUBLIC "${TB_HYPERROOT_DEV}/include")
+    target_link_libraries(tb_behavior_hfx PUBLIC tb_behavior_settlement tb_ratio_wire)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(tb_behavior_hfx PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+  endif()
+endif()
+
+if(TARGET tb_behavior_router AND BUILD_TESTING)
+  add_executable(test_behavior_router_arbitration tests/unit/behavior_router_arbitration_test.c)
+  target_link_libraries(test_behavior_router_arbitration PRIVATE tb_behavior_router)
+  target_compile_options(test_behavior_router_arbitration PRIVATE -UNDEBUG)
+  add_test(NAME behavior_router_native_arbitration COMMAND test_behavior_router_arbitration)
+endif()
+
+# A169A.12h.1: separate calendar expert ABI, shared numerical kernel.
+if(TARGET tb_math_experts AND TARGET tb_calendar_observation)
+  add_library(tb_calendar_experts STATIC src/nn/calendar_experts.c)
+  target_link_libraries(tb_calendar_experts PUBLIC tb_math_experts tb_calendar_observation)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_calendar_experts PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_calendar_experts tests/unit/calendar_experts_test.c)
+    target_link_libraries(test_calendar_experts PRIVATE tb_calendar_experts)
+    target_compile_options(test_calendar_experts PRIVATE -UNDEBUG)
+    add_test(NAME calendar_experts_abi COMMAND test_calendar_experts)
+  endif()
+endif()
+
+# A169A.12h.2: calendar-aware position consultant.
+if(TARGET tb_calendar_experts AND TARGET tb_position_consultant)
+  add_library(tb_calendar_position STATIC src/nn/calendar_position.c)
+  target_link_libraries(tb_calendar_position PUBLIC tb_calendar_experts tb_position_consultant)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_calendar_position PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_calendar_position tests/unit/calendar_position_test.c)
+    target_link_libraries(test_calendar_position PRIVATE tb_calendar_position)
+    target_compile_options(test_calendar_position PRIVATE -UNDEBUG)
+    add_test(NAME calendar_position_abi COMMAND test_calendar_position)
+  endif()
+endif()
+
+# A169A.12h.3: four-mode V2 protective router.
+if(TARGET tb_calendar_position AND TARGET tb_behavior_router AND TARGET tb_behavior_replay)
+  add_library(tb_behavior_calendar_router STATIC src/risk/behavior_calendar_router.c)
+  target_link_libraries(tb_behavior_calendar_router PUBLIC tb_calendar_position tb_behavior_router tb_behavior_replay)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_calendar_router PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_calendar_router tests/unit/behavior_calendar_router_test.c)
+    target_link_libraries(test_behavior_calendar_router PRIVATE tb_behavior_calendar_router)
+    target_compile_options(test_behavior_calendar_router PRIVATE -UNDEBUG)
+    add_test(NAME behavior_calendar_router_contracts COMMAND test_behavior_calendar_router)
+  endif()
+endif()
+
+if(TARGET tb_calendar_experts AND BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_executable(test_calendar_experts_parity_dump tests/unit/calendar_experts_parity_dump.c)
+    target_link_libraries(test_calendar_experts_parity_dump PRIVATE tb_calendar_experts)
+    add_test(NAME calendar_experts_python_parity COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_experts_parity_test.py" "$<TARGET_FILE:test_calendar_experts_parity_dump>")
+  endif()
+endif()
+
+# A169A.12h.5: causal, deterministic historical analogue benchmark producer.
+if(TARGET tb_behavior_benchmark AND TARGET tb_calendar_observation)
+  add_library(tb_behavior_forecast STATIC src/risk/behavior_forecast.c)
+  target_link_libraries(tb_behavior_forecast PUBLIC tb_behavior_benchmark tb_calendar_observation)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_forecast PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_forecast tests/unit/behavior_forecast_test.c)
+    target_link_libraries(test_behavior_forecast PRIVATE tb_behavior_forecast)
+    target_compile_options(test_behavior_forecast PRIVATE -UNDEBUG)
+    add_test(NAME behavior_forecast_analogues COMMAND test_behavior_forecast)
+  endif()
+endif()
+
+# A169A.12h.6: bar-driven shadow lifecycle, real native observer integration fixture.
+if(TARGET tb_behavior_calendar_router AND TARGET tb_behavior_forecast AND TARGET tb_behavior_settlement)
+  add_library(tb_behavior_lifecycle STATIC src/risk/behavior_lifecycle.c)
+  target_link_libraries(tb_behavior_lifecycle PUBLIC tb_behavior_calendar_router tb_behavior_forecast tb_behavior_settlement)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_lifecycle PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_lifecycle tests/integration/behavior_lifecycle_test.c)
+    target_link_libraries(test_behavior_lifecycle PRIVATE tb_behavior_lifecycle)
+    target_compile_options(test_behavior_lifecycle PRIVATE -UNDEBUG)
+    add_test(NAME behavior_native_lifecycle COMMAND test_behavior_lifecycle)
+  endif()
+endif()
+
+# A169A.12h.7a: independent executable quote replay reference kernel.
+if(TB_BUILD_SHADOW)
+  add_library(tb_behavior_quote_replay STATIC src/risk/behavior_quote_replay.c)
+  target_link_libraries(tb_behavior_quote_replay PUBLIC trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_quote_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_quote_replay tests/unit/behavior_quote_replay_test.c)
+    target_link_libraries(test_behavior_quote_replay PRIVATE tb_behavior_quote_replay)
+    target_compile_options(test_behavior_quote_replay PRIVATE -UNDEBUG)
+    add_test(NAME behavior_quote_replay_contracts COMMAND test_behavior_quote_replay)
+  endif()
+endif()
+
+# A169A.12h.7b: native lifecycle adapter for common executable quote path.
+if(TARGET tb_behavior_lifecycle AND TARGET tb_behavior_quote_replay)
+  add_library(tb_behavior_paired_replay STATIC src/risk/behavior_paired_replay.c)
+  target_link_libraries(tb_behavior_paired_replay PUBLIC tb_behavior_lifecycle tb_behavior_quote_replay)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_paired_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+endif()
+
+if(TARGET tb_behavior_paired_replay AND BUILD_TESTING)
+  add_executable(test_behavior_paired_replay tests/integration/behavior_paired_replay_test.c)
+  target_link_libraries(test_behavior_paired_replay PRIVATE tb_behavior_paired_replay)
+  target_compile_options(test_behavior_paired_replay PRIVATE -UNDEBUG)
+  add_test(NAME behavior_paired_quote_lifecycle COMMAND test_behavior_paired_replay)
+endif()
+
+# A169A.12h.8e.1: native historical quote reader and causal M1 construction.
+if(TB_BUILD_SHADOW)
+  add_library(tb_quote_stream STATIC src/market/quote_stream.c)
+  target_link_libraries(tb_quote_stream PUBLIC trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_quote_stream PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_quote_stream tests/unit/quote_stream_test.c)
+    target_link_libraries(test_quote_stream PRIVATE tb_quote_stream)
+    target_compile_options(test_quote_stream PRIVATE -UNDEBUG)
+    add_test(NAME quote_stream_contracts COMMAND test_quote_stream)
+  endif()
+endif()
+
+if(TARGET tb_quote_stream AND BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_executable(test_quote_stream_parity_dump tests/unit/quote_stream_parity_dump.c)
+    target_link_libraries(test_quote_stream_parity_dump PRIVATE tb_quote_stream)
+    add_test(NAME quote_stream_python_parity COMMAND ${Python3_EXECUTABLE}
+      ${CMAKE_CURRENT_SOURCE_DIR}/training/quote_stream_parity_test.py $<TARGET_FILE:test_quote_stream_parity_dump>)
+  endif()
+endif()
+
+
+# A169A.12h.8e.3: single-session native binary stream to paired replay.
+if(TARGET tb_quote_stream AND TARGET tb_behavior_paired_replay)
+  add_library(tb_behavior_stream_replay STATIC src/risk/behavior_stream_replay.c)
+  target_link_libraries(tb_behavior_stream_replay PUBLIC tb_quote_stream tb_behavior_paired_replay OpenSSL::Crypto)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_behavior_stream_replay PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_behavior_stream_replay tests/integration/behavior_stream_replay_test.c)
+    target_link_libraries(test_behavior_stream_replay PRIVATE tb_behavior_stream_replay)
+    target_compile_options(test_behavior_stream_replay PRIVATE -UNDEBUG)
+    add_test(NAME behavior_native_stream_replay COMMAND test_behavior_stream_replay)
+  endif()
+endif()
+
+if(TARGET tb_behavior_quote_replay AND BUILD_TESTING)
+  add_executable(test_quote_entry_anchor tests/unit/quote_entry_anchor_test.c)
+  target_link_libraries(test_quote_entry_anchor PRIVATE tb_behavior_quote_replay)
+  target_compile_options(test_quote_entry_anchor PRIVATE -UNDEBUG)
+  add_test(NAME quote_entry_anchor_contracts COMMAND test_quote_entry_anchor)
+endif()
+if(TARGET tb_behavior_stream_replay AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME native_replay_segment_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/native_replay_segment_test.py")
+endif()
+
+if(TARGET tb_quote_stream AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME provider_corpus_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_corpus_test.py")
+endif()
+
+# A169A.12h.8e.6: exact quote-derived calendar ratio packet parity.
+if(TARGET tb_quote_stream AND TARGET tb_calendar_observation AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_executable(test_quote_ratio_parity_dump tests/integration/quote_ratio_parity_dump.c)
+  target_link_libraries(test_quote_ratio_parity_dump PRIVATE tb_quote_stream tb_calendar_observation)
+  add_test(NAME quote_calendar_ratio_python_parity COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/quote_ratio_parity_test.py" $<TARGET_FILE:test_quote_ratio_parity_dump>)
+endif()
+
+# A169A.12h.8e.7: offline multi-source economics contracts.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME multi_provider_economic_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/multi_provider_economics_test.py")
+endif()
+
+# A169A.12h.8e.7a: independent market-maker training campaign.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME venue_training_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/venue_training_test.py")
+endif()
+
+# A169A.12h.8e.7b: strict bid/ask H1 acquisition sample contracts.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME paired_h1_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/paired_h1_test.py")
+  add_test(NAME paired_h1_campaign_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/paired_h1_campaign_test.py")
+  add_test(NAME h1_side_join_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/h1_side_join_test.py")
+  add_test(NAME archive_receipt_review_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/archive_receipt_review_test.py")
+  add_test(NAME provider_corpus_offline_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_corpus_offline_test.py")
+  add_test(NAME provider_archive_inventory_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_archive_inventory_test.py")
+  add_test(NAME provider_readiness_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_readiness_test.py")
+endif()
+
+# A169A.12h.8e.7g: bounded archive acquisition remediation.
+if(BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME provider_acquisition_remediation_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/test_provider_acquisition_remediation.py")
+  endif()
+endif()
+
+# A169A.12h.8e.7h–7m: offline corpus qualification. No downloads or NN training.
+if(BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  add_executable(test_real_h1_parity_dump tests/integration/real_h1_parity_dump.c)
+  target_compile_features(test_real_h1_parity_dump PRIVATE c_std_11)
+  if(UNIX)
+    target_link_libraries(test_real_h1_parity_dump PRIVATE m)
+  endif()
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_real_h1_parity_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME independent_native_h1_parity COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/provider_h1_parity_test.py" $<TARGET_FILE:test_real_h1_parity_dump>)
+  endif()
+  if(TARGET tb_quote_stream)
+    add_executable(test_real_quote_parity_dump tests/integration/real_quote_parity_dump.c)
+    target_link_libraries(test_real_quote_parity_dump PRIVATE tb_quote_stream)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_real_quote_parity_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+  endif()
+  if(TARGET tb_quote_stream AND TARGET tb_calendar_observation)
+    add_executable(test_dynamic_ratio_dump tests/integration/dynamic_ratio_dump.c)
+    target_link_libraries(test_dynamic_ratio_dump PRIVATE tb_quote_stream tb_calendar_observation)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_dynamic_ratio_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+    if(Python3_Interpreter_FOUND)
+      add_test(NAME offline_corpus_qualification_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/offline_qualification_test.py"
+        $<TARGET_FILE:test_real_quote_parity_dump> $<TARGET_FILE:test_real_h1_parity_dump> $<TARGET_FILE:test_dynamic_ratio_dump>)
+      set_tests_properties(offline_corpus_qualification_contracts PROPERTIES TIMEOUT 900)
+    endif()
+  endif()
+endif()
+
+if(TARGET test_dynamic_ratio_dump AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME dynamic_native_ratio_component COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/dynamic_ratio_component_test.py" $<TARGET_FILE:test_dynamic_ratio_dump>)
+endif()
+
+# A169A.12h.8e.7n: native replay receipt assembly (offline synthetic fixtures).
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME native_receipt_assembly_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/native_receipt_assembly_test.py")
+endif()
+
+# 7o–7p: training-only synthetic contracts, no model fitting.
+option(TB_TEST_TRAINING_PYTORCH "Run offline NumPy/PyTorch training component tests" OFF)
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_expert_training_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_expert_training_test.py")
+endif()
+
+# 7q.6q: synthetic reconstructed-state diagnostic with real native binaries.
+if(TARGET test_dynamic_ratio_dump AND TARGET test_real_quote_parity_dump AND TARGET test_real_h1_parity_dump AND BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME ctrader_native_diagnostic_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/ctrader_native_diagnostic_test.py"
+    $<TARGET_FILE:test_real_quote_parity_dump> $<TARGET_FILE:test_real_h1_parity_dump> $<TARGET_FILE:test_dynamic_ratio_dump>)
+  set_tests_properties(ctrader_native_diagnostic_contracts PROPERTIES TIMEOUT 900)
+endif()
+
+# 7q.6t: actual C-generated V2 receipt/segment -> Python execution review.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TARGET test_behavior_stream_replay)
+  add_test(NAME native_v2_multifill_review_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/multifill_replay_review_test.py" --native-exe $<TARGET_FILE:test_behavior_stream_replay>)
+  set_tests_properties(native_v2_multifill_review_contracts PROPERTIES TIMEOUT 180)
+endif()
+
+
+# 7q.7c: independently authorized diagnostic retention.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME retention_pin_authority_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_pin_authority_test.py")
+  if(TARGET test_behavior_stream_replay)
+    add_test(NAME retained_native_multifill_authority_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/retained_multifill_replay_test.py"
+      --native-exe $<TARGET_FILE:test_behavior_stream_replay>)
+    set_tests_properties(retained_native_multifill_authority_contracts PROPERTIES TIMEOUT 180)
+  endif()
+endif()
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  add_test(NAME retention_authority_ipc_contracts COMMAND "${Python3_EXECUTABLE}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_authority_ipc_test.py")
+  set_tests_properties(retention_authority_ipc_contracts PROPERTIES TIMEOUT 30)
+endif()
+
+# 7q.7d: privileged qualification is explicit; never silently skip as a pass.
+option(TB_TEST_PRIVILEGED_AUTHORITY "Enable disposable root-only authority isolation tests" OFF)
+if(TB_TEST_PRIVILEGED_AUTHORITY)
+  if(NOT BUILD_TESTING OR NOT CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    message(FATAL_ERROR "Privileged authority qualification requires Linux and BUILD_TESTING")
+  endif()
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
+  add_test(NAME retention_monotonic_store_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/retention_monotonic_store_test.py")
+  set_tests_properties(retention_monotonic_store_contracts PROPERTIES TIMEOUT 120)
+endif()
+
+# 7q.7f: simulated exact-record monotonic anchor; never a hardware qualification.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND)
+  add_test(NAME retention_anchor_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_retention_anchor.py")
+  set_tests_properties(retention_anchor_contracts PROPERTIES TIMEOUT 30)
+endif()
+
+# NN decision stage 1: calendar-aware entry consultant, shadow only.
+if(TARGET tb_calendar_experts AND TARGET tb_consultant)
+  add_library(tb_calendar_consultant STATIC src/nn/calendar_consultant.c)
+  target_link_libraries(tb_calendar_consultant PUBLIC tb_calendar_experts tb_consultant)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_calendar_consultant PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_calendar_consultant tests/unit/calendar_consultant_test.c)
+    target_link_libraries(test_calendar_consultant PRIVATE tb_calendar_consultant)
+    target_compile_options(test_calendar_consultant PRIVATE -UNDEBUG)
+    add_test(NAME calendar_entry_consultant_contracts COMMAND test_calendar_consultant)
+  endif()
+endif()
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_decision_training_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_fit_calendar_decision.py")
+endif()
+
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_economics_training_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_fit_calendar_economics.py")
+endif()
+
+# NN.2: local prepared expert-to-consultant features and supervision contracts.
+if(BUILD_TESTING AND Python3_Interpreter_FOUND AND TB_TEST_TRAINING_PYTORCH)
+  add_test(NAME calendar_decision_feature_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_calendar_decision_features.py")
+  add_test(NAME calendar_decision_fold_contracts COMMAND "${Python3_EXECUTABLE}" -B
+    "${CMAKE_CURRENT_SOURCE_DIR}/training/test_calendar_decision_fold.py")
+endif()
+
+# NN.3I: isolated native research evidence, no production linkage.
+if(BUILD_TESTING)
+  add_executable(test_nn3i_evidence tests/unit/nn3i_evidence_test.c)
+  target_include_directories(test_nn3i_evidence PRIVATE training/native)
+  target_link_libraries(test_nn3i_evidence PRIVATE m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(test_nn3i_evidence PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  add_test(NAME nn3i_research_evidence COMMAND test_nn3i_evidence)
+endif()
