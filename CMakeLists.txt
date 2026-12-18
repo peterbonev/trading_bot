@@ -175,6 +175,62 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.4 mathematical Fibonacci/harmonic geometry, dev-only research candidate.
+if(TB_BUILD_SHADOW)
+  add_library(tb_strategy_geometry STATIC src/strategy/strategy_geometry.c)
+  target_include_directories(tb_strategy_geometry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_strategy_geometry PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_strategy_geometry PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_strategy_geometry tests/unit/strategy_geometry_test.c)
+    target_link_libraries(test_strategy_geometry PRIVATE tb_strategy_geometry)
+    target_compile_options(test_strategy_geometry PRIVATE -UNDEBUG)
+    add_test(NAME strategy_geometry_contracts COMMAND test_strategy_geometry)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(strategy_geometry_dump tests/integration/strategy_geometry_dump.c)
+      target_link_libraries(strategy_geometry_dump PRIVATE tb_strategy_geometry)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(strategy_geometry_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME strategy_geometry_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/strategy_geometry_parity_test.py"
+        "$<TARGET_FILE:strategy_geometry_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M02.5 causal Elliott impulse research kernel, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_elliott_wave STATIC src/strategy/elliott_wave.c)
+  target_include_directories(tb_elliott_wave PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_elliott_wave PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_elliott_wave PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_elliott_wave tests/unit/elliott_wave_test.c)
+    target_link_libraries(test_elliott_wave PRIVATE tb_elliott_wave)
+    target_compile_options(test_elliott_wave PRIVATE -UNDEBUG)
+    add_test(NAME elliott_wave_contracts COMMAND test_elliott_wave)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(elliott_wave_dump tests/integration/elliott_wave_dump.c)
+      target_link_libraries(elliott_wave_dump PRIVATE tb_elliott_wave)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(elliott_wave_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME elliott_wave_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/elliott_wave_parity_test.py"
+        "$<TARGET_FILE:elliott_wave_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # A169A.3b.2: native allocation/reconstruction integration against explicit pinned checkout.
 if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
   add_executable(test_ratio_node_store tests/integration/ratio_node_store_test.c
@@ -309,6 +365,38 @@ if(TB_BUILD_SHADOW)
     target_link_libraries(test_calendar_observation PRIVATE tb_calendar_observation)
     target_compile_options(test_calendar_observation PRIVATE -UNDEBUG)
     add_test(NAME calendar_observation_contracts COMMAND test_calendar_observation)
+  endif()
+endif()
+
+# M02.2: native TBRATIO2 codec witnesses checked by the isolated offline reader.
+if(TARGET tb_calendar_observation AND BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_executable(test_calendar_ratio_v2_witness_dump
+      tests/integration/calendar_ratio_v2_witness_dump.c)
+    target_link_libraries(test_calendar_ratio_v2_witness_dump PRIVATE tb_calendar_observation)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_calendar_ratio_v2_witness_dump PRIVATE
+        -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+    add_test(NAME calendar_ratio_v2_native_witness COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_ratio_v2_native_test.py"
+      "$<TARGET_FILE:test_calendar_ratio_v2_witness_dump>"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_test(NAME calendar_ratio_v2_reader_contracts COMMAND "${Python3_EXECUTABLE}"
+      -m unittest -v training.calendar_ratio_v2_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    add_executable(test_calendar_session_replay_dump
+      tests/integration/calendar_session_replay_dump.c)
+    target_link_libraries(test_calendar_session_replay_dump PRIVATE tb_calendar_observation)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(test_calendar_session_replay_dump PRIVATE
+        -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    endif()
+    add_test(NAME calendar_session_replay_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/training/calendar_session_replay_test.py"
+      "$<TARGET_FILE:test_calendar_session_replay_dump>"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
   endif()
 endif()
 

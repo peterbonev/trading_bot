@@ -67,3 +67,34 @@ ctest --test-dir build-stable --output-on-failure
 - Inspect git diff and status; verify no secrets/large unapproved artifacts; stage only intended files; commit meaningful stage with statuses; push origin dev without force; confirm exact remote SHA and main unchanged. Respect concurrent changes. If Git transport fails use authorized repository connector or save a complete recoverable patch/archive with checksums.
 - Record stage, base SHA, changed files, commands and exit codes, exact corpus/model manifests, results and regression tables (with denominators), all assumptions/limitations, gate statuses, commit/remote proof, and next executable step. Keep source and evidence together; don't publish reports in place of implementation.
 - Continue to next gate automatically where technically possible. If blocked by real data/hardware or authorization, preserve exact local commands and checkpoint, advance independent tasks, and never mark unexecuted or synthetic-only results as production PASS.
+
+
+## 9. Supervised agent development-loop skill
+
+**Trigger:** the operator requests "continue automatically", "resume development", "close all production readiness gates" or starts the launcher. Always read AGENTS.md automatic-loop section and IMPLEMENTATION_PLAN.md first. The launcher coordinates *successive* coding-agent CLI sessions; it does not supply an LLM or launch itself.
+
+**Prerequisites:** a real linked dev worktree, Python 3, Git, an installed coding-agent command that reads its prompt from stdin, a sandbox with no real-money broker credentials, and .agent-loop/ ignored by Git. Supply enough CPU/disk for tests. The user must start the process or configure a separate service manager; no recurring execution follows merely from a Markdown file.
+
+From the worktree root, test the loop:
+
+    python3 -m unittest discover -s tests -p 'test_development_loop.py' -v
+
+Run from the repository root in the linked dev worktree after syncing origin/dev. The tests directory contains an __init__.py marker so Python can also resolve tests.test_development_loop by dotted module name; discovery is preferable because it avoids a conflicting third-party tests namespace. If discovery reports zero tests, first verify pwd, git branch --show-current, and ls tests/test_development_loop.py.
+
+Example with a compatible installed CLI (verify its actual syntax first):
+
+    python3 scripts/development_loop.py --repo /tmp/trading_bot-dev-20261218 --agent-cmd 'codex exec -' --max-cycles 8
+
+To keep iterating within an externally supervised process, use --max-cycles 0; --max-stalls defaults to 2, --timeout to 3600 seconds per coding-agent invocation. A finite cycle budget is preferable for the first run. Restart with the identical worktree to resume from .agent-loop/checkpoint.json. All logs and append-only journal lines remain in .agent-loop/. Do not start it on main. Its explicit review-stop signal never activates trading.
+
+Per-cycle agent contract: work on **one executable independent slice**, actually edit files, run meaningful tests, investigate predecessor regression, label evidence honestly, publish verified development commits (or mark BLOCKED) and write a checkpoint. Controller requires schema=1, its current cycle integer, status from the allowed vocabulary, nonempty next_task and evidence array. Example:
+
+    {"schema":1,"cycle":1,"status":"COMPONENT PASS","next_task":"M02 TBRATIO2 native-writer fixture parity","evidence":["docs/calendar-ratio-v2-offline-reader.md"],"blocked_gates":["DSE.18 training: recovery18 nonzero"],"ready_for_operator_review":false}
+
+The JSON is an agent claim, NOT qualification proof. Independent verifier/reviewer compares raw test outputs, original market-data provenance, frozen denominator and economic baselines, signed artifact identities and remote commit; do not stop at an unreviewed self-reported PASS. If an external reviewer is unavailable, retain READY_FOR_OPERATOR_REVIEW at HOLD.
+
+**Scheduling and ownership:** Prefer sequential cycles for changes to shared native ABIs, models and CMake; independent agents may parallelize bounded private worktrees or isolated files only, then pass an integration review on dev. No overlapping commits by multiple writers. Stop on branch mismatch, stale/concurrent changes, missing checkpoint, agent nonzero exit, timeout, repeated no-progress or request for release/order authorization. Never silently force-push to resolve conflicts.
+
+**Priority switch:** Validate DSE recover18 if new artifacts arrive. If nonzero, keep DSE18.3–18.5 BLOCKED and prioritize M02 version-aware native/offline TBRATIO2 parity, calendar provenance, mathematical strategies and independent M03 native interfaces. No surrogate weights or invented real quotes. After recovery, run independent DSE17 reproduction, then multi-seed DSE18 training, economic joint gates and native inference qualification.
+
+**Release review stop:** Require independently evidenced completion of M00–M12, actual broker-specific historical results, risk and execution protections, supported hardware, real-data shadow and authorized demo results, signed immutable artifact manifest, rollback and incident runbook. Do not require the agent to execute M13 automatically; main promotion, production deployment and real orders are operator-controlled.
