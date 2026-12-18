@@ -424,6 +424,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.8 causal correlation and Engle-Granger statistics, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_causal_statistics STATIC src/strategy/causal_statistics.c)
+  target_include_directories(tb_causal_statistics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_causal_statistics PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_causal_statistics PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_causal_statistics tests/unit/causal_statistics_test.c)
+    target_link_libraries(test_causal_statistics PRIVATE tb_causal_statistics)
+    target_compile_options(test_causal_statistics PRIVATE -UNDEBUG)
+    add_test(NAME causal_statistics_contracts COMMAND test_causal_statistics)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(causal_statistics_dump tests/integration/causal_statistics_dump.c)
+      target_link_libraries(causal_statistics_dump PRIVATE tb_causal_statistics)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(causal_statistics_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME causal_statistics_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/causal_statistics_parity_test.py"
+        "$<TARGET_FILE:causal_statistics_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # M02.2: native TBRATIO2 codec witnesses checked by the isolated offline reader.
 if(TARGET tb_calendar_observation AND BUILD_TESTING)
   find_package(Python3 QUIET COMPONENTS Interpreter)
