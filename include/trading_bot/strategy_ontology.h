@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "trading_bot/cross_instrument.h"
 #include "trading_bot/elliott_wave.h"
 #include "trading_bot/strategy_geometry.h"
 
@@ -37,6 +38,20 @@ enum tb_strategy_family {
 #define TB_SO_ELLIOTT_IMPULSE 1u
 #define TB_SO_HARMONIC_ALL ((1u << TB_HARMONIC_PATTERNS) - 1u)
 
+/* M02.11 ontology extensions. Volatility-normalized single-instrument
+ * descriptors use family ATR_EWMA and one regime variant bit. Cross-instrument
+ * descriptors preserve both independent instrument identities and exact
+ * partner identities in their own canonical 128-bit dedup tag. */
+#define TB_STRATEGY_CROSS_ABI 1u
+#define TB_SO_CROSS_DOMAIN 2u
+#define TB_SO_CROSS_MAX_PARAMS 6u
+#define TB_SO_VOL_LOW 1u
+#define TB_SO_VOL_NORMAL 2u
+#define TB_SO_VOL_HIGH 4u
+#define TB_SO_CORR_RELATION 1u
+#define TB_SO_COINT_MEAN_REVERSION 1u
+#define TB_SO_CROSS_RATIO 1u
+
 /* A scale-free strategy description bound to one broker, instrument and
  * timeframe. Valid interval is [valid_from, valid_until) in the caller's
  * native time unit. Unused parameter slots must be +0.0; used values remain
@@ -60,6 +75,24 @@ typedef struct {
   uint64_t part0;
   uint64_t part1;
 } tb_strategy_id;
+
+/* Paired cross-instrument strategy descriptor. Both instruments are part of
+ * identity and equivalence; parameters are dimensionless strategy values.
+ * Unused parameter slots must be +0.0. Descriptors carry no order authority. */
+typedef struct {
+  uint64_t broker_id;
+  uint64_t instrument_a;
+  uint64_t instrument_b;
+  unsigned family; /* CORRELATION, COINTEGRATION or ATR_EWMA cross ratio */
+  unsigned variant_mask; /* TB_SO_CORR_RELATION/COINT_MEAN_REVERSION/CROSS_RATIO */
+  unsigned timeframe_minutes;
+  int polarity; /* -1 short/low, 0 neutral, +1 long/high */
+  unsigned parameter_count; /* exact 3, 5 or 4 respectively */
+  double parameter[TB_SO_CROSS_MAX_PARAMS];
+  uint64_t valid_from;
+  uint64_t valid_until;
+  uint64_t evidence_id;
+} tb_cross_strategy;
 
 const char *tb_so_family_name(unsigned family);
 /* Returns 0..5 for M1/M5/M15/M30/H1/H4, or UINT_MAX for an unsupported value. */
@@ -99,5 +132,49 @@ int tb_so_from_harmonic(const tb_harmonic_match *match, uint64_t broker_id,
 int tb_so_from_elliott(const tb_elliott_match *match, uint64_t broker_id,
                        uint64_t instrument_id, uint64_t timeframe_minutes,
                        uint64_t evidence_id, tb_strategy *out);
+
+/* Construct an ATR_EWMA volatility-normalized descriptor from M02.9. The
+ * pattern regime selects TB_SO_VOL_LOW/NORMAL/HIGH and the 1..8 dimensionless
+ * features fill the ordered parameter slots. Caller supplies polarity. */
+int tb_so_from_volatility(const tb_vol_normalized_pattern *pattern,
+                          uint64_t broker_id, uint64_t instrument_id,
+                          uint64_t timeframe_minutes, int polarity,
+                          uint64_t evidence_id, tb_strategy *out);
+
+/* Cross-instrument descriptor validation, activity, equivalence, identity and
+ * deterministic first-representative deduplication. Equivalence ignores
+ * evidence_id and absolute validity dates while comparing both instruments,
+ * family, variant, timeframe, polarity, parameter count and parameters within
+ * tolerance in [0,.25]. */
+int tb_so_cross_validate(const tb_cross_strategy *strategy);
+int tb_so_cross_active(const tb_cross_strategy *strategy, uint64_t asof);
+int tb_so_cross_equivalent(const tb_cross_strategy *a,
+                           const tb_cross_strategy *b,
+                           double parameter_tolerance);
+int tb_so_cross_identity(const tb_cross_strategy *strategy,
+                         tb_strategy_id *out);
+int tb_so_cross_deduplicate(const tb_cross_strategy *strategies, size_t n,
+                            uint64_t asof, double parameter_tolerance,
+                            tb_cross_strategy *out, size_t cap,
+                            size_t *required);
+
+/* Construct canonical paired descriptors from M02.10 evidence. Correlation
+ * requires an available correlation result and stores
+ * [correlation, interval_low, interval_high]. Cointegration requires an
+ * available cointegrated policy with mean-reversion evidence and stores
+ * [beta, spread_z, r2, adf_residual, mean_reversion_z]. Cross ratio requires
+ * available divergence and momentum and stores
+ * [log_normalized_price_ratio, ratio_sd, volatility_scaled_divergence,
+ * relative_momentum]. Each rejects missing/contradictory prerequisites without
+ * granting order authority. */
+int tb_so_cross_from_correlation(const tb_cross_result *result,
+                                 uint64_t evidence_id,
+                                 tb_cross_strategy *out);
+int tb_so_cross_from_cointegration(const tb_cross_result *result,
+                                   uint64_t evidence_id,
+                                   tb_cross_strategy *out);
+int tb_so_cross_from_ratio(const tb_cross_result *result,
+                           uint64_t evidence_id,
+                           tb_cross_strategy *out);
 
 #endif

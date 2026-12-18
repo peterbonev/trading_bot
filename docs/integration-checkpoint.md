@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M02.10 cross-instrument slice:
-  `ab63b33d96355f00de2fd3375b71746b713c9ca4`.
+- Reconciled remote `dev` baseline for the M02.11 strategy-integration slice:
+  `a657b07fa5ce1bc637d3b8766ea9bb2e0c3f9916`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -52,6 +52,14 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   volatility-normalized returns and relative momentum, translation-invariant
   ratio divergence, M02.8 correlation/cointegration policy reuse, gated spread
   mean reversion, deterministic contradiction scoring and native/Python parity.
+- **M02.11 — strategy ontology extension and proposal integration**
+  (base `a657b07`): single-instrument volatility descriptors, paired
+  cross-instrument descriptors with both-instrument identity and dedup, bridge
+  constructors from M02.9/M02.10, causal candidate validation, deterministic
+  stronger-representative deduplication, six-frame cross-timeframe consensus
+  and conflict masks, anchor-alignment policy, contradiction/unknown vetoes,
+  lower-bound economic ranking, per-group mathematical reference proposals and
+  read-only orchestrator support without a second trading orchestrator.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -87,14 +95,16 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 - Controller/verifier suite: 31/31 tests PASS
   (`tests.test_development_loop`, `tests.test_qualification_verifier`).
-- M02.10 focused CTest: 2/2 PASS; independent Python parity 3/3 methods over
-  26 cases (64 fields each) PASS.
-- Release full CTest: 102/103 inside the sandbox; only
+- M02.11 focused CTest: 3/3 PASS (`strategy_extension_contracts`,
+  `strategy_proposal_contracts`, `strategy_proposal_python_parity`);
+  independent Python parity 4/4 methods over 207 commands / 165 output lines
+  PASS; predecessor M02.7 ontology tests remain PASS.
+- Release full CTest: 105/106 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 103/103 combined.
+  giving 106/106 combined.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 103/103
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 106/106
   combined after the exact outside-sandbox rerun.
 - Stable-only `TB_BUILD_SHADOW=OFF`: 27/28 inside the sandbox plus the exact
   socket rerun, 28/28 combined.
@@ -144,12 +154,11 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 ## Next executable work
 
-1. Continue independent M02 mathematics without duplicating existing DSE18
-   cross-timeframe collapse evidence or the single strategy architecture:
-   connect Fibonacci, harmonic, Elliott, volatility-normalized, correlation,
-   cointegration and cross-instrument results to the canonical strategy
-   ontology and existing proposal architecture, including cross-timeframe
-   reasoning and multi-pair contradiction aggregation.
+1. Continue independent work compatible with the missing external inputs:
+   extend verified Binance multi-day/monthly ingestion and provider-independent
+   corpus certification, implement an offline-qualified Dukascopy provider
+   adapter with official/format fixtures, and include the M02.8-M02.11 kernels
+   in the M09 component benchmark while preserving synthetic-only labels.
 2. When exact DSE archives are restored in authorized local storage, run
    `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
    training.
@@ -164,7 +173,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 ```sh
 python3 -m unittest -v tests.test_qualification_verifier tests.test_development_loop
-ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
+ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|strategy_extension|strategy_proposal|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4
 ctest --test-dir build-stable --output-on-failure -j4
