@@ -77,7 +77,9 @@ ctest --test-dir build-stable --output-on-failure
 
 From the worktree root, test the loop:
 
-    python3 -m unittest -v tests/test_development_loop.py
+    python3 -m unittest discover -s tests -p 'test_development_loop.py' -v
+
+Run from the repository root in the linked dev worktree after syncing origin/dev. The tests directory contains an __init__.py marker so Python can also resolve tests.test_development_loop by dotted module name; discovery is preferable because it avoids a conflicting third-party tests namespace. If discovery reports zero tests, first verify pwd, git branch --show-current, and ls tests/test_development_loop.py.
 
 Example with a compatible installed CLI (verify its actual syntax first):
 
