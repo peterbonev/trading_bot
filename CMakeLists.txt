@@ -130,7 +130,7 @@ if(BUILD_TESTING)
     add_test(NAME ctrader_data_only_contracts COMMAND "${Python3_EXECUTABLE}"
       -B -m unittest -v ctrader_async_router_test ctrader_data_only_test ctrader_readonly_collector_test
       ctrader_historical_sides_test ctrader_quote_state_test ctrader_local_plan_test
-      ctrader_capture_review_test
+      ctrader_capture_review_test ctrader_campaign_manifest_test
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
   endif()
 endif()

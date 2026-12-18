@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M09 benchmark refresh:
-  `47d9499d9087bdd9a4e39ab7e174d3a478677853`.
+- Reconciled remote `dev` baseline for the cTrader campaign-manifest slice:
+  `586c00fcc69d406a7466f06f6c2c4453948fbea9`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -75,6 +75,11 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   checks 7/7 PASS over 425 tracked files; fault campaign 11/11 PASS. Physical
   hardware/storage qualification and operator-approved release budgets remain
   HOLD.
+- **Track A — cTrader campaign provenance manifest** (base `586c00f`):
+  immutable verification of raw captures and optional normalized `TBQSEQ01`
+  streams, per-broker/account-alias/instrument stream identities, SHA-256
+  review/artifact/stream bindings, overlap conflict rejection, identical-capture
+  deduplication and explicit diagnostic-only/non-execution flags.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -137,8 +142,9 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   `f085bafb4f1bc2b27895a5a3c0895de8cbf3923946221c550174454f4eaf0f72`.
   Status: `CORPUS_COMPONENT_PASS_INGESTION_MATHEMATICAL_ONLY`; neural training,
   economic backtesting, broker execution and production are `HOLD`.
-- cTrader data-only protocol: 42/42 contract tests PASS; real account access
-  not attempted without authorization.
+- cTrader data-only protocol and campaign-manifest suite: 46/46 contract tests
+  PASS (including 4 new campaign-manifest tests); real account access not
+  attempted because all required `CTRADER_*` authorization variables are absent.
 - M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
   storage verification still false/HOLD.
@@ -186,10 +192,12 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Next executable work
 
 1. Continue independent work compatible with the missing external inputs:
-   complete the cTrader B.1 historical capture/manifest audit with offline
-   fixtures, prepare the isolated cTrader demo authorization/lifecycle adapter
-   without order authority, and include the M02.8-M02.11 kernels in the M09
-   component benchmark while preserving synthetic-only labels.
+   implement the isolated cTrader demo authorization/lifecycle adapter with an
+   offline mock transport, official message validation, reconciliation,
+   restart, kill-switch and durable settlement tests without real order
+   authority; keep M10 genuine shadow and M11 actual demo execution at HOLD/
+   AUTHORIZATION REQUIRED until authentic observations and account-specific
+   authorization exist.
 2. When exact DSE archives are restored in authorized local storage, run
    `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
    training.
@@ -205,6 +213,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ```sh
 python3 -m unittest -v tests.test_qualification_verifier tests.test_development_loop
 PYTHONPATH=training python3 -m unittest -v binance_corpus_certify_test binance_public_acquisition_test binance_multiday_test
+ctest --test-dir build -R '^ctrader_data_only_contracts$' --output-on-failure
 ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|strategy_extension|strategy_proposal|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4

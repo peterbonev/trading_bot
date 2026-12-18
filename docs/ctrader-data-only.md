@@ -55,6 +55,16 @@ verified as `SCOPE_VIEW`/`permissionScope=0` before the session becomes ready.
   accepted pages and the active attempt are persisted atomically, completed
   captures remove private resume state, and an interrupted request is retried
   without incrementing the budget again or duplicating an accepted page.
+- immutable campaign provenance: `training/ctrader_campaign_manifest.py`
+  verifies each reviewed capture with `ctrader_capture_review.verify`, verifies
+  optional separately stored `TBQSEQ01` normalized streams and their sidecars,
+  binds each entry to exact review/raw-artifact/stream SHA-256 hashes, preserves
+  an independent stream identity per broker/account-alias/instrument/symbol ID,
+  rejects overlapping conflicting windows, deduplicates only byte-identical
+  captures, and retains every stream separately. It never emits numeric account
+  IDs, never combines different broker/account streams into an executable
+  spread, and marks the result `CTRADER_CAMPAIGN_COMPONENT_PASS_DIAGNOSTIC_ONLY`
+  with all execution/training/production flags false.
 
 The existing quote-state reconstructor remains the causal layer for combining
 independent sides under a frozen freshness policy; cTrader events do not clear
@@ -71,17 +81,20 @@ PYTHONPATH=. python3 -m unittest -v ctrader_data_only_test \
   ctrader_quote_state_test ctrader_local_plan_test ctrader_capture_review_test
 ```
 
-Executed result: **42/42 tests PASS**, covering authority modes/order rejection,
+Executed result: **46/46 tests PASS**, covering authority modes/order rejection,
 authentication scope, historical completeness and subdivision, partial live
 quotes, live trendbar decoding, heartbeat, asynchronous demultiplexing,
 out-of-order and duplicate replies, rate-limit recovery, reconnect/resubscription with pending requests, durable
-resume without duplicate pages, quote-state causality and deterministic capture
-review.
+resume without duplicate pages, quote-state causality, deterministic capture
+review and campaign-manifest provenance/duplicate/overlap rejection.
 
 ## Authorization blocker
 
 No account-specific demo authorization or OAuth credentials were supplied, so
 no real cTrader WebSocket connection, account metadata retrieval or historical
-download was attempted. Actual connectivity remains **AUTHORIZATION
-REQUIRED**; the data-only protocol code is qualified only with official-message
-fixtures and cannot submit orders.
+download was attempted. Checked environment variables
+`CTRADER_ACCOUNT_ID`, `CTRADER_CLIENT_ID`, `CTRADER_CLIENT_SECRET`,
+`CTRADER_ACCESS_TOKEN`, `CTRADER_BROKER_TITLE`, `CTRADER_SYMBOL_ID`,
+`CTRADER_WIRE_SYMBOL` and `CTRADER_DIGITS` are all absent. Actual connectivity
+remains **AUTHORIZATION REQUIRED**; the data-only protocol code is qualified
+only with official-message fixtures and cannot submit orders.
