@@ -14,9 +14,10 @@ int tb_observer_bars(const tb_observer *o,unsigned w,tb_bar *out,size_t cap){
  for(unsigned i=0;i<=w;i++)out[i]=o->ring[(start+i)%TB_OBS_CAP];
  return 1;
 }
-int tb_observer_features(const tb_observer *o,unsigned w,tb_observation *out){
+int tb_observation_from_bars(const tb_bar *b,unsigned w,tb_observation *out){
  if(!out)return 0;
- *out=(tb_observation){0};tb_bar b[TB_OBS_CAP];if(!tb_observer_bars(o,w,b,TB_OBS_CAP))return 0;
+ *out=(tb_observation){0};if(!b||(w!=60&&w!=240)||b[w].t<=w)return 0;
+ for(unsigned i=0;i<=w;i++)if(b[i].t!=b[w].t-w+i||!isfinite(b[i].o)||!isfinite(b[i].h)||!isfinite(b[i].l)||!isfinite(b[i].c)||b[i].l<=0||b[i].l>fmin(b[i].o,b[i].c)||b[i].h<fmax(b[i].o,b[i].c))return 0;
  tb_observation z={.origin=b[w].t,.version=2,.window=w};
  for(unsigned f=0;f<TB_FRAMES;f++){unsigned d=tb_frame_minutes[f];if(d>w)break;
   for(unsigned j=0;j<w/d;j++){unsigned a=1+j*d,e=a+d-1;double hi=b[a].h,lo=b[a].l,rv=0;
@@ -26,6 +27,11 @@ int tb_observer_features(const tb_observer *o,unsigned w,tb_observation *out){
   }}
  if(z.n!=(w==60?474u:1902u))return 0;
  *out=z;return 1;
+}
+int tb_observer_features(const tb_observer *o,unsigned w,tb_observation *out){
+ if(!out)return 0;
+ *out=(tb_observation){0};tb_bar b[TB_OBS_CAP];if(!tb_observer_bars(o,w,b,TB_OBS_CAP))return 0;
+ return tb_observation_from_bars(b,w,out);
 }
 int tb_observer_trend(const tb_observer *o,unsigned min,tb_trend_view *out){
  if(!out)return 0;

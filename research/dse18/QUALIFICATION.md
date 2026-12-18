@@ -1,0 +1,94 @@
+# M00 / DSE.18.1–DSE.18.2 recovery and causal-evidence component qualification
+
+Status: `M00 BUILD PASS / PREDECESSOR REPRODUCTION BLOCKED`; `DSE.18.1 COMPONENT PASS`; `DSE.18.2 COMPONENT PASS`; `DSE.18.3 ACTUAL TRAINING BLOCKED`; `DSE.18.4 NOT EXECUTED`; `PRODUCTION HOLD`.
+
+## Baseline
+
+- Working branch: `dev`, based on remote `847721ca3c7b00f179e85f6217fe8e87c691e20e`.
+- Stable `main`: `376bf464181eb92c4e450ea41db726d5f7a76e83`, unchanged.
+- The supplied checkout was on `main` with unrelated `.idea` and feature edits. Work was performed in a separate linked `dev` worktree so those files were preserved.
+- M00 found a merge regression in `847721c`: it dropped the committed first-parent `7d09fa3` calendar indicator implementation and `tb_observation_from_bars`. Those exact implementations were restored.
+- The R180 parity harness used `spawnSync` with more than pipe-capacity input and output, which deadlocked. It was changed to an asynchronous child write/drain cycle; parity now completes in about one second.
+
+## Recovered and missing artifacts
+
+`python3 research/dse18/recover18.py` exited `2` because exact DSE.18 predecessor recovery is blocked:
+
+- DSE.17 `SHA256SUMS`: 56 entries; 29 verified, 0 mismatched, 27 missing.
+- Missing files include `norm3.npz`, all ten `weights/*.f64`, all 13 raw/final parity witnesses, and the training/native/qualification logs.
+- Required archives absent locally, in Git objects, in remote releases/tags, and in the remote `archive` branch:
+  - `DSE16_symmetric_experts_trained.zip` — manifest SHA-256 `6f0a62aeea6cc3e3f255db629f7ad430807d52b1aaa3adfb31d0c89d91bd2898`
+  - `DSE7_training_corpus.zip` — `11a00317b8d7979e1de596185bff8f029d86be233370a311bee03722c893e6f9`
+  - `DSE8_symmetric_experts.zip` — `b10dcc4dffd0a46bc0570f392bcd1711a01b28126c4d629bd8808a5b9eb57c6d`
+- No replacement or randomly initialized predecessor weights were created. DSE.17 reproduction and incumbent/challenger comparison remain `BLOCKED`.
+
+## Implementation
+
+### M00 baseline restoration
+
+- `include/trading_bot/observation.h`
+- `src/market/indicators.c`
+- `src/market/observation.c`
+- `tests/integration/indicator_parity.mjs`
+- `tests/unit/calendar_indicators_test.c`
+- `tests/unit/observation_test.c`
+
+The restored calendar state distinguishes first observation, contiguous trading bars, scheduled closures, and missing-open resets. Incomplete higher-timeframe buckets are discarded; no bars are fabricated across gaps.
+
+### DSE.18 causal evidence
+
+- `include/trading_bot/dse18_evidence.h`
+- `src/market/dse18_evidence.c`
+- `tests/unit/dse18_evidence_test.c`
+- `tests/integration/dse18_evidence_dump.c`
+- `CMakeLists.txt`
+
+The shadow-only `tb_dse18_evidence` library derives 48 bounded causal features from verified same-origin calendar/ratio packets. It implements per-frame signal coherence, cross-timeframe corroboration and contradiction, bounded shock/volatility evidence, short/long persistence, transient excess, explicit `UNKNOWN` state and reasons, closure/missing-open separation, stale age, controlled three-origin recovery, and bounded expert-panel disagreement. One tracker is bound to one calendar stream; cross-calendar, non-monotonic counter, malformed, duplicate, out-of-order, stale, closed, and reset evidence fail closed or remain `UNKNOWN`. The module has no order authority and does not clear the independent hard guard.
+
+### DSE.18.2/18.3 research mechanics
+
+- `research/dse18/evidence18.py`: offline Python mirror of the C11 evidence ABI.
+- `research/dse18/corpus18.py`: deterministic synthetic episode builder with high-positive-utility normal hard negatives, matched volatility/polarity strata, persistent/transient/compound collapse, hidden and ambiguous cases, separate protective/economic labels, and versioned `2681`-input model ABI.
+- `research/dse18/train18.py`: symmetric `2580 → 2681` first-layer expansion, protective/economic weighted loss, calibration-only worst-environment weighting, finite gradient checks, and incumbent retention. It writes and activates no weights.
+- `research/dse18/recover18.py`: exact manifest/archive verifier and blocker report.
+
+## Executed evidence
+
+| Command | Result |
+|---|---|
+| `cmake --build .../build-m00-dev -j4` | PASS |
+| `ctest --test-dir .../build-m00-dev --output-on-failure -j4` | 76/77 in sandbox; sole failure `retention_authority_ipc_contracts` because sandbox denied Unix-socket `bind` with `EPERM` |
+| `ctest ... -R '^retention_authority_ipc_contracts$'` outside sandbox | 1/1 PASS |
+| Combined Release result | 77/77 PASS |
+| `env ASAN_OPTIONS=detect_leaks=0 ctest --test-dir .../build-m00-san ... -j4` | 76/77 in sandbox; same socket `EPERM` |
+| Sanitizer socket test outside sandbox | 1/1 PASS |
+| Combined ASan/UBSan result | 77/77 PASS |
+| Stable-only CTest (`TB_BUILD_SHADOW=OFF`) | 13/14 in sandbox; socket test 1/1 PASS outside sandbox; 14/14 combined |
+| `/usr/local/bin/python3.11 training/train_offline_test.py` | PASS, 24/24 synthetic development exports, no promotion |
+| `python3 research/dse18/evidence18_test.py <dump>` | PASS, 23 causal records, 1,104 feature values, panel disagreement |
+| `python3 research/dse18/corpus18_test.py` | PASS, 525 causal origins, 96 matched-strata pairs, ABI 2681 |
+| `python3 research/dse18/train18_test.py` | PASS, DSE.17 169,392 → DSE.18 175,856 parameters, weighted gradient, incumbent retention |
+| `python3 research/dse18/recover18.py` | Exit 2, `BLOCKED` on 27 missing DSE.17 files and all three predecessor archives |
+
+The focused native DSE.18 test covers prefix/future causality, non-core indicator invariance, transient versus persistent hysteresis, cross-timeframe contradiction, missing/stale uncertainty, closure and missing-open reset, cross-calendar rejection, monotonic counter rejection, streak saturation, ring wrap, recovery confirmation, and expert-panel disagreement. Python/C parity includes normal, collapse, contradiction, missing, stale, closure, post-closure, reset, and post-reset records.
+
+## Qualification and limitations
+
+- M00 build/regression: `PASS` in the local environment with the socket test run outside the sandbox.
+- M00 exact predecessor reproduction: `BLOCKED` on absent binary artifacts.
+- DSE.18.1 causal evidence: `COMPONENT PASS`; synthetic/native component only.
+- DSE.18.2 supervision and training mechanics: `COMPONENT PASS`; no recovered DSE.17 base features were joined.
+- DSE.18.3 actual multi-seed expert training and incumbent comparison: `BLOCKED` on DSE.16/DSE.7/DSE.8/DSE.17 artifacts.
+- DSE.18.4 independent holdout, coverage, economic utility, disaster admission, and collapse gates: `NOT EXECUTED`.
+- DSE.18.5 full model-bank native parity: `NOT EXECUTED`; the new evidence ABI itself has native/Python parity.
+- No authentic market data, no production model, no broker connection, no order authority, and no claim of profitability.
+
+## Next executable task
+
+Restore the three predecessor archives and the complete DSE.17 manifest into authorized local artifact storage, then run:
+
+```sh
+python3 research/dse18/recover18.py --artifacts <authorized-artifact-directory>
+```
+
+A zero exit is required before reproducing DSE.17 and running actual DSE.18 multi-seed training. If the artifacts remain unavailable, retain the DSE gates as `HOLD` and continue independent M02/M03 native feature, strategy-ontology, and HF-X/HyperROOT work without claiming DSE closure.

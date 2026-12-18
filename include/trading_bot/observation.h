@@ -12,6 +12,8 @@ int tb_observer_push(tb_observer *o,tb_bar b,uint64_t asof);
 /* Copies exactly window+1 contiguous bars, oldest first; no partial success. */
 int tb_observer_bars(const tb_observer *o,unsigned window,tb_bar *out,size_t cap);
 /* window=60 (474 features) or 240 (1902). No padding in active prefix. */
+/* Caller supplies window+1 actual completed contiguous bars. */
+int tb_observation_from_bars(const tb_bar *bars,unsigned window,tb_observation *out);
 int tb_observer_features(const tb_observer *o,unsigned window,tb_observation *out);
 /* Read H4/H1 anchor, then validate consecutive agreement M1 to H4.
  * min_contiguous is policy, not trained; count>=50 and finite evidence required. */
