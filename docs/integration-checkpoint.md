@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Latest verified remote `dev`:
-  `09ea53d9723a8dda38d908f487655f00c0747e63`.
+- Reconciled remote `dev` baseline for the Track A slice:
+  `a7a083b34df45699e10480faa59392ade0035f86`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -47,21 +47,37 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   mock-only broker lifecycle with partial/duplicate fills, disconnect,
   reconciliation, restart and protection checks. Detailed status is in
   [m09-m11-qualification.md](m09-m11-qualification.md).
+- **Track A — real Binance public-data vertical slice** (base `a7a083b`):
+  checksummed daily archives acquired for 2024-01-01 and 2025-01-01 across
+  M1/M5/M15/M30/H1/H4, normalized with millisecond/microsecond precision,
+  exactly matched to official higher-frame archives and to native C11
+  aggregation with zero OHLC difference. Raw data is kept under ignored
+  `data/`; evidence manifests are under `docs/evidence/`.
+- **Track A — cTrader data-only protocol extension** (base `a7a083b`):
+  explicit `CTRADER_DATA_ONLY`/`CTRADER_SHADOW` modes, disabled demo/live
+  order modes, historical tick/trendbar pagination, live spot/trendbar
+  subscription order, partial quote handling, heartbeat, reconnect and
+  deterministic resume. Real account connectivity remains AUTHORIZATION
+  REQUIRED.
 
 ## Latest executed evidence
 
 - Controller/verifier suite: 31/31 tests PASS
   (`tests.test_development_loop`, `tests.test_qualification_verifier`).
 - M02.8 focused CTest: 2/2 PASS.
-- Release full CTest: 94/95 inside the sandbox; only
+- Release full CTest: 97/98 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 95/95 combined.
+  giving 98/98 combined.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 95/95
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 98/98
   combined after the exact outside-sandbox rerun.
-- Stable-only `TB_BUILD_SHADOW=OFF`: 23/24 inside the sandbox plus the exact
-  socket rerun, 24/24 combined.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 26/27 inside the sandbox plus the exact
+  socket rerun, 27/27 combined.
+- Binance real-data ingestion: 12/12 official archives checksum-verified;
+  two vertical slices PASS exact provider-reference and native frame parity.
+- cTrader data-only protocol: 34/34 contract tests PASS; real account access
+  not attempted without authorization.
 - M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
   storage verification still false/HOLD.

@@ -29,6 +29,18 @@ if(BUILD_TESTING)
   target_link_libraries(test_observation PRIVATE trading_bot_core)
   target_compile_options(test_observation PRIVATE -UNDEBUG)
   add_test(NAME rolling_observation COMMAND test_observation)
+  add_executable(m1_frame_dump tools/m1_frame_dump.c)
+  target_link_libraries(m1_frame_dump PRIVATE trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(m1_frame_dump PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME m1_frame_dump_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/m1_frame_dump_test.py"
+      "$<TARGET_FILE:m1_frame_dump>"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+  endif()
   add_test(NAME runtime_status COMMAND trading_bot --status)
   set_tests_properties(runtime_status PROPERTIES PASS_REGULAR_EXPRESSION "PRODUCTION_HOLD;orders_authorized=false")
   add_test(NAME live_refused COMMAND trading_bot --live)
@@ -105,6 +117,14 @@ if(BUILD_TESTING)
   if(Python3_Interpreter_FOUND)
     add_test(NAME m11_mock_lifecycle_contracts COMMAND "${Python3_EXECUTABLE}"
       -B -m unittest -v m11_mock_lifecycle_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME binance_public_acquisition_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v binance_public_acquisition_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME ctrader_data_only_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v ctrader_data_only_test ctrader_readonly_collector_test
+      ctrader_historical_sides_test ctrader_quote_state_test ctrader_local_plan_test
+      ctrader_capture_review_test
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
   endif()
 endif()
