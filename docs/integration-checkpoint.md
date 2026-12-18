@@ -1,28 +1,117 @@
-# A4.13A.165 — canonical integration checkpoint
+# Canonical integration checkpoint — 2026-12-18
 
-Status: DEV SHADOW REFERENCE PASS / PRODUCTION HOLD. Main and archive unchanged. Original A164 experiments remain untouched for reproducibility.
+Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOLD / PRODUCTION HOLD`.
 
-The root CMake build on dev now compiles a separate native tb_shadow library with the market feature contract, deterministic snapshot gate, model verification, expert inference, portfolio protection and reference settlement interfaces. A4CORP01 training, ARIMA and Argmax supervision are confined to training/native and Python offline training; the inference path uses only causal market features. No broker code is linked into the stable trading_bot executable.
+## Reconciled repository state
 
-tb_shadow_evaluate provides a read-only shadow preview. It checks journal admission, account halt, fresh bid/ask in the current H1 origin minute, a complete 61-bar input window, deterministic direction and geometry, account sizing, and actual proposed aggregate margin before applying the qualified-model and exact HF-X evidence gate. Result contains a proposed shadow order and original market fingerprint. A4N_ACCEPT is not permission to submit an order. Caller-provided snapshots, models, evidence and account data are not authenticated by this wrapper. No concurrent reservation or journal mutation occurs.
+- Working branch: `dev`.
+- Latest verified remote `dev`:
+  `09ea53d9723a8dda38d908f487655f00c0747e63`.
+- Reconciled remote `main`:
+  `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
+- Unrelated IDE files in the linked worktree remain staged/untracked and were
+  excluded from every path-limited engineering commit.
+- No production service, broker connection, credential access, real order,
+  main promotion or risk-policy activation occurred.
 
-## Reproduce (Linux, CMake, GCC/Clang, libcrypto headers, pthread)
+## Published engineering progress
 
-    cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-    cmake --build build -j4
-    ctest --test-dir build --output-on-failure
-    cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DTB_SANITIZE=ON
-    cmake --build build-san -j4
-    ctest --test-dir build-san --output-on-failure
-    python3 training/train_offline_test.py
+- **M-LOOP — fail-closed controller and independent verifier** (`d0e9207`):
+  remote `dev`/`main` reconciliation, exclusive worktree locking, recursive
+  launch refusal, pre-existing edit protection, atomic candidate/checkpoint/
+  journal/state publication with interrupted-publication recovery, bounded
+  retries/escalation, contract-redacted logs, predecessor preservation,
+  artifact-lineage invalidation and an independent M00-M12 release-gate
+  verifier. An agent readiness flag alone is never accepted.
+- **M02.1-M02.3 — TBRATIO2/calendar** (`b85f710`, `ee6e3c7`, `a40251b`):
+  offline reader, native writer/offline parity and causal session/gap replay.
+- **M02.4 — Fibonacci and harmonic geometry** (`e2c56c2`): scale-invariant
+  retracement/extension and six XABCD patterns with native/Python parity.
+- **M02.5 — Elliott impulse decomposition** (`c8b5cec`): causal confirmed
+  pivots, bounded decomposition and deterministic geometry dedup.
+- **M02.6 — causal pivot discovery** (`d95d30c`): strict five-bar completed
+  pivots, alternating-leg replacement, explicit validity closure, gap reset,
+  bounded history and direct geometry/Elliott interfaces.
+- **M02.7 — canonical strategy ontology** (`7ef695d`): stable family and
+  broker/instrument/timeframe identity, descriptor validation, validity
+  intersection, mathematical equivalence, deterministic ABI-bound 128-bit dedup
+  tag and representative-anchored deduplication.
+- **M02.8 — causal correlation/cointegration** (`09ea53d`): consecutive
+  log-return Pearson correlation with caller-locked Fisher interval, log-price
+  OLS hedge ratio/spread, caller-locked ADF critical policy and native/Python
+  parity.
 
-For dependency-free stable-only build (no libcrypto or Python):
-    cmake -S . -B build-stable -DTB_BUILD_SHADOW=OFF
-    cmake --build build-stable
-    ctest --test-dir build-stable --output-on-failure
+## Latest executed evidence
 
-Executed locally against a reconstructed canonical source tree with 25 changed source/test/build files hash-matched against GitHub: Release 13/13, ASan/UBSan 13/13, stable-only 4/4, CPU training synthetic 24/24 exports. No live trades, authentic historical replay, real NN training, full legacy test suite or target Ryzen benchmark. ProductOS credit limitation persists; no GitHub Actions.
+- Controller/verifier suite: 31/31 tests PASS
+  (`tests.test_development_loop`, `tests.test_qualification_verifier`).
+- M02.8 focused CTest: 2/2 PASS.
+- Release full CTest: 90/91 inside the sandbox; only
+  `retention_authority_ipc_contracts` failed because Unix-socket `bind`
+  returned `EPERM`. The exact isolated rerun outside the sandbox passed,
+  giving 91/91 combined.
+- ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 91/91
+  combined after the exact outside-sandbox rerun.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 13/14 inside the sandbox plus the exact
+  socket rerun, 14/14 combined.
+- Full Python suites use the existing local pinned environment
+  `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/python`
+  because the configured system Python lacks `cryptography`.
+- `git diff --check`: PASS for each published stage.
 
-Remaining: native streaming indicator snapshots and full R180 parity (including gap handling and revised MA/candle rules), H4/rolling M1 inputs, native HyperROOT integration and atomic multi-level settlement, calibrated hierarchical lookup (current wrapper uses exact lookup), signed model manifest/atomic publication, SIMD decision boundary parity, broker reservations/reconciliation, historical data, local Luna training, and demo qualification.
+## Active blockers
 
-Next A4.13A.166: native streaming market indicator pipeline, deterministic snapshot parity against R180 and causal gaps/warm-up tests. Continue in canonical modules on dev. Do not promote until independently qualified.
+1. **DSE.18 predecessor recovery — BLOCKED.**
+   `python3 research/dse18/recover18.py --artifact-dir
+   /home/pb1001/CLionProjects/trading_bot/recovered` exited 1:
+   - 29/56 DSE.17 manifest entries verified, 0 mismatched, 27 missing;
+   - missing ten trained `weights/*.f64`, `norm3.npz`, parity witnesses and
+     training/native/qualification logs;
+   - missing exact predecessor archives:
+     `DSE16_symmetric_experts_trained.zip`
+     (`6f0a62aeea6cc3e3f255db629f7ad430807d52b1aaa3adfb31d0c89d91bd2898`),
+     `DSE7_training_corpus.zip`
+     (`11a00317b8d7979e1de596185bff8f029d86be233370a311bee03722c893e6f9`),
+     `DSE8_symmetric_experts.zip`
+     (`b10dcc4dffd0a46bc0570f392bcd1711a01b28126c4d629bd8808a5b9eb57c6d`).
+   No weights were invented or regenerated.
+2. **Authentic provider corpora/economics — HOLD.** No independently licensed
+   broker-specific bid/ask corpora, costs and untouched chronological holdouts
+   are available in this environment.
+3. **Native HF-X/HyperROOT qualification — HOLD/BLOCKED.** Existing adapters
+   require the pinned HyperROOT checkout and real native retention/recognition
+   evidence; mocks do not qualify production integration.
+4. **M00/M02/M03/M09/M10/M11 remaining gates — HOLD/NOT EXECUTED.** Physical
+   target-CPU/storage durability, genuine shadow observations and
+   account-specific authorized demo execution are unavailable.
+5. **Production/M13 — HOLD.** No promotion, deployment, credentials or
+   real-money authorization exists.
+
+## Next executable work
+
+1. Continue independent M02 mathematics without duplicating existing DSE18
+   cross-timeframe collapse evidence or the single strategy architecture:
+   volatility normalization/structural proximity and cross-instrument
+   mathematical ratios, with explicit validity, uncertainty and reference
+   parity.
+2. When exact DSE archives are restored in authorized local storage, run
+   `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
+   training.
+3. When a pinned HyperROOT checkout and authentic corpora are available,
+   qualify M03 native positive admission/negative invalidation then M04-M06;
+   never promote synthetic evidence to real-market PASS.
+4. Keep `main`, production, broker access and order submission disabled until
+   every M00-M12 gate passes on one immutable candidate and the operator
+   separately authorizes promotion/activation.
+
+## Reproduce current checks
+
+```sh
+python3 -m unittest -v tests.test_qualification_verifier tests.test_development_loop
+ctest --test-dir build -R '^(causal_pivot|causal_statistics|strategy_ontology|elliott_wave|strategy_geometry)_' --output-on-failure
+ctest --test-dir build --output-on-failure -j4
+ctest --test-dir build-san --output-on-failure -j4
+ctest --test-dir build-stable --output-on-failure -j4
+python3 research/dse18/recover18.py --artifact-dir /home/pb1001/CLionProjects/trading_bot/recovered
+```
