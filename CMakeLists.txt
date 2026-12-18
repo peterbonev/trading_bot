@@ -203,6 +203,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.5 causal Elliott impulse research kernel, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_elliott_wave STATIC src/strategy/elliott_wave.c)
+  target_include_directories(tb_elliott_wave PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_elliott_wave PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_elliott_wave PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_elliott_wave tests/unit/elliott_wave_test.c)
+    target_link_libraries(test_elliott_wave PRIVATE tb_elliott_wave)
+    target_compile_options(test_elliott_wave PRIVATE -UNDEBUG)
+    add_test(NAME elliott_wave_contracts COMMAND test_elliott_wave)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(elliott_wave_dump tests/integration/elliott_wave_dump.c)
+      target_link_libraries(elliott_wave_dump PRIVATE tb_elliott_wave)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(elliott_wave_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME elliott_wave_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/elliott_wave_parity_test.py"
+        "$<TARGET_FILE:elliott_wave_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # A169A.3b.2: native allocation/reconstruction integration against explicit pinned checkout.
 if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
   add_executable(test_ratio_node_store tests/integration/ratio_node_store_test.c
