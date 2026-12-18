@@ -11,6 +11,9 @@ import sys
 import tempfile
 import unittest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "training"))
+import shadow_journal_reference as reference
+
 
 def quote_price(minute: int) -> float:
     mid = (100.0 + 0.0006 * minute +
@@ -133,6 +136,13 @@ class ShadowReplayCliTest(unittest.TestCase):
             self.assertFalse(summary["authentic_market_data_any"])
             self.assertTrue(summary["shadow_only"])
             self.assertFalse(summary["broker_access"])
+            independent = reference.verify(journal)
+            self.assertEqual(independent["status"], "VALID")
+            for field in ("records", "decisions", "allowed", "rejected",
+                          "frozen", "outcomes", "last_sequence", "head_hash",
+                          "model_qualified_any", "authentic_market_data_any",
+                          "order_submitted_any"):
+                self.assertEqual(independent[field], summary[field], field)
 
             second = self.run_cli(
                 "--shadow-only", "--replay-plan", str(plan),
@@ -208,6 +218,8 @@ class ShadowReplayCliTest(unittest.TestCase):
                 "--shadow-only", "--verify-journal", str(journal))
             self.assertEqual(verified.returncode, 0, verified.stderr)
             self.assertEqual(json.loads(verified.stdout)["status"], "VALID")
+            independent = reference.verify(journal)
+            self.assertEqual(independent["status"], "VALID")
 
     def test_malformed_plans_and_unsafe_inputs_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -308,6 +320,7 @@ class ShadowReplayCliTest(unittest.TestCase):
                 verified = self.run_cli(
                     "--shadow-only", "--verify-journal", str(journal))
                 self.assertEqual(verified.returncode, 0, verified.stderr)
+                self.assertEqual(reference.verify(journal)["status"], "VALID")
 
 
 def main(argv):

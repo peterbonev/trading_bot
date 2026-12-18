@@ -131,6 +131,36 @@ The CLI tests cover `--self-test --journal`, idempotent duplicate reporting,
 read-only verification, corruption detection and missing-journal refusal.
 ASan/UBSan focused execution also passed `shadow_(service|journal)` 3/3.
 
+## Independent reference parity, benchmark and static analysis
+
+`training/shadow_journal_reference.py` is an independent read-only Python
+implementation of the 544-byte journal layout, SHA-256 chain, record semantics,
+chronological decision identity, outcome causality and link checks. It verifies
+native-generated journals in both the self-test CLI suite and the canonical
+replay suite, and its summary is compared field-for-field with the native
+`--verify-journal` output. A rehashed record with `order_submitted=1` is
+rejected by both native and Python verifiers, proving semantic checks do not
+rely on the hash alone.
+
+`tools/m09_benchmark.c` now measures the shadow journal in addition to the
+existing math and shadow-service metrics (14 metrics total, 14/14
+`COMPONENT_PASS` on host-reported AMD Ryzen 7 5700U, max RSS 7,812 KiB):
+
+| Operation | Samples | p50 ms | p95 ms | p99 ms | Worst ms | Ops/s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| shadow_journal_append | 64 | 0.003386 | 0.005451 | 0.010069 | 1.064132 | 49,027.5 |
+| shadow_journal_verify | 16 | 0.078960 | 0.106643 | 0.106643 | 0.114087 | 11,928.5 |
+
+The verify sample reads a 32-decision journal. Both use research component
+budgets (50 ms p99); the benchmark runs on the container filesystem and still
+reports `physical_storage_verified=false`, so this is not physical SSD or
+power-loss qualification.
+
+GCC 14.2 `-fanalyzer` and Clang 19 `--analyze` were run over
+`shadow_journal.c`, `shadow_replay.c`, `shadow_main.c` and
+`tools/m09_benchmark.c`; all exited 0 with no analyzer findings after adding
+explicit `calloc` checks to every benchmark path.
+
 ## Limits and non-claims
 
 This is a component qualification using the synthetic self-test decision. It

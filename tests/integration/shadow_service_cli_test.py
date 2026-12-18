@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 import json
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "training"))
+import shadow_journal_reference as reference
 
 
 class ShadowServiceCliTest(unittest.TestCase):
@@ -43,6 +47,25 @@ class ShadowServiceCliTest(unittest.TestCase):
             result = self.run_cli(*args)
             self.assertNotEqual(result.returncode, 0, args)
             self.assertIn("SHADOW_ONLY", result.stderr)
+
+    def test_rehashed_semantic_violation_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            journal = root / "valid.journal"
+            created = self.run_cli(
+                "--shadow-only", "--self-test", "--journal", str(journal))
+            self.assertEqual(created.returncode, 0, created.stderr)
+            raw = bytearray(journal.read_bytes())
+            raw[84:88] = (1).to_bytes(4, "little")  # order_submitted = 1
+            raw[512:544] = hashlib.sha256(raw[:512]).digest()
+            semantic = root / "semantic.journal"
+            semantic.write_bytes(raw)
+            native = self.run_cli(
+                "--shadow-only", "--verify-journal", str(semantic))
+            self.assertNotEqual(native.returncode, 0)
+            self.assertEqual(json.loads(native.stdout)["status"], "INVALID")
+            with self.assertRaises(ValueError):
+                reference.verify(semantic)
 
     def test_shadow_journal_append_deduplicate_and_verify(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -84,6 +107,9 @@ class ShadowServiceCliTest(unittest.TestCase):
             self.assertFalse(summary["authentic_market_data_any"])
             self.assertTrue(summary["shadow_only"])
             self.assertFalse(summary["broker_access"])
+            independent = reference.verify(journal)
+            self.assertEqual(independent["status"], "VALID")
+            self.assertEqual(independent["head_hash"], summary["head_hash"])
 
             raw = bytearray(journal.read_bytes())
             raw[16 + 128] ^= 1
@@ -93,6 +119,8 @@ class ShadowServiceCliTest(unittest.TestCase):
             invalid = json.loads(corrupt.stdout)
             self.assertEqual(invalid["status"], "INVALID")
             self.assertFalse(invalid["order_submitted_any"])
+            with self.assertRaises(ValueError):
+                reference.verify(journal)
 
             missing = Path(directory) / "missing.journal"
             absent = self.run_cli("--shadow-only", "--verify-journal", str(missing))

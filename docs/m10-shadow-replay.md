@@ -153,6 +153,19 @@ In the synthetic run, 57 eligible H1 origins produced 57 rejected decisions
 remained pending at the window edge. These are component diagnostics, not
 market economics or strategy profitability.
 
+## Independent reference verification
+
+`shadow_replay_cli_test.py` independently verifies every generated journal
+with `training/shadow_journal_reference.py`. The Python reference checks the
+fixed 544-byte layout, SHA-256 chain, semantic decision invariants, chronological
+identity, outcome causality/linkage and copied provenance, then its summary is
+compared with the native `--verify-journal` result. Both implementations also
+reject a record whose hash chain is re-computed after setting
+`order_submitted=1` (covered by `shadow_service_cli_test.py`). Fresh-run parity
+compares decision and outcome fields at
+identical causal origins, excluding only measured decision latency and the
+chain-dependent record hashes.
+
 ## Limits and non-claims
 
 This is a canonical quote-stream replay component using synthetic stream data

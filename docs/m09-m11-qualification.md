@@ -10,7 +10,7 @@ Status:
 ## Baseline and source boundary
 
 - Baseline `dev` for the current qualification view:
-  `13e0ec5200b238d30120269f8a65473f3454dc7d`.
+  `ea2af9d11efadbccb9f07ecc7bf55cdd62a78f3c`.
 - Reconciled remote `main`: `dd5362d646f26362d4ddb54f3d97002af6ce8b65`;
   unchanged.
 - No production deployment, broker connection, credential access, real-money
@@ -92,23 +92,25 @@ not physical power-loss qualification.
 ### Native benchmark evidence
 
 Executed `./build/tb_m09_benchmark --journal-pairs 128` on the host reporting
-`AMD Ryzen 7 5700U with Radeon Graphics`, max RSS **9,628 KiB** (latest
-M02.9-M02.11 refresh):
+`AMD Ryzen 7 5700U with Radeon Graphics`, max RSS **7,812 KiB** (latest
+M10 journal/replay-hardening refresh, 14 metrics):
 
 | Operation | Samples | p50 ms | p95 ms | p99 ms | Worst ms | Ops/s |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| harmonic_evaluate | 20,000 | 0.000030 | 0.000040 | 0.000041 | 0.000962 | 15,598,957 |
-| elliott_evaluate | 20,000 | 0.000050 | 0.000051 | 0.000060 | 0.001734 | 13,528,047 |
-| causal_pivot_push | 100,000 | 0.000040 | 0.000050 | 0.000050 | 0.008646 | 13,973,975 |
-| strategy_ontology_dedup | 20,000 | 0.000190 | 0.000191 | 0.000191 | 0.009298 | 4,645,067 |
-| correlation_evaluate | 10,000 | 0.001543 | 0.001573 | 0.002044 | 0.035187 | 601,473 |
-| cointegration_evaluate | 2,000 | 0.007875 | 0.007935 | 0.009188 | 0.018956 | 125,808 |
-| observer_snapshot | 20,000 | 0.000201 | 0.000250 | 0.000281 | 0.008446 | 4,254,737 |
-| durable_journal_pair | 128 | 0.004308 | 0.005039 | 0.006292 | 0.020259 | 219,336 |
-| volatility_normalization_pipeline | 20,000 | 0.002325 | 0.002494 | 0.002956 | 0.014608 | 417,335 |
-| cross_instrument_pair | 5,000 | 0.014258 | 0.017333 | 0.018044 | 0.035588 | 68,307 |
-| strategy_proposal_batch | 5,000 | 0.002144 | 0.002404 | 0.002675 | 0.015159 | 454,328 |
-| shadow_service_pipeline | 20 | 8.508189 | 9.526354 | 9.526354 | 10.577112 | 114.8 |
+| harmonic_evaluate | 20,000 | 0.000040 | 0.000041 | 0.000041 | 0.021942 | 13,844,317.9 |
+| elliott_evaluate | 20,000 | 0.000050 | 0.000060 | 0.000070 | 0.001392 | 12,228,167.8 |
+| causal_pivot_push | 100,000 | 0.000040 | 0.000051 | 0.000060 | 0.011082 | 12,949,736.2 |
+| strategy_ontology_dedup | 20,000 | 0.000200 | 0.000201 | 0.000250 | 0.022903 | 4,351,663.1 |
+| correlation_evaluate | 10,000 | 0.001713 | 0.001733 | 0.002304 | 0.025739 | 529,560.2 |
+| cointegration_evaluate | 2,000 | 0.008957 | 0.010190 | 0.010800 | 0.027152 | 108,289.9 |
+| observer_snapshot | 20,000 | 0.000231 | 0.000241 | 0.000281 | 0.006904 | 3,795,574.9 |
+| durable_journal_pair | 128 | 0.004930 | 0.006192 | 0.007303 | 0.023965 | 179,926.4 |
+| volatility_normalization_pipeline | 20,000 | 0.002615 | 0.002686 | 0.003287 | 0.017473 | 372,779.0 |
+| cross_instrument_pair | 5,000 | 0.015690 | 0.016150 | 0.019497 | 0.037562 | 63,021.7 |
+| strategy_proposal_batch | 5,000 | 0.002304 | 0.002325 | 0.002615 | 0.007865 | 427,143.6 |
+| shadow_journal_append | 64 | 0.003386 | 0.005451 | 0.010069 | 1.064132 | 49,027.5 |
+| shadow_journal_verify | 16 | 0.078960 | 0.106643 | 0.106643 | 0.114087 | 11,928.5 |
+| shadow_service_pipeline | 20 | 9.246923 | 9.408720 | 9.408720 | 9.646371 | 107.8 |
 
 All research component budgets passed. They are not operator-approved release
 budgets; the benchmark reports `physical_hardware_qualified=false` and
@@ -119,13 +121,21 @@ storage-controller qualification remain **BLOCKED**.
 
 `scripts/m09_security_check.py` passed **7/7 checks**:
 
-- 433 tracked production/source files scanned; no high-confidence private-key,
+- 434 tracked production/source files scanned; no high-confidence private-key,
   GitHub-token or AWS-key finding;
 - stable executable reports `PRODUCTION_HOLD` and `orders_authorized=false`;
 - stable and shadow executables refuse `--live`;
 - shadow executable reports `SHADOW_ONLY`, `orders_authorized=false` and
   `broker_access=false`;
 - neither executable has undefined broker/order-submission symbols.
+- Independent Python journal reference `training/shadow_journal_reference.py`
+  verifies native-created self-test, replay and outcome journals and agrees
+  field-for-field with the native verifier; both reject a rehashed record with
+  `order_submitted=1`.
+- GCC 14.2 `-fanalyzer` and Clang 19 `--analyze` were run over
+  `shadow_journal.c`, `shadow_replay.c`, `shadow_main.c` and
+  `tools/m09_benchmark.c`; all exited 0 with no analyzer findings after
+  adding explicit `calloc` null guards to every benchmark path.
 
 External credential-store, host isolation, privilege separation and physical
 deployment security audits remain `NOT EXECUTED`.
@@ -164,7 +174,8 @@ deployment security audits remain `NOT EXECUTED`.
   summary). `tb_shadow_service_record.deadline_ms` is corrected to UTC epoch
   milliseconds. Focused shadow service/journal/CLI CTests pass 3/3 in Release
   and ASan/UBSan; synthetic component only, no authentic campaign or economic
-  qualification is claimed.
+  qualification is claimed. `training/shadow_journal_reference.py` provides
+  independent Python verification of the fixed binary format and semantics.
 - `include/trading_bot/shadow_replay.h` and `src/runtime/shadow_replay.c` add
   a bounded `TBSHPLAN1` calendar/key/policy parser and canonical `TBQSEQ01`
   replay. The stream is opened once with `O_NOFOLLOW`, hashed on that
@@ -175,7 +186,9 @@ deployment security audits remain `NOT EXECUTED`.
   without fabricating bars. `shadow_replay_cli_contracts` exercises the full
   synthetic component flow plus malformed plans, tampered/symlinked streams,
   idempotency, parity and gap handling; Release and ASan/UBSan shadow suites
-  pass 6/6. No authentic campaign or model-bank qualification is claimed.
+  pass 6/6. Native-generated replay journals are independently verified by
+  `training/shadow_journal_reference.py`. No authentic campaign or
+  model-bank qualification is claimed.
 
 ## M11 — authorized demo execution preparation
 

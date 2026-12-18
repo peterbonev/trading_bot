@@ -3,6 +3,7 @@
 #include "trading_bot/causal_statistics.h"
 #include "trading_bot/cross_instrument.h"
 #include "trading_bot/elliott_wave.h"
+#include "trading_bot/shadow_journal.h"
 #include "trading_bot/shadow_service.h"
 #include "trading_bot/strategy_geometry.h"
 #include "trading_bot/strategy_ontology.h"
@@ -108,6 +109,7 @@ static metric benchmark_harmonic(void) {
   for (unsigned i = 0; i < 5; i++) points[i] = (tb_swing_point){p[i], 1000 + i * 10};
   const size_t n = 20000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "harmonic_evaluate"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -129,6 +131,7 @@ static metric benchmark_elliott(void) {
   }
   const size_t n = 20000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "elliott_evaluate"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -146,6 +149,7 @@ static metric benchmark_pivot(void) {
   if (!tb_pivot_state_init(&state, 1)) return (metric){.name = "causal_pivot_push"};
   const size_t n = 100000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "causal_pivot_push"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -181,6 +185,7 @@ static metric benchmark_ontology(void) {
   for (unsigned i = 0; i < 7; i++) descriptor_base(&input[i], 20 + (i % 2));
   const size_t n = 20000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "strategy_ontology_dedup"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -206,6 +211,7 @@ static metric benchmark_correlation(void) {
   }
   const size_t n = 10000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "correlation_evaluate"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -239,6 +245,7 @@ static metric benchmark_cointegration(void) {
   pair_fixture(at, x, y);
   const size_t n = 2000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "cointegration_evaluate"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -273,6 +280,7 @@ static metric benchmark_volatility_normalization(void) {
   };
   const size_t n = 20000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "volatility_normalization_pipeline"};
   uint64_t start = now_ns();
   int ok = 1;
   volatile double sink = 0;
@@ -345,6 +353,7 @@ static metric benchmark_cross_instrument(void) {
                             .critical_t = -3.0, .contradiction_limit = 0.5};
   const size_t n = 5000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "cross_instrument_pair"};
   uint64_t start = now_ns();
   int ok = 1;
   volatile double sink = 0;
@@ -396,6 +405,7 @@ static metric benchmark_strategy_proposal(void) {
   };
   const size_t n = 5000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "strategy_proposal_batch"};
   uint64_t start = now_ns();
   int ok = 1;
   volatile double sink = 0;
@@ -424,6 +434,7 @@ static metric benchmark_observer(void) {
   }
   const size_t n = 20000;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "observer_snapshot"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -439,6 +450,7 @@ static metric benchmark_observer(void) {
 static metric benchmark_shadow_service(void) {
   const size_t n = 20;
   double *samples = calloc(n, sizeof *samples);
+  if (!samples) return (metric){.name = "shadow_service_pipeline"};
   uint64_t start = now_ns();
   int ok = 1;
   for (size_t i = 0; i < n; i++) {
@@ -451,6 +463,136 @@ static metric benchmark_shadow_service(void) {
   return ok ? result : (metric){.name = "shadow_service_pipeline", .pass = 0};
 }
 
+static tb_shadow_decision_meta shadow_bench_meta(uint64_t sequence) {
+  tb_shadow_decision_meta meta;
+  memset(&meta, 0, sizeof meta);
+  meta.provider_id = 1;
+  meta.feed_id = 2;
+  meta.instrument_id = 3;
+  meta.market_type_id = 4;
+  meta.quote_sequence = sequence;
+  for (unsigned i = 0; i < 32; i++) {
+    meta.data_manifest_sha256[i] = (unsigned char)(1u + i);
+    meta.model_sha256[i] = (unsigned char)(2u + i);
+    meta.policy_sha256[i] = (unsigned char)(3u + i);
+    meta.config_sha256[i] = (unsigned char)(4u + i);
+    meta.session_scope_sha256[i] = (unsigned char)(5u + i);
+  }
+  return meta;
+}
+
+static tb_shadow_service_record shadow_bench_record(uint64_t origin) {
+  tb_shadow_service_record record;
+  memset(&record, 0, sizeof record);
+  record.schema = 1;
+  record.mode = TB_SHADOW_ONLY;
+  record.decision = TB_SHADOW_REJECTED;
+  record.reason_code = A4N_REJECT;
+  record.feature_abi = 1;
+  record.origin = origin;
+  record.generation = 1;
+  record.quote_ms = origin * 60000ULL;
+  record.key = (a4n_key){.instrument = 0, .regime = 2, .side = 0,
+                         .horizon = 5, .action = 1};
+  record.bid = 99.99;
+  record.ask = 100.01;
+  record.spread_bps = 2.0;
+  return record;
+}
+
+static metric benchmark_shadow_journal_append(void) {
+  char directory[] = "/tmp/tbm10append-XXXXXX";
+  if (!mkdtemp(directory))
+    return (metric){.name = "shadow_journal_append"};
+  char path[512];
+  int written = snprintf(path, sizeof path, "%s/journal.bin", directory);
+  if (written <= 0 || (size_t)written >= sizeof path) {
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_append"};
+  }
+  tb_shadow_journal journal;
+  if (!tb_shadow_journal_open(path, &journal)) {
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_append"};
+  }
+  const size_t n = 64;
+  double *samples = calloc(n, sizeof *samples);
+  if (!samples) {
+    (void)tb_shadow_journal_close(&journal);
+    unlink(path);
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_append"};
+  }
+  uint64_t start = now_ns();
+  int ok = 1;
+  for (size_t i = 0; i < n; i++) {
+    uint64_t origin = 14400u + (uint64_t)i;
+    tb_shadow_decision_meta meta = shadow_bench_meta((uint64_t)i + 1u);
+    tb_shadow_service_record record = shadow_bench_record(origin);
+    TIME_CALL(i, ok &= tb_shadow_journal_append_decision(
+                       &journal, &meta, &record, NULL) == TB_SHADOW_JOURNAL_OK);
+  }
+  double elapsed = (double)(now_ns() - start) / 1e9;
+  int close_ok = tb_shadow_journal_close(&journal);
+  unlink(path);
+  rmdir(directory);
+  metric result = summarize("shadow_journal_append", samples, n, 50.0, elapsed);
+  free(samples);
+  return ok && close_ok ? result
+                        : (metric){.name = "shadow_journal_append", .pass = 0};
+}
+
+static metric benchmark_shadow_journal_verify(void) {
+  char directory[] = "/tmp/tbm10verify-XXXXXX";
+  if (!mkdtemp(directory))
+    return (metric){.name = "shadow_journal_verify"};
+  char path[512];
+  int written = snprintf(path, sizeof path, "%s/journal.bin", directory);
+  if (written <= 0 || (size_t)written >= sizeof path) {
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_verify"};
+  }
+  tb_shadow_journal journal;
+  if (!tb_shadow_journal_open(path, &journal)) {
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_verify"};
+  }
+  int prepare_ok = 1;
+  for (size_t i = 0; i < 32; i++) {
+    tb_shadow_decision_meta meta = shadow_bench_meta((uint64_t)i + 1u);
+    tb_shadow_service_record record = shadow_bench_record(14400u + (uint64_t)i);
+    prepare_ok &= tb_shadow_journal_append_decision(
+                    &journal, &meta, &record, NULL) == TB_SHADOW_JOURNAL_OK;
+  }
+  prepare_ok &= tb_shadow_journal_close(&journal);
+  if (!prepare_ok) {
+    unlink(path);
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_verify"};
+  }
+  const size_t n = 16;
+  double *samples = calloc(n, sizeof *samples);
+  if (!samples) {
+    unlink(path);
+    rmdir(directory);
+    return (metric){.name = "shadow_journal_verify"};
+  }
+  uint64_t start = now_ns();
+  int ok = 1;
+  for (size_t i = 0; i < n; i++) {
+    tb_shadow_journal_summary summary;
+    TIME_CALL(i, ok &= tb_shadow_journal_verify(path, &summary) &&
+                    summary.decisions == 32 && !summary.order_submitted_any);
+  }
+  double elapsed = (double)(now_ns() - start) / 1e9;
+  unlink(path);
+  rmdir(directory);
+  metric result = summarize("shadow_journal_verify", samples, n, 50.0, elapsed);
+  free(samples);
+  return ok ? result
+            : (metric){.name = "shadow_journal_verify", .pass = 0};
+}
+
 static metric benchmark_journal(size_t pairs) {
   char directory[] = "/tmp/tbm09j-XXXXXX";
   if (!mkdtemp(directory)) return (metric){.name = "durable_journal_pair"};
@@ -461,6 +603,13 @@ static metric benchmark_journal(size_t pairs) {
     return (metric){.name = "durable_journal_pair"};
   }
   double *samples = calloc(pairs, sizeof *samples);
+  if (!samples) {
+    a4j_close(&journal);
+    unlinkat(dirfd, "a4_settlement.jrn", 0);
+    close(dirfd);
+    rmdir(directory);
+    return (metric){.name = "durable_journal_pair"};
+  }
   unsigned char fingerprint[32];
   for (unsigned i = 0; i < 32; i++) fingerprint[i] = (unsigned char)(i + 1u);
   uint64_t start = now_ns();
@@ -495,7 +644,7 @@ int main(int argc, char **argv) {
     return 2;
   }
 
-  metric metrics[11];
+  metric metrics[13];
   metrics[0] = benchmark_harmonic();
   metrics[1] = benchmark_elliott();
   metrics[2] = benchmark_pivot();
@@ -507,10 +656,12 @@ int main(int argc, char **argv) {
   metrics[8] = benchmark_volatility_normalization();
   metrics[9] = benchmark_cross_instrument();
   metrics[10] = benchmark_strategy_proposal();
+  metrics[11] = benchmark_shadow_journal_append();
+  metrics[12] = benchmark_shadow_journal_verify();
   metric shadow = benchmark_shadow_service();
 
   int all_pass = 1;
-  for (unsigned i = 0; i < 11; i++) all_pass &= metrics[i].pass;
+  for (unsigned i = 0; i < 13; i++) all_pass &= metrics[i].pass;
   all_pass &= shadow.pass;
   struct rusage usage;
   getrusage(RUSAGE_SELF, &usage);
@@ -528,7 +679,7 @@ int main(int argc, char **argv) {
          all_pass ? "COMPONENT_PASS" : "COMPONENT_FAIL",
          cpu_target ? "true" : "false", cpu, usage.ru_maxrss);
   int first = 1;
-  for (unsigned i = 0; i < 11; i++) print_metric(&metrics[i], &first);
+  for (unsigned i = 0; i < 13; i++) print_metric(&metrics[i], &first);
   print_metric(&shadow, &first);
   printf("]}\n");
   return all_pass ? 0 : 1;

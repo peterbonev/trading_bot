@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M10 canonical TBQSEQ01 replay
-  slice: `13e0ec5200b238d30120269f8a65473f3454dc7d`.
+- Reconciled remote `dev` baseline for the M09/M10 journal parity and
+  benchmark hardening slice: `ea2af9d11efadbccb9f07ecc7bf55cdd62a78f3c`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -109,6 +109,16 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   excluding measured latency. The component fixture model is explicitly
   unqualified (`model_qualified=false`, `authentic_market_data=false`); genuine
   M10 campaign remains HOLD.
+- **M09/M10 — independent journal parity, static analysis and benchmark
+  hardening** (base `ea2af9d`): independent Python reference
+  `training/shadow_journal_reference.py` verifies native journals
+  field-for-field and agrees with the native verifier on corruption and
+  rehashed semantic violations; `tb_m09_benchmark` adds
+  `shadow_journal_append` and `shadow_journal_verify` (14/14 component metrics
+  PASS on AMD Ryzen 7 5700U, max RSS 7,812 KiB) and adds explicit allocation
+  guards to every benchmark path; GCC 14.2 `-fanalyzer` and Clang 19
+  `--analyze` reported no findings on the new shadow/replay/benchmark files.
+  Research budgets only; physical storage remains HOLD.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -179,23 +189,25 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   stable-only builds. Actual cTrader connectivity and demo execution remain
   AUTHORIZATION REQUIRED.
 - M09 fault campaign: 12/12 modules PASS (including
-  `ctrader_demo_adapter_test`); M09 security checks: 7/7 PASS over 433 tracked
+  `ctrader_demo_adapter_test`); M09 security checks: 7/7 PASS over 434 tracked
   files;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
   storage verification still false/HOLD.
-- Latest M09 benchmark refresh: 12/12 native metrics PASS on AMD Ryzen 7
-  5700U, including `volatility_normalization_pipeline` p99 0.002956 ms,
-  `cross_instrument_pair` p99 0.018044 ms and `strategy_proposal_batch` p99
-  0.002675 ms; max RSS 9,628 KiB; target CPU match true. These are research
-  component budgets, not operator-approved production budgets.
+- Latest M09 benchmark refresh: 14/14 native metrics PASS on AMD Ryzen 7
+  5700U, including `shadow_journal_append` p99 0.010069 ms (49,027.5 ops/s),
+  `shadow_journal_verify` p99 0.106643 ms (32-record journal, 11,928.5 ops/s)
+  and `shadow_service_pipeline` p99 9.408720 ms; max RSS 7,812 KiB; target CPU
+  match true. These are research component budgets, not operator-approved
+  production budgets.
 - M10 shadow component: 2/2 PASS, synthetic provenance only; genuine market
   campaign HOLD. M11 mock lifecycle: 3/3 PASS and cTrader offline demo
   lifecycle: 18/18 PASS; actual demo execution AUTHORIZATION REQUIRED.
 - M10 durable shadow journal: `shadow_journal_contracts` PASS,
   `shadow_service_contracts` PASS and updated `shadow_service_cli_contracts`
-  PASS (3/3 focused); append-only hash chain, outcome linkage, duplicate and
-  conflict refusal, tamper/truncation detection and symlink/writer exclusion
-  verified. Synthetic component only; no genuine market campaign exists.
+  PASS; append-only hash chain, outcome linkage, duplicate and conflict
+  refusal, tamper/truncation detection, symlink/writer exclusion and
+  independent Python reference parity verified. Synthetic component only; no
+  genuine market campaign exists.
 - M10 canonical shadow replay: `shadow_` focused Release and ASan/UBSan suites
   pass 6/6, including `shadow_replay_cli_contracts` (5 end-to-end tests over a
   synthetic 15,361-quote `TBQSEQ01` stream yielding 15,360 bars, 57 eligible
@@ -203,7 +215,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   Idempotent rerun, malformed/overlapping/non-finite/NUL plans, tampered and
   symlinked streams, missing-minute `INCOMPLETE` handling without fabricated
   bars, and fresh-run parity excluding measured latency all pass. Synthetic
-  component only; genuine M10 campaign remains HOLD.
+  component only; journals are also independently verified by the Python
+  reference; genuine M10 campaign remains HOLD.
 - Full Python suites use the existing local pinned environment
   `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/python`
   because the configured system Python lacks `cryptography`.
@@ -268,5 +281,6 @@ ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|str
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4
 ctest --test-dir build-stable --output-on-failure -j4
+./build/tb_m09_benchmark --journal-pairs 128
 python3 research/dse18/recover18.py --artifact-dir /home/pb1001/CLionProjects/trading_bot/recovered
 ```
