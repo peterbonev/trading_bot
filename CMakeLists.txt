@@ -312,6 +312,40 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# DSE.18 causal collapse persistence and cross-timeframe evidence (shadow only).
+if(TARGET tb_calendar_observation)
+  add_library(tb_dse18_evidence STATIC src/market/dse18_evidence.c)
+  target_link_libraries(tb_dse18_evidence PUBLIC tb_calendar_observation)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_dse18_evidence PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_dse18_evidence tests/unit/dse18_evidence_test.c)
+    target_link_libraries(test_dse18_evidence PRIVATE tb_dse18_evidence)
+    target_compile_options(test_dse18_evidence PRIVATE -UNDEBUG)
+    add_test(NAME dse18_causal_evidence COMMAND test_dse18_evidence)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(dse18_evidence_dump tests/integration/dse18_evidence_dump.c)
+      target_link_libraries(dse18_evidence_dump PRIVATE tb_dse18_evidence)
+      target_compile_options(dse18_evidence_dump PRIVATE -UNDEBUG)
+      add_test(NAME dse18_evidence_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/evidence18_test.py" $<TARGET_FILE:dse18_evidence_dump>)
+      add_test(NAME dse18_recovery_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/recover18_test.py")
+      execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import numpy" RESULT_VARIABLE TB_DSE18_NUMPY_RESULT OUTPUT_QUIET ERROR_QUIET)
+      if(TB_DSE18_NUMPY_RESULT EQUAL 0)
+        add_test(NAME dse18_corpus_contracts COMMAND "${Python3_EXECUTABLE}"
+          "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/corpus18_test.py")
+        add_test(NAME dse18_training_contracts COMMAND "${Python3_EXECUTABLE}"
+          "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/train18_test.py")
+      else()
+        message(STATUS "DSE18 corpus contracts unavailable: Python NumPy missing")
+      endif()
+    endif()
+  endif()
+endif()
+
 # A169A.12a: independent behavioral benchmark, shadow development only.
 if(TB_BUILD_SHADOW)
   add_library(tb_behavior_benchmark STATIC src/risk/behavior_benchmark.c)

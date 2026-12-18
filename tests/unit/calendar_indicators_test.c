@@ -41,5 +41,33 @@ int main(void){
  for(unsigned f=0;f<6;f++){tb_indicators a,c;assert(tb_calendar_snapshot(&b,f,&a)&&tb_indicator_snapshot(&legacy,f,&c));assert(a.count==c.count&&a.consecutive==c.consecutive&&a.ma_mask==c.ma_mask&&a.macd==c.macd&&a.atr==c.atr&&a.bb_mean==c.bb_mean&&a.patterns==c.patterns);}
  tb_open_interval overlap[]={{start,start+10},{start+9,start+20}};assert(!tb_calendar_init(&b,overlap,2,start,start+20,5)&&b.calendar_id==4);
  assert(!tb_calendar_push(&b,bar(start+14401),start+14401));
+ /* Malformed calendar definitions and stale/nonfinite bars fail without mutation. */
+ const uint64_t saved_last=b.book.last;const unsigned saved_id=b.calendar_id;
+ tb_open_interval zero[]={{start,start}};
+ tb_open_interval before[]={{start-1,start+10}};
+ tb_open_interval beyond[]={{start,start+14401}};
+ assert(!tb_calendar_init(NULL,adjacent,2,start,start+14400,5));
+ assert(!tb_calendar_init(&b,NULL,2,start,start+14400,5));
+ assert(!tb_calendar_init(&b,adjacent,0,start,start+14400,5));
+ assert(!tb_calendar_init(&b,adjacent,2,start,start+14400,0));
+ assert(!tb_calendar_init(&b,adjacent,2,start,start,5));
+ assert(!tb_calendar_init(&b,adjacent,2,start,UINT64_MAX-239,5));
+ assert(!tb_calendar_init(&b,zero,1,start,start+14400,5));
+ assert(!tb_calendar_init(&b,before,1,start,start+14400,5));
+ assert(!tb_calendar_init(&b,beyond,1,start,start+14400,5));
+ assert(b.calendar_id==saved_id&&b.book.last==saved_last);
+ tb_calendar_book fresh={0};tb_open_interval single[]={{start,start+7200}};
+ assert(tb_calendar_init(&fresh,single,1,start,start+7200,7));
+ assert(!tb_calendar_push(NULL,bar(start+1),start+1));
+ assert(!tb_calendar_push(&fresh,bar(start),start));
+ assert(!tb_calendar_push(&fresh,bar(start+1),start));
+ tb_bar nonfinite=bar(start+1);nonfinite.h=NAN;
+ assert(!tb_calendar_push(&fresh,nonfinite,start+1)&&fresh.book.last==0);
+ assert(tb_calendar_push(&fresh,bar(start+1),start+1));
+ assert(fresh.transition==TB_CAL_FIRST&&fresh.run_minutes==1&&fresh.book.frame[0].last.count==1);
+ assert(!tb_calendar_push(&fresh,bar(start+1),start+1)&&fresh.book.frame[0].last.count==1);
+ assert(!tb_calendar_push(&fresh,bar(start+7201),start+7201)&&fresh.book.frame[0].last.count==1);
+ assert(!tb_calendar_ready(NULL,50)&&!tb_calendar_ready(&fresh,49));
+ assert(!tb_calendar_snapshot(NULL,0,&z)&&!tb_calendar_snapshot(&fresh,TB_FRAMES,&z));
  puts("calendar indicators PASS: 210 weekly H4, 200 daily H4, MA200, missing-open reset, stale snapshot, contiguous legacy parity");return 0;
 }
