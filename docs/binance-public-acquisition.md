@@ -79,10 +79,27 @@ Both dates produced:
 - explicit MA200 warm-up reporting: only M1 and M5 have 200 completed bars in
   this one-day slice; higher frames remain unready and are never padded.
 
+### Month-boundary multi-day campaign
+
+The same client acquired 14 additional real archives for 2024-01-31 and
+2024-02-01: daily M1/M5/M15/M30/H1/H4 for both dates plus monthly M1 archives
+for 2024-01 and 2024-02. All official checksums verified.
+
+- 2,880 contiguous M1 bars across the month boundary;
+- 2,880 exact daily/monthly duplicate observations were verified identical and
+  deduplicated; zero conflicts and zero missing intervals;
+- exact parity against daily reference archives: M5 576, M15 192, M30 96,
+  H1 48, H4 12 bars, zero mismatches;
+- native C11 aggregation parity matched all 2,880/576/192/96/48/12 frame bars,
+  maximum OHLC difference 0.0;
+- unit tests cover missing-archive 404 handling, conflicting overlap rejection
+  and missing-interval reporting.
+
 Committed evidence manifests:
 
 - [binance-btcusdt-2024-01-01.json](evidence/binance-btcusdt-2024-01-01.json)
 - [binance-btcusdt-2025-01-01.json](evidence/binance-btcusdt-2025-01-01.json)
+- [binance-btcusdt-2024-01-31_2024-02-01.json](evidence/binance-btcusdt-2024-01-31_2024-02-01.json)
 
 ## Reproduce
 

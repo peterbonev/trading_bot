@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the cTrader async-router slice:
-  `c6bb6edd98a4f73c9c5d6dc5eda3c300339e4cb2`.
+- Reconciled remote `dev` baseline for the Binance multi-day campaign:
+  `cdaa7f8dab3bdf131e4a84a6cfe3b80c08ec02d8`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -64,23 +64,30 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   queues, out-of-order/delayed reply handling, duplicate/unknown/malformed
   response refusal, heartbeat/error/rate-limit handling and reconnect handoff
   of pending requests and queued observations.
+- **Track A — Binance month-boundary multi-day campaign** (base `cdaa7f8`):
+  acquired 14 additional checksum-verified archives for 2024-01-31 and
+  2024-02-01 (daily M1/M5/M15/M30/H1/H4 plus monthly M1 archives for 2024-01
+  and 2024-02), deduplicated 2,880 exact daily/monthly observations with zero
+  conflicts or missing intervals, and matched all 2,880/576/192/96/48/12
+  provider-reference and native C11 frame bars with zero OHLC difference.
 
 ## Latest executed evidence
 
 - Controller/verifier suite: 31/31 tests PASS
   (`tests.test_development_loop`, `tests.test_qualification_verifier`).
 - M02.8 focused CTest: 2/2 PASS.
-- Release full CTest: 97/98 inside the sandbox; only
+- Release full CTest: 98/99 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 98/98 combined.
+  giving 99/99 combined.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 98/98
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 99/99
   combined after the exact outside-sandbox rerun.
 - Stable-only `TB_BUILD_SHADOW=OFF`: 26/27 inside the sandbox plus the exact
-  socket rerun, 27/27 combined.
-- Binance real-data ingestion: 12/12 official archives checksum-verified;
-  two vertical slices PASS exact provider-reference and native frame parity.
+  socket rerun, 28/28 combined.
+- Binance real-data ingestion: 26/26 official archives checksum-verified;
+  two vertical slices and the month-boundary multi-day campaign PASS exact
+  provider-reference and native frame parity; `binance_multiday_test` 3/3 PASS.
 - cTrader data-only protocol: 42/42 contract tests PASS; real account access
   not attempted without authorization.
 - M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
