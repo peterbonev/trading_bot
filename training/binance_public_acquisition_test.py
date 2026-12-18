@@ -11,7 +11,8 @@ import zipfile
 from decimal import Decimal
 
 from binance_public_acquisition import (
-    acquire_archive, aggregate_klines, parse_checksum, plan_download, read_klines,
+    HttpTransport, acquire_archive, aggregate_klines, parse_checksum,
+    plan_download, read_klines,
 )
 
 
@@ -40,6 +41,28 @@ class FakeTransport:
             part_path.replace(rejected)
             raise ValueError("archive checksum mismatch")
         return actual
+
+
+class FakeResponse:
+    def __init__(self, status, headers, payload):
+        self.status = status
+        self.headers = headers
+        self.payload = payload
+        self.offset = 0
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def getcode(self):
+        return self.status
+
+    def read(self, size):
+        block = self.payload[self.offset:self.offset + size]
+        self.offset += len(block)
+        return block
 
 
 def archive_bytes(rows, header=False):
@@ -129,6 +152,113 @@ class BinanceAcquisitionTest(unittest.TestCase):
             })
             with self.assertRaises(ValueError):
                 acquire_archive(directory, plan, transport=bad)
+
+    def test_refresh_replaces_superseded_archive_and_quarantines_corruption(self):
+        plan = plan_download("BINANCE_SPOT", "klines", "BTCUSDT", "1m", "daily", "2024-01-01")
+        first_rows = kline_rows(1704067200000 * 1000, 5, 1000, start_price="100")
+        second_rows = kline_rows(1704067200000 * 1000, 5, 1000, start_price="101")
+        first_payload, second_payload = archive_bytes(first_rows), archive_bytes(second_rows)
+        first_digest = hashlib.sha256(first_payload).hexdigest()
+        second_digest = hashlib.sha256(second_payload).hexdigest()
+        transport = FakeTransport({
+            plan["checksum_url"]: f"{first_digest}  {plan['filename']}\n".encode(),
+            plan["archive_url"]: first_payload,
+        })
+        with tempfile.TemporaryDirectory() as directory:
+            initial = acquire_archive(directory, plan, transport=transport)
+            path = Path(initial["path"])
+            self.assertEqual(initial["archive_sha256"], first_digest)
+
+            transport.files = {
+                plan["checksum_url"]: f"{second_digest}  {plan['filename']}\n".encode(),
+                plan["archive_url"]: second_payload,
+            }
+            calls = len(transport.calls)
+            stale = acquire_archive(directory, plan, transport=transport)
+            self.assertTrue(stale["reused"])
+            self.assertEqual(stale["archive_sha256"], first_digest)
+            self.assertEqual(len(transport.calls), calls)
+
+            replaced = acquire_archive(directory, plan, transport=transport, refresh=True)
+            self.assertFalse(replaced["reused"])
+            self.assertEqual(replaced["archive_sha256"], second_digest)
+            self.assertEqual(replaced["superseded_sha256"], first_digest)
+            self.assertEqual(path.read_bytes(), second_payload)
+            superseded = path.parent / "superseded" / first_digest
+            self.assertEqual((superseded / plan["filename"]).read_bytes(), first_payload)
+            self.assertTrue((superseded / (plan["filename"] + ".receipt.json")).is_file())
+
+            calls = len(transport.calls)
+            current = acquire_archive(directory, plan, transport=transport, refresh=True)
+            self.assertTrue(current["reused"])
+            self.assertEqual(current["archive_sha256"], second_digest)
+            self.assertEqual(len(transport.calls), calls + 1)
+
+            corrupt = b"corrupt-local-archive"
+            path.write_bytes(corrupt)
+            corrupt_sha = hashlib.sha256(corrupt).hexdigest()
+            recovered = acquire_archive(directory, plan, transport=transport, refresh=True)
+            self.assertEqual(recovered["archive_sha256"], second_digest)
+            self.assertEqual(recovered["quarantined_sha256"], corrupt_sha)
+            self.assertFalse(recovered["reused"])
+            self.assertEqual(path.read_bytes(), second_payload)
+            quarantine = path.parent / "quarantine" / corrupt_sha
+            self.assertEqual((quarantine / plan["filename"]).read_bytes(), corrupt)
+            self.assertTrue((quarantine / (plan["filename"] + ".receipt.json")).is_file())
+
+        with self.assertRaises(ValueError):
+            acquire_archive(directory, plan, transport=transport, refresh=1)
+
+    def test_http_transport_resume_restart_and_checksum_quarantine(self):
+        payload = b"abcdefghij" * 100
+        digest = hashlib.sha256(payload).hexdigest()
+        url = "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/demo.zip"
+        with tempfile.TemporaryDirectory() as directory:
+            part = Path(directory) / "demo.zip.part"
+            part.write_bytes(payload[:37])
+            seen = []
+            transport = HttpTransport(retries=0)
+
+            def resumed(_url, headers=None):
+                seen.append(dict(headers or {}))
+                return FakeResponse(206, {"Content-Range": "bytes 37-"}, payload[37:])
+
+            transport._open = resumed
+            self.assertEqual(transport.download_resumable(url, part, digest, 100000), digest)
+            self.assertEqual(part.read_bytes(), payload)
+            self.assertEqual(seen[0].get("Range"), "bytes=37-")
+
+            part.write_bytes(payload[:10])
+
+            def restarted(_url, headers=None):
+                seen.append(dict(headers or {}))
+                return FakeResponse(200, {}, payload)
+
+            transport._open = restarted
+            self.assertEqual(transport.download_resumable(url, part, digest, 100000), digest)
+            self.assertEqual(part.read_bytes(), payload)
+            self.assertEqual(seen[-1].get("Range"), "bytes=10-")
+
+            part.write_bytes(payload[:12])
+
+            def wrong_range(_url, headers=None):
+                return FakeResponse(206, {"Content-Range": "bytes 0-"}, payload[12:])
+
+            transport._open = wrong_range
+            with self.assertRaises(ValueError):
+                transport.download_resumable(url, part, digest, 100000)
+
+            part.write_bytes(b"")
+
+            def wrong_checksum(_url, headers=None):
+                return FakeResponse(200, {}, payload)
+
+            transport._open = wrong_checksum
+            with self.assertRaises(ValueError):
+                transport.download_resumable(url, part, "0" * 64, 100000)
+            self.assertFalse(part.exists())
+            rejected = part.with_name(part.name + ".checksum-mismatch." + digest[:12])
+            self.assertEqual(rejected.read_bytes(), payload)
 
     def write_archive(self, root, plan, rows, *, header=False):
         payload = archive_bytes(rows, header=header)

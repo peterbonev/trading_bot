@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M02.11 strategy-integration slice:
-  `a657b07fa5ce1bc637d3b8766ea9bb2e0c3f9916`.
+- Reconciled remote `dev` baseline for the Binance archive-refresh and corpus-
+  certification slice: `118e7d751bcbcd562c2b8c3d4c08cf889970ec28`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -60,6 +60,14 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   and conflict masks, anchor-alignment policy, contradiction/unknown vetoes,
   lower-bound economic ranking, per-group mathematical reference proposals and
   read-only orchestrator support without a second trading orchestrator.
+- **Track A — Binance archive refresh and corpus certification** (base
+  `118e7d7`): explicit official-checksum revalidation with superseded-archive
+  preservation and corrupt-archive quarantine, transport resume/restart and
+  checksum-quarantine tests, and immutable corpus certification over 26
+  verified archives (5,760 M1 bars, zero gaps/conflicts, 2,880 exact
+  daily/monthly overlaps deduplicated, millisecond/microsecond coverage, native
+  rechecks) with neural training, economic backtesting and broker execution
+  explicitly `HOLD`.
 - **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
   native benchmark, fault-injection and security runners; structurally
   read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
@@ -95,22 +103,33 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 - Controller/verifier suite: 31/31 tests PASS
   (`tests.test_development_loop`, `tests.test_qualification_verifier`).
-- M02.11 focused CTest: 3/3 PASS (`strategy_extension_contracts`,
-  `strategy_proposal_contracts`, `strategy_proposal_python_parity`);
-  independent Python parity 4/4 methods over 207 commands / 165 output lines
-  PASS; predecessor M02.7 ontology tests remain PASS.
-- Release full CTest: 105/106 inside the sandbox; only
+- M02.11 focused CTest: 3/3 PASS; parity 4/4 methods over 207 commands / 165
+  output lines PASS; predecessor M02.7 ontology tests remain PASS.
+- Binance focused Python suites: 17/17 PASS across
+  `binance_corpus_certify_test` (6), `binance_public_acquisition_test` (8) and
+  `binance_multiday_test` (3); CTest
+  `binance_corpus_certify_contracts`, `binance_public_acquisition_contracts`
+  and `binance_multiday_contracts` all PASS.
+- Release full CTest: 106/107 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 106/106 combined.
+  giving 107/107 combined.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 106/106
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 107/107
   combined after the exact outside-sandbox rerun.
-- Stable-only `TB_BUILD_SHADOW=OFF`: 27/28 inside the sandbox plus the exact
-  socket rerun, 28/28 combined.
-- Binance real-data ingestion: 26/26 official archives checksum-verified;
-  two vertical slices and the month-boundary multi-day campaign PASS exact
-  provider-reference and native frame parity; `binance_multiday_test` 3/3 PASS.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 28/29 inside the sandbox plus the exact
+  socket rerun, 29/29 combined.
+- Binance real-data ingestion: 26/26 official archives checksum-verified
+  (4,566,404 raw bytes); 5,760 verified M1 rows across four dates; zero missing
+  intervals/conflicts; 2,880 exact daily/monthly overlaps deduplicated; both
+  millisecond and microsecond timestamp units covered; native recheck PASS on
+  all three segments. Manifest
+  `docs/evidence/binance-btcusdt-corpus-2026-12-18.json` file SHA-256
+  `ffbae5da70aaf4fd70cddbdea59908204bea8625241885e744c079cbde4a5503`,
+  deterministic corpus SHA-256
+  `f085bafb4f1bc2b27895a5a3c0895de8cbf3923946221c550174454f4eaf0f72`.
+  Status: `CORPUS_COMPONENT_PASS_INGESTION_MATHEMATICAL_ONLY`; neural training,
+  economic backtesting, broker execution and production are `HOLD`.
 - cTrader data-only protocol: 42/42 contract tests PASS; real account access
   not attempted without authorization.
 - M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
@@ -155,10 +174,10 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Next executable work
 
 1. Continue independent work compatible with the missing external inputs:
-   extend verified Binance multi-day/monthly ingestion and provider-independent
-   corpus certification, implement an offline-qualified Dukascopy provider
-   adapter with official/format fixtures, and include the M02.8-M02.11 kernels
-   in the M09 component benchmark while preserving synthetic-only labels.
+   complete the cTrader B.1 historical capture/manifest audit with offline
+   fixtures, prepare the isolated cTrader demo authorization/lifecycle adapter
+   without order authority, and include the M02.8-M02.11 kernels in the M09
+   component benchmark while preserving synthetic-only labels.
 2. When exact DSE archives are restored in authorized local storage, run
    `recover18.py` to exit 0 before DSE.17 reproduction or DSE.18 multi-seed
    training.
@@ -173,6 +192,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 
 ```sh
 python3 -m unittest -v tests.test_qualification_verifier tests.test_development_loop
+PYTHONPATH=training python3 -m unittest -v binance_corpus_certify_test binance_public_acquisition_test binance_multiday_test
 ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|strategy_extension|strategy_proposal|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4

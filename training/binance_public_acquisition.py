@@ -281,8 +281,46 @@ def verify_receipt(archive_path, plan):
     return receipt
 
 
-def acquire_archive(root, plan, *, transport=None):
+def _fsync_directory(path):
+    directory = os.open(str(path), os.O_RDONLY)
+    try:
+        os.fsync(directory)
+    finally:
+        os.close(directory)
+
+
+def _preserve_copy(source, target_dir, name, expected_sha256):
+    source = Path(source)
+    target_dir = Path(target_dir)
+    target_dir.mkdir(parents=True, exist_ok=True)
+    target = target_dir / name
+    actual = file_sha(source)
+    need(actual == expected_sha256, "preservation source hash mismatch")
+    if target.exists():
+        need(file_sha(target) == expected_sha256, "preserved artifact mismatch")
+        return target
+    fd, temporary = tempfile.mkstemp(prefix=f".{target.name}.", dir=target_dir)
+    try:
+        os.fchmod(fd, 0o600)
+        with os.fdopen(fd, "wb") as output, source.open("rb") as input_file:
+            while True:
+                block = input_file.read(1024 * 1024)
+                if not block:
+                    break
+                output.write(block)
+            output.flush()
+            os.fsync(output.fileno())
+        os.replace(temporary, target)
+        _fsync_directory(target_dir)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+    need(file_sha(target) == expected_sha256, "preserved artifact changed")
+    return target
+
+
+def acquire_archive(root, plan, *, transport=None, refresh=False):
     need(plan.get("schema") == "TBBINANCEDOWNLOADPLAN01", "download plan")
+    need(type(refresh) is bool, "refresh flag")
     transport = transport or HttpTransport()
     root = Path(root).resolve()
     archive_dir = (root / plan["market_type"].lower() / plan["symbol"] /
@@ -292,24 +330,63 @@ def acquire_archive(root, plan, *, transport=None):
     lock_path = archive_dir / f".{plan['filename']}.lock"
     with lock_path.open("a+b") as lock:
         fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-        existing = verify_receipt(archive_path, plan)
-        if existing is not None:
+        existing = None
+        receipt_needs_rebuild = False
+        try:
+            existing = verify_receipt(archive_path, plan)
+        except ValueError:
+            if not refresh:
+                raise
+            receipt_needs_rebuild = True
+        if existing is not None and not refresh:
             return dict(existing, reused=True)
         checksum_raw = transport.fetch_bytes(plan["checksum_url"], MAX_CHECKSUM_BYTES)
         expected = parse_checksum(checksum_raw, plan["filename"])
+        if existing is not None and existing.get("archive_sha256") == expected:
+            return dict(existing, reused=True)
+
+        superseded_sha = None
+        quarantined_sha = None
+        reused = False
         if archive_path.exists():
             actual = file_sha(archive_path)
-            need(actual == expected, "existing archive checksum mismatch")
+            if actual == expected:
+                reused = True
+                if receipt_needs_rebuild and receipt_path(archive_path).exists():
+                    receipt_path(archive_path).unlink()
+            else:
+                if existing is not None:
+                    old_sha = existing.get("archive_sha256")
+                    need(type(old_sha) is str and re.fullmatch(r"[0-9a-f]{64}", old_sha) is not None,
+                         "existing receipt hash")
+                    superseded_dir = archive_dir / "superseded" / old_sha
+                    _preserve_copy(archive_path, superseded_dir, plan["filename"], old_sha)
+                    old_receipt = receipt_path(archive_path)
+                    if old_receipt.exists():
+                        _preserve_copy(old_receipt, superseded_dir, old_receipt.name,
+                                       file_sha(old_receipt))
+                    superseded_sha = old_sha
+                else:
+                    need(refresh, "existing archive checksum mismatch")
+                    quarantined_sha = actual
+                    _preserve_copy(archive_path, archive_dir / "quarantine" / actual,
+                                   plan["filename"], actual)
+                    old_receipt = receipt_path(archive_path)
+                    if old_receipt.exists():
+                        _preserve_copy(old_receipt, archive_dir / "quarantine" / actual,
+                                       old_receipt.name, file_sha(old_receipt))
+                part = archive_dir / (plan["filename"] + ".part")
+                actual = transport.download_resumable(
+                    plan["archive_url"], part, expected, MAX_ARCHIVE_BYTES)
+                os.replace(part, archive_path)
+                _fsync_directory(archive_dir)
         else:
             part = archive_dir / (plan["filename"] + ".part")
             actual = transport.download_resumable(
                 plan["archive_url"], part, expected, MAX_ARCHIVE_BYTES)
             os.replace(part, archive_path)
-            dirfd = os.open(str(archive_dir), os.O_RDONLY)
-            try:
-                os.fsync(dirfd)
-            finally:
-                os.close(dirfd)
+            _fsync_directory(archive_dir)
+        need(actual == expected, "archive checksum mismatch")
         receipt = {
             "schema": "TBBINANCEACQUIRE01",
             "provider": "binance_public_data",
@@ -330,7 +407,10 @@ def acquire_archive(root, plan, *, transport=None):
             "bytes": archive_path.stat().st_size,
             "path": str(archive_path),
             "retrieved_utc": dt.datetime.now(UTC).isoformat(),
-            "reused": False,
+            "reused": reused,
+            "refresh": refresh,
+            "superseded_sha256": superseded_sha,
+            "quarantined_sha256": quarantined_sha,
             "source_authenticated": False,
             "execution_qualified": False,
             "training_qualified": False,
@@ -338,7 +418,7 @@ def acquire_archive(root, plan, *, transport=None):
             "production_qualified": False,
         }
         _atomic_write(receipt_path(archive_path), canonical(receipt) + b"\n")
-        return dict(receipt, reused=False)
+        return dict(receipt, reused=reused)
 
 
 def parse_decimal(text, *, positive=True):

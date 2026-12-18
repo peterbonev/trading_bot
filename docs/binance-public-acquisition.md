@@ -28,6 +28,16 @@ Official sources used:
   futures remain milliseconds;
 - detection and recording of missing/reordered/duplicate intervals without
   fabricating bars.
+- optional explicit remote revalidation (`refresh=True`) that preserves
+  superseded corrected archives and receipt metadata under
+  `superseded/<old-sha256>/`, and quarantines corrupt local bytes under
+  `quarantine/<corrupt-sha256>/` before a verified re-download;
+- resumable HTTP transport checks for `Content-Range` on 206 responses,
+  restart-from-zero on 200, bounded retries and checksum-mismatch quarantine;
+- offline corpus certification in `training/binance_corpus_certify.py`, which
+  re-hashes every raw archive and sidecar receipt, re-reads M1 continuity and
+  overlap, optionally re-runs native multitimeframe parity, and emits an
+  immutable manifest with explicit intended-use flags.
 
 `tools/m1_frame_dump.c` exposes the existing native `tb_indicator_push`
 multitimeframe aggregation for exact parity checks. It does not create a second
@@ -100,6 +110,14 @@ Committed evidence manifests:
 - [binance-btcusdt-2024-01-01.json](evidence/binance-btcusdt-2024-01-01.json)
 - [binance-btcusdt-2025-01-01.json](evidence/binance-btcusdt-2025-01-01.json)
 - [binance-btcusdt-2024-01-31_2024-02-01.json](evidence/binance-btcusdt-2024-01-31_2024-02-01.json)
+- [binance-btcusdt-corpus-2026-12-18.json](evidence/binance-btcusdt-corpus-2026-12-18.json)
+  — 26 verified archives, 5,760 verified M1 rows and native rechecks; status
+  `CORPUS_COMPONENT_PASS_INGESTION_MATHEMATICAL_ONLY`; neural training,
+  economic backtesting and broker execution remain `HOLD`.
+
+See [binance-corpus-certification.md](binance-corpus-certification.md) for the
+full certification contract, archive replacement behavior and reproduction
+commands.
 
 ## Reproduce
 
