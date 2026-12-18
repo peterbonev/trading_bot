@@ -368,6 +368,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.6 causal five-bar pivot discovery and confirmation, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_causal_pivot STATIC src/strategy/causal_pivot.c)
+  target_include_directories(tb_causal_pivot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_causal_pivot PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_causal_pivot PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_causal_pivot tests/unit/causal_pivot_test.c)
+    target_link_libraries(test_causal_pivot PRIVATE tb_causal_pivot tb_elliott_wave tb_strategy_geometry)
+    target_compile_options(test_causal_pivot PRIVATE -UNDEBUG)
+    add_test(NAME causal_pivot_contracts COMMAND test_causal_pivot)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(causal_pivot_dump tests/integration/causal_pivot_dump.c)
+      target_link_libraries(causal_pivot_dump PRIVATE tb_causal_pivot)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(causal_pivot_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME causal_pivot_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/causal_pivot_parity_test.py"
+        "$<TARGET_FILE:causal_pivot_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # M02.2: native TBRATIO2 codec witnesses checked by the isolated offline reader.
 if(TARGET tb_calendar_observation AND BUILD_TESTING)
   find_package(Python3 QUIET COMPONENTS Interpreter)
