@@ -40,21 +40,34 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   log-return Pearson correlation with caller-locked Fisher interval, log-price
   OLS hedge ratio/spread, caller-locked ADF critical policy and native/Python
   parity.
+- **M09 / M10 / M11 component infrastructure** (base `e63c819`): reproducible
+  native benchmark, fault-injection and security runners; structurally
+  read-only `trading_bot_shadow` service with `SHADOW_ONLY` enforcement and no
+  broker/order symbols; account-specific demo authorization gate and
+  mock-only broker lifecycle with partial/duplicate fills, disconnect,
+  reconciliation, restart and protection checks. Detailed status is in
+  [m09-m11-qualification.md](m09-m11-qualification.md).
 
 ## Latest executed evidence
 
 - Controller/verifier suite: 31/31 tests PASS
   (`tests.test_development_loop`, `tests.test_qualification_verifier`).
 - M02.8 focused CTest: 2/2 PASS.
-- Release full CTest: 90/91 inside the sandbox; only
+- Release full CTest: 94/95 inside the sandbox; only
   `retention_authority_ipc_contracts` failed because Unix-socket `bind`
   returned `EPERM`. The exact isolated rerun outside the sandbox passed,
-  giving 91/91 combined.
+  giving 95/95 combined.
 - ASan/UBSan full CTest (`ASAN_OPTIONS=detect_leaks=0`,
-  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 91/91
+  `UBSAN_OPTIONS=halt_on_error=1`): same sandbox-only socket failure, 95/95
   combined after the exact outside-sandbox rerun.
-- Stable-only `TB_BUILD_SHADOW=OFF`: 13/14 inside the sandbox plus the exact
-  socket rerun, 14/14 combined.
+- Stable-only `TB_BUILD_SHADOW=OFF`: 23/24 inside the sandbox plus the exact
+  socket rerun, 24/24 combined.
+- M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
+  benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical
+  storage verification still false/HOLD.
+- M10 shadow component: 2/2 PASS, synthetic provenance only; genuine market
+  campaign HOLD. M11 mock lifecycle: 3/3 PASS; actual demo execution
+  AUTHORIZATION REQUIRED.
 - Full Python suites use the existing local pinned environment
   `/home/pb1001/CLionProjects/trading_bot/build-m00-dev/venv/bin/python`
   because the configured system Python lacks `cryptography`.

@@ -68,6 +68,45 @@ if(TB_BUILD_SHADOW)
     target_compile_options(test_observed_shadow PRIVATE -UNDEBUG)
     add_test(NAME observed_shadow COMMAND test_observed_shadow)
   endif()
+
+  # M10 read-only shadow service boundary: no broker/order-submission link graph.
+  add_library(tb_shadow_service STATIC src/runtime/shadow_service.c)
+  target_include_directories(tb_shadow_service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_shadow_service PUBLIC tb_shadow m)
+  add_executable(trading_bot_shadow src/app/shadow_main.c)
+  target_link_libraries(trading_bot_shadow PRIVATE tb_shadow_service)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_shadow_service PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    target_compile_options(trading_bot_shadow PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_shadow_service tests/unit/shadow_service_test.c)
+    target_link_libraries(test_shadow_service PRIVATE tb_shadow_service)
+    target_compile_options(test_shadow_service PRIVATE -UNDEBUG)
+    add_test(NAME shadow_service_contracts COMMAND test_shadow_service)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_test(NAME shadow_service_cli_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/shadow_service_cli_test.py"
+        "$<TARGET_FILE:trading_bot_shadow>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+      add_test(NAME m09_security_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/m09_security_check.py"
+        "--repo" "${CMAKE_CURRENT_SOURCE_DIR}"
+        "--stable" "$<TARGET_FILE:trading_bot>"
+        "--shadow" "$<TARGET_FILE:trading_bot_shadow>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+if(BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME m11_mock_lifecycle_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v m11_mock_lifecycle_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+  endif()
 endif()
 
 # Independent parity against the frozen R180 research observer, dev only.
@@ -449,6 +488,17 @@ if(TB_BUILD_SHADOW)
         "$<TARGET_FILE:causal_statistics_dump>"
         WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
     endif()
+  endif()
+endif()
+
+# M09 native benchmark target (component only on non-target virtual hardware).
+if(TB_BUILD_SHADOW)
+  add_executable(tb_m09_benchmark tools/m09_benchmark.c)
+  target_link_libraries(tb_m09_benchmark PRIVATE
+    tb_shadow tb_shadow_service tb_strategy_geometry tb_elliott_wave
+    tb_causal_pivot tb_strategy_ontology tb_causal_statistics m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_m09_benchmark PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
   endif()
 endif()
 
