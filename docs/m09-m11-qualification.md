@@ -152,8 +152,9 @@ deployment security audits remain `NOT EXECUTED`.
   fingerprint, decision latency and `order_submitted=false`. Hypothetical
   outcome is explicitly not recorded until a later observable replay exists.
 - The executable links only the read-only shadow libraries; it has no broker
-  adapter or order-submission symbol. Synthetic component self-test and CLI
-  boundary tests pass 2/2.
+  adapter or order-submission symbol. The complete shadow component suite
+  (bridge, integration, service, journal, service CLI and replay CLI) passes
+  6/6 in Release and ASan/UBSan.
 - The self-test is labeled `data_provenance=synthetic_component`. An
   authenticated feed, qualified model bank, genuine regime campaign,
   historical/shadow parity and economic/drift review are absent, so M10 remains
@@ -172,7 +173,7 @@ deployment security audits remain `NOT EXECUTED`.
   (idempotent duplicate reporting and stored-record replay) and
   `--shadow-only --verify-journal PATH` (read-only `TBM10SHADOWJOURNAL01`
   summary). `tb_shadow_service_record.deadline_ms` is corrected to UTC epoch
-  milliseconds. Focused shadow service/journal/CLI CTests pass 3/3 in Release
+  milliseconds. Focused shadow CTests pass 6/6 in Release
   and ASan/UBSan; synthetic component only, no authentic campaign or economic
   qualification is claimed. `training/shadow_journal_reference.py` provides
   independent Python verification of the fixed binary format and semantics.
@@ -246,7 +247,7 @@ M12 release preparation cannot begin from a qualified candidate until:
 
 ```sh
 cmake --build build -j4
-ctest --test-dir build -R '^(shadow_(service|journal)|m09_security|m11_mock|ctrader_demo_mock)' --output-on-failure
+ctest --test-dir build -R '^(shadow_|m09_security|m11_mock|ctrader_demo_mock)' --output-on-failure
 python3 scripts/m09_security_check.py --repo . \
   --stable build/trading_bot --shadow build/trading_bot_shadow
 <venv-python> scripts/m09_fault_campaign.py --repo . \

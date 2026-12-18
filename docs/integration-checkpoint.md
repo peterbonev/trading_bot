@@ -1,12 +1,13 @@
 # Canonical integration checkpoint — 2026-12-18
 
-Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOLD / PRODUCTION HOLD`.
+Status: `PRODUCTION_HOLD — EXTERNAL_DEPENDENCIES` (DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOLD).
 
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the M09/M10 journal parity and
-  benchmark hardening slice: `ea2af9d11efadbccb9f07ecc7bf55cdd62a78f3c`.
+- Reconciled remote `dev` baseline for the current component state:
+  `2ff2f16de7f18133604d860235f627bf3a81632c` (verified after publication;
+  this final documentation alignment follows).
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -276,7 +277,7 @@ python3 -m unittest -v tests.test_qualification_verifier tests.test_development_
 PYTHONPATH=training python3 -m unittest -v binance_corpus_certify_test binance_public_acquisition_test binance_multiday_test
 ctest --test-dir build -R '^ctrader_data_only_contracts$' --output-on-failure
 ctest --test-dir build -R '^ctrader_demo_mock_contracts$' --output-on-failure
-ctest --test-dir build -R '^shadow_(service|journal)' --output-on-failure
+ctest --test-dir build -R '^shadow_' --output-on-failure
 ctest --test-dir build -R '^(causal_pivot|causal_statistics|cross_instrument|strategy_ontology|strategy_extension|strategy_proposal|elliott_wave|strategy_geometry|volatility_normalization)_' --output-on-failure
 ctest --test-dir build --output-on-failure -j4
 ctest --test-dir build-san --output-on-failure -j4

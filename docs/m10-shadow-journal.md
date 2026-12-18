@@ -115,9 +115,9 @@ Commands and results:
     ./build/test_shadow_journal
     # M10 shadow journal PASS: durable hash chain, outcomes, corruption and rollback detection
 
-    ctest --test-dir build -R '^shadow_(service|journal)' --output-on-failure
-    # 3/3 PASS: shadow_service_contracts, shadow_journal_contracts,
-    # shadow_service_cli_contracts
+    ctest --test-dir build -R '^shadow_' --output-on-failure
+    # 6/6 PASS including shadow_service_contracts, shadow_journal_contracts,
+    # shadow_service_cli_contracts and shadow_replay_cli_contracts
 
 The unit tests cover creation, append, chronological rejection, duplicate
 idempotency with differing measured latency, conflicting decision rejection,
@@ -129,7 +129,7 @@ rejection, exclusive-writer locking and external file-size mutation.
 
 The CLI tests cover `--self-test --journal`, idempotent duplicate reporting,
 read-only verification, corruption detection and missing-journal refusal.
-ASan/UBSan focused execution also passed `shadow_(service|journal)` 3/3.
+ASan/UBSan focused execution also passed the shadow suite 6/6.
 
 ## Independent reference parity, benchmark and static analysis
 
@@ -172,5 +172,6 @@ qualification and the overall repository remains `PRODUCTION_HOLD`.
 Reproduce:
 
     cmake --build build -j4
-    ctest --test-dir build -R '^shadow_(service|journal)' --output-on-failure
-    ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1       ctest --test-dir build-san -R '^shadow_(service|journal)' --output-on-failure
+    ctest --test-dir build -R '^shadow_' --output-on-failure
+    ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 \
+      ctest --test-dir build-san -R '^shadow_' --output-on-failure
