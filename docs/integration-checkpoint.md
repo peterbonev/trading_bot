@@ -5,8 +5,8 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
 ## Reconciled repository state
 
 - Working branch: `dev`.
-- Reconciled remote `dev` baseline for the Track A slice:
-  `a7a083b34df45699e10480faa59392ade0035f86`.
+- Reconciled remote `dev` baseline for the cTrader async-router slice:
+  `c6bb6edd98a4f73c9c5d6dc5eda3c300339e4cb2`.
 - Reconciled remote `main`:
   `dd5362d646f26362d4ddb54f3d97002af6ce8b65`; unchanged by this work.
 - Unrelated IDE files in the linked worktree remain staged/untracked and were
@@ -59,6 +59,11 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   subscription order, partial quote handling, heartbeat, reconnect and
   deterministic resume. Real account connectivity remains AUTHORIZATION
   REQUIRED.
+- **Track A — cTrader asynchronous protocol router** (base `c6bb6ed`):
+  bounded `clientMsgId` response correlation, independent spot/trendbar event
+  queues, out-of-order/delayed reply handling, duplicate/unknown/malformed
+  response refusal, heartbeat/error/rate-limit handling and reconnect handoff
+  of pending requests and queued observations.
 
 ## Latest executed evidence
 
@@ -76,7 +81,7 @@ Status: `DEV COMPONENT PROGRESS / DSE TRAINING BLOCKED / AUTHENTIC ECONOMICS HOL
   socket rerun, 27/27 combined.
 - Binance real-data ingestion: 12/12 official archives checksum-verified;
   two vertical slices PASS exact provider-reference and native frame parity.
-- cTrader data-only protocol: 34/34 contract tests PASS; real account access
+- cTrader data-only protocol: 42/42 contract tests PASS; real account access
   not attempted without authorization.
 - M09 fault campaign: 11/11 modules PASS; M09 security checks: 7/7 PASS;
   benchmark p99 component budgets PASS on AMD Ryzen 7 5700U, with physical

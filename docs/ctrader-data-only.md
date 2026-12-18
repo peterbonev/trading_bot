@@ -41,6 +41,11 @@ verified as `SCOPE_VIEW`/`permissionScope=0` before the session becomes ready.
 - official relative-price scaling by 100000 and broker-specific digits;
 - live spot subscription before live trendbar subscription, with timestamp
   subscription enabled;
+- bounded asynchronous message routing with `clientMsgId` correlation,
+  independent unsolicited spot/trendbar queuing, out-of-order response storage,
+  heartbeat/error/rate-limit handling, duplicate/unknown response rejection,
+  bounded pending and event queues, and reconnect handoff of pending requests
+  plus queued events;
 - partial spot events: bid-only/ask-only values preserve the absent side as
   `None`; no simultaneous BBO or spread is fabricated;
 - heartbeat transmission when idle for ten seconds and periodic polling;
@@ -66,9 +71,10 @@ PYTHONPATH=. python3 -m unittest -v ctrader_data_only_test \
   ctrader_quote_state_test ctrader_local_plan_test ctrader_capture_review_test
 ```
 
-Executed result: **34/34 tests PASS**, covering authority modes/order rejection,
+Executed result: **42/42 tests PASS**, covering authority modes/order rejection,
 authentication scope, historical completeness and subdivision, partial live
-quotes, live trendbar decoding, heartbeat, reconnect/resubscription, durable
+quotes, live trendbar decoding, heartbeat, asynchronous demultiplexing,
+out-of-order and duplicate replies, rate-limit recovery, reconnect/resubscription with pending requests, durable
 resume without duplicate pages, quote-state causality and deterministic capture
 review.
 
