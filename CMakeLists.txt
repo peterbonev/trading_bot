@@ -514,6 +514,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.9 causal volatility normalization and structural proximity, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_volatility_normalization STATIC src/strategy/volatility_normalization.c)
+  target_include_directories(tb_volatility_normalization PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_volatility_normalization PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_volatility_normalization PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_volatility_normalization tests/unit/volatility_normalization_test.c)
+    target_link_libraries(test_volatility_normalization PRIVATE tb_volatility_normalization)
+    target_compile_options(test_volatility_normalization PRIVATE -UNDEBUG)
+    add_test(NAME volatility_normalization_contracts COMMAND test_volatility_normalization)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(volatility_normalization_dump tests/integration/volatility_normalization_dump.c)
+      target_link_libraries(volatility_normalization_dump PRIVATE tb_volatility_normalization)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(volatility_normalization_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME volatility_normalization_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/volatility_normalization_parity_test.py"
+        "$<TARGET_FILE:volatility_normalization_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # M09 native benchmark target (component only on non-target virtual hardware).
 if(TB_BUILD_SHADOW)
   add_executable(tb_m09_benchmark tools/m09_benchmark.c)
