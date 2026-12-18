@@ -175,6 +175,34 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.4 mathematical Fibonacci/harmonic geometry, dev-only research candidate.
+if(TB_BUILD_SHADOW)
+  add_library(tb_strategy_geometry STATIC src/strategy/strategy_geometry.c)
+  target_include_directories(tb_strategy_geometry PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_strategy_geometry PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_strategy_geometry PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_strategy_geometry tests/unit/strategy_geometry_test.c)
+    target_link_libraries(test_strategy_geometry PRIVATE tb_strategy_geometry)
+    target_compile_options(test_strategy_geometry PRIVATE -UNDEBUG)
+    add_test(NAME strategy_geometry_contracts COMMAND test_strategy_geometry)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(strategy_geometry_dump tests/integration/strategy_geometry_dump.c)
+      target_link_libraries(strategy_geometry_dump PRIVATE tb_strategy_geometry)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(strategy_geometry_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME strategy_geometry_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/strategy_geometry_parity_test.py"
+        "$<TARGET_FILE:strategy_geometry_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
 # A169A.3b.2: native allocation/reconstruction integration against explicit pinned checkout.
 if(TB_BUILD_SHADOW AND BUILD_TESTING AND TB_HYPERROOT_DEV)
   add_executable(test_ratio_node_store tests/integration/ratio_node_store_test.c
