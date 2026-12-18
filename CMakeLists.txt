@@ -29,6 +29,18 @@ if(BUILD_TESTING)
   target_link_libraries(test_observation PRIVATE trading_bot_core)
   target_compile_options(test_observation PRIVATE -UNDEBUG)
   add_test(NAME rolling_observation COMMAND test_observation)
+  add_executable(m1_frame_dump tools/m1_frame_dump.c)
+  target_link_libraries(m1_frame_dump PRIVATE trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(m1_frame_dump PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME m1_frame_dump_contracts COMMAND "${Python3_EXECUTABLE}"
+      "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/m1_frame_dump_test.py"
+      "$<TARGET_FILE:m1_frame_dump>"
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+  endif()
   add_test(NAME runtime_status COMMAND trading_bot --status)
   set_tests_properties(runtime_status PROPERTIES PASS_REGULAR_EXPRESSION "PRODUCTION_HOLD;orders_authorized=false")
   add_test(NAME live_refused COMMAND trading_bot --live)
@@ -67,6 +79,71 @@ if(TB_BUILD_SHADOW)
     target_link_libraries(test_observed_shadow PRIVATE tb_shadow)
     target_compile_options(test_observed_shadow PRIVATE -UNDEBUG)
     add_test(NAME observed_shadow COMMAND test_observed_shadow)
+  endif()
+
+  # M10 read-only shadow service boundary: no broker/order-submission link graph.
+  add_library(tb_shadow_service STATIC src/runtime/shadow_service.c
+    src/runtime/shadow_journal.c src/runtime/shadow_replay.c)
+  target_include_directories(tb_shadow_service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_shadow_service PUBLIC tb_shadow m)
+  add_executable(trading_bot_shadow src/app/shadow_main.c)
+  target_link_libraries(trading_bot_shadow PRIVATE tb_shadow_service)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_shadow_service PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+    target_compile_options(trading_bot_shadow PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_shadow_service tests/unit/shadow_service_test.c)
+    target_link_libraries(test_shadow_service PRIVATE tb_shadow_service)
+    target_compile_options(test_shadow_service PRIVATE -UNDEBUG)
+    add_test(NAME shadow_service_contracts COMMAND test_shadow_service)
+    add_executable(test_shadow_journal tests/unit/shadow_journal_test.c)
+    target_link_libraries(test_shadow_journal PRIVATE tb_shadow_service)
+    target_compile_options(test_shadow_journal PRIVATE -UNDEBUG)
+    add_test(NAME shadow_journal_contracts COMMAND test_shadow_journal)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_test(NAME shadow_service_cli_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/shadow_service_cli_test.py"
+        "$<TARGET_FILE:trading_bot_shadow>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+      add_test(NAME shadow_replay_cli_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tests/integration/shadow_replay_cli_test.py"
+        "$<TARGET_FILE:trading_bot_shadow>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+      add_test(NAME m09_security_contracts COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/scripts/m09_security_check.py"
+        "--repo" "${CMAKE_CURRENT_SOURCE_DIR}"
+        "--stable" "$<TARGET_FILE:trading_bot>"
+        "--shadow" "$<TARGET_FILE:trading_bot_shadow>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+if(BUILD_TESTING)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME m11_mock_lifecycle_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v m11_mock_lifecycle_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME ctrader_demo_mock_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v ctrader_demo_adapter_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME binance_public_acquisition_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v binance_public_acquisition_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME binance_multiday_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v binance_multiday_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME binance_corpus_certify_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v binance_corpus_certify_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
+    add_test(NAME ctrader_data_only_contracts COMMAND "${Python3_EXECUTABLE}"
+      -B -m unittest -v ctrader_async_router_test ctrader_data_only_test ctrader_readonly_collector_test
+      ctrader_historical_sides_test ctrader_quote_state_test ctrader_local_plan_test
+      ctrader_capture_review_test ctrader_campaign_manifest_test
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/training")
   endif()
 endif()
 
@@ -368,6 +445,192 @@ if(TB_BUILD_SHADOW)
   endif()
 endif()
 
+# M02.6 causal five-bar pivot discovery and confirmation, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_causal_pivot STATIC src/strategy/causal_pivot.c)
+  target_include_directories(tb_causal_pivot PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_causal_pivot PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_causal_pivot PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_causal_pivot tests/unit/causal_pivot_test.c)
+    target_link_libraries(test_causal_pivot PRIVATE tb_causal_pivot tb_elliott_wave tb_strategy_geometry)
+    target_compile_options(test_causal_pivot PRIVATE -UNDEBUG)
+    add_test(NAME causal_pivot_contracts COMMAND test_causal_pivot)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(causal_pivot_dump tests/integration/causal_pivot_dump.c)
+      target_link_libraries(causal_pivot_dump PRIVATE tb_causal_pivot)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(causal_pivot_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME causal_pivot_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/causal_pivot_parity_test.py"
+        "$<TARGET_FILE:causal_pivot_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M02.7 canonical strategy ontology and deterministic deduplication, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_strategy_ontology STATIC src/strategy/strategy_ontology.c)
+  target_include_directories(tb_strategy_ontology PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_strategy_ontology PUBLIC tb_volatility_normalization m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_strategy_ontology PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_strategy_ontology tests/unit/strategy_ontology_test.c)
+    target_link_libraries(test_strategy_ontology PRIVATE tb_strategy_ontology tb_strategy_geometry tb_elliott_wave)
+    target_compile_options(test_strategy_ontology PRIVATE -UNDEBUG)
+    add_test(NAME strategy_ontology_contracts COMMAND test_strategy_ontology)
+    add_executable(test_strategy_extension tests/unit/strategy_extension_test.c)
+    target_link_libraries(test_strategy_extension PRIVATE tb_strategy_ontology)
+    target_compile_options(test_strategy_extension PRIVATE -UNDEBUG)
+    add_test(NAME strategy_extension_contracts COMMAND test_strategy_extension)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(strategy_ontology_dump tests/integration/strategy_ontology_dump.c)
+      target_link_libraries(strategy_ontology_dump PRIVATE tb_strategy_ontology)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(strategy_ontology_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME strategy_ontology_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/strategy_ontology_parity_test.py"
+        "$<TARGET_FILE:strategy_ontology_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M02.8 causal correlation and Engle-Granger statistics, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_causal_statistics STATIC src/strategy/causal_statistics.c)
+  target_include_directories(tb_causal_statistics PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_causal_statistics PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_causal_statistics PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_causal_statistics tests/unit/causal_statistics_test.c)
+    target_link_libraries(test_causal_statistics PRIVATE tb_causal_statistics)
+    target_compile_options(test_causal_statistics PRIVATE -UNDEBUG)
+    add_test(NAME causal_statistics_contracts COMMAND test_causal_statistics)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(causal_statistics_dump tests/integration/causal_statistics_dump.c)
+      target_link_libraries(causal_statistics_dump PRIVATE tb_causal_statistics)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(causal_statistics_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME causal_statistics_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/causal_statistics_parity_test.py"
+        "$<TARGET_FILE:causal_statistics_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M02.9 causal volatility normalization and structural proximity, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_volatility_normalization STATIC src/strategy/volatility_normalization.c)
+  target_include_directories(tb_volatility_normalization PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_volatility_normalization PUBLIC m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_volatility_normalization PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_volatility_normalization tests/unit/volatility_normalization_test.c)
+    target_link_libraries(test_volatility_normalization PRIVATE tb_volatility_normalization)
+    target_compile_options(test_volatility_normalization PRIVATE -UNDEBUG)
+    add_test(NAME volatility_normalization_contracts COMMAND test_volatility_normalization)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(volatility_normalization_dump tests/integration/volatility_normalization_dump.c)
+      target_link_libraries(volatility_normalization_dump PRIVATE tb_volatility_normalization)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(volatility_normalization_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME volatility_normalization_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/volatility_normalization_parity_test.py"
+        "$<TARGET_FILE:volatility_normalization_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M02.10 causal cross-instrument ratios, divergence and contradiction, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_cross_instrument STATIC src/strategy/cross_instrument.c)
+  target_include_directories(tb_cross_instrument PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_cross_instrument PUBLIC tb_volatility_normalization tb_causal_statistics m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_cross_instrument PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_cross_instrument tests/unit/cross_instrument_test.c)
+    target_link_libraries(test_cross_instrument PRIVATE tb_cross_instrument)
+    target_compile_options(test_cross_instrument PRIVATE -UNDEBUG)
+    add_test(NAME cross_instrument_contracts COMMAND test_cross_instrument)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(cross_instrument_dump tests/integration/cross_instrument_dump.c)
+      target_link_libraries(cross_instrument_dump PRIVATE tb_cross_instrument)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(cross_instrument_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME cross_instrument_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/cross_instrument_parity_test.py"
+        "$<TARGET_FILE:cross_instrument_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M02.11 strategy proposal validation, cross-timeframe reasoning and ranking, dev-only.
+if(TB_BUILD_SHADOW)
+  add_library(tb_strategy_proposal STATIC src/strategy/strategy_proposal.c)
+  target_include_directories(tb_strategy_proposal PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+  target_link_libraries(tb_strategy_proposal PUBLIC
+    tb_strategy_ontology tb_volatility_normalization tb_cross_instrument m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_strategy_proposal PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(BUILD_TESTING)
+    add_executable(test_strategy_proposal tests/unit/strategy_proposal_test.c)
+    target_link_libraries(test_strategy_proposal PRIVATE
+      tb_strategy_proposal tb_strategy_geometry tb_elliott_wave)
+    target_compile_options(test_strategy_proposal PRIVATE -UNDEBUG)
+    add_test(NAME strategy_proposal_contracts COMMAND test_strategy_proposal)
+    find_package(Python3 QUIET COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+      add_executable(strategy_proposal_dump tests/integration/strategy_proposal_dump.c)
+      target_link_libraries(strategy_proposal_dump PRIVATE tb_strategy_proposal)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(strategy_proposal_dump PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+      endif()
+      add_test(NAME strategy_proposal_python_parity COMMAND "${Python3_EXECUTABLE}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/training/strategy_proposal_parity_test.py"
+        "$<TARGET_FILE:strategy_proposal_dump>"
+        WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+    endif()
+  endif()
+endif()
+
+# M09 native benchmark target (component only on non-target virtual hardware).
+if(TB_BUILD_SHADOW)
+  add_executable(tb_m09_benchmark tools/m09_benchmark.c)
+  target_link_libraries(tb_m09_benchmark PRIVATE
+    tb_shadow tb_shadow_service tb_strategy_geometry tb_elliott_wave
+    tb_causal_pivot tb_strategy_ontology tb_causal_statistics
+    tb_volatility_normalization tb_cross_instrument tb_strategy_proposal m)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_m09_benchmark PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+endif()
+
 # M02.2: native TBRATIO2 codec witnesses checked by the isolated offline reader.
 if(TARGET tb_calendar_observation AND BUILD_TESTING)
   find_package(Python3 QUIET COMPONENTS Interpreter)
@@ -661,6 +924,9 @@ if(TB_BUILD_SHADOW)
   target_link_libraries(tb_quote_stream PUBLIC trading_bot_core)
   if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(tb_quote_stream PRIVATE -Wall -Wextra -Wpedantic -Werror -ffp-contract=off)
+  endif()
+  if(TARGET tb_shadow_service)
+    target_link_libraries(tb_shadow_service PUBLIC tb_quote_stream)
   endif()
   if(BUILD_TESTING)
     add_executable(test_quote_stream tests/unit/quote_stream_test.c)

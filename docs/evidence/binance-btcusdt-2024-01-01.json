@@ -1,0 +1,248 @@
+{
+  "archive_receipts": {
+    "15m": {
+      "archive_relpath": "binance_spot/BTCUSDT/klines/15m/daily/BTCUSDT-15m-2024-01-01.zip",
+      "archive_sha256": "eb05070a1ea95c6f302053ed113d61088732275c444eddaba6a65baa607ea2db",
+      "archive_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/15m/BTCUSDT-15m-2024-01-01.zip",
+      "bytes": 5497,
+      "checksum_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/15m/BTCUSDT-15m-2024-01-01.zip.CHECKSUM",
+      "checksum_verified": true,
+      "dataset": "klines",
+      "date": "2024-01-01",
+      "interval": "15m",
+      "market_type": "BINANCE_SPOT",
+      "official_filename": "BTCUSDT-15m-2024-01-01.zip",
+      "period": "daily",
+      "schema": "TBBINANCEACQUIRE01",
+      "symbol": "BTCUSDT",
+      "timestamp_unit": "milliseconds"
+    },
+    "1h": {
+      "archive_relpath": "binance_spot/BTCUSDT/klines/1h/daily/BTCUSDT-1h-2024-01-01.zip",
+      "archive_sha256": "2ec7867e1dc5454505b39898a15a06bad23142114ea917f87ef013b58867969a",
+      "archive_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01-01.zip",
+      "bytes": 1547,
+      "checksum_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1h/BTCUSDT-1h-2024-01-01.zip.CHECKSUM",
+      "checksum_verified": true,
+      "dataset": "klines",
+      "date": "2024-01-01",
+      "interval": "1h",
+      "market_type": "BINANCE_SPOT",
+      "official_filename": "BTCUSDT-1h-2024-01-01.zip",
+      "period": "daily",
+      "schema": "TBBINANCEACQUIRE01",
+      "symbol": "BTCUSDT",
+      "timestamp_unit": "milliseconds"
+    },
+    "1m": {
+      "archive_relpath": "binance_spot/BTCUSDT/klines/1m/daily/BTCUSDT-1m-2024-01-01.zip",
+      "archive_sha256": "4ec2915e610ab4e9a4d5e86a5ada1c15bbf6b5db343cdb385681d6ac97166a4e",
+      "archive_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2024-01-01.zip",
+      "bytes": 68923,
+      "checksum_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/1m/BTCUSDT-1m-2024-01-01.zip.CHECKSUM",
+      "checksum_verified": true,
+      "dataset": "klines",
+      "date": "2024-01-01",
+      "interval": "1m",
+      "market_type": "BINANCE_SPOT",
+      "official_filename": "BTCUSDT-1m-2024-01-01.zip",
+      "period": "daily",
+      "schema": "TBBINANCEACQUIRE01",
+      "symbol": "BTCUSDT",
+      "timestamp_unit": "milliseconds"
+    },
+    "30m": {
+      "archive_relpath": "binance_spot/BTCUSDT/klines/30m/daily/BTCUSDT-30m-2024-01-01.zip",
+      "archive_sha256": "b9f205cbb1b582b6cec4194e4b515194f1e7dbfba34689aa777db390f50892b6",
+      "archive_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/30m/BTCUSDT-30m-2024-01-01.zip",
+      "bytes": 2908,
+      "checksum_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/30m/BTCUSDT-30m-2024-01-01.zip.CHECKSUM",
+      "checksum_verified": true,
+      "dataset": "klines",
+      "date": "2024-01-01",
+      "interval": "30m",
+      "market_type": "BINANCE_SPOT",
+      "official_filename": "BTCUSDT-30m-2024-01-01.zip",
+      "period": "daily",
+      "schema": "TBBINANCEACQUIRE01",
+      "symbol": "BTCUSDT",
+      "timestamp_unit": "milliseconds"
+    },
+    "4h": {
+      "archive_relpath": "binance_spot/BTCUSDT/klines/4h/daily/BTCUSDT-4h-2024-01-01.zip",
+      "archive_sha256": "04e4ac196c22e5421304bcc9068d4744172b52c5f2a2939e8e659c9f8f9948d6",
+      "archive_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/4h/BTCUSDT-4h-2024-01-01.zip",
+      "bytes": 535,
+      "checksum_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/4h/BTCUSDT-4h-2024-01-01.zip.CHECKSUM",
+      "checksum_verified": true,
+      "dataset": "klines",
+      "date": "2024-01-01",
+      "interval": "4h",
+      "market_type": "BINANCE_SPOT",
+      "official_filename": "BTCUSDT-4h-2024-01-01.zip",
+      "period": "daily",
+      "schema": "TBBINANCEACQUIRE01",
+      "symbol": "BTCUSDT",
+      "timestamp_unit": "milliseconds"
+    },
+    "5m": {
+      "archive_relpath": "binance_spot/BTCUSDT/klines/5m/daily/BTCUSDT-5m-2024-01-01.zip",
+      "archive_sha256": "4d98aa7b6af0d8a6ee8ba89be8aad529a2bf7d93b109214cd1de810db0e10d85",
+      "archive_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/5m/BTCUSDT-5m-2024-01-01.zip",
+      "bytes": 15274,
+      "checksum_url": "https://data.binance.vision/data/spot/daily/klines/BTCUSDT/5m/BTCUSDT-5m-2024-01-01.zip.CHECKSUM",
+      "checksum_verified": true,
+      "dataset": "klines",
+      "date": "2024-01-01",
+      "interval": "5m",
+      "market_type": "BINANCE_SPOT",
+      "official_filename": "BTCUSDT-5m-2024-01-01.zip",
+      "period": "daily",
+      "schema": "TBBINANCEACQUIRE01",
+      "symbol": "BTCUSDT",
+      "timestamp_unit": "milliseconds"
+    }
+  },
+  "authenticated_checksum": true,
+  "date_utc": "2024-01-01",
+  "economic_qualified": false,
+  "execution_qualified": false,
+  "instrument_class": "EXCHANGE_CRYPTO_RESEARCH_NOT_BROKER_CFD",
+  "market_type": "BINANCE_SPOT",
+  "native_multitimeframe_parity": {
+    "frames": [
+      {
+        "expected": 1440,
+        "frame": 0,
+        "last_consecutive": 1440,
+        "last_count": 1440,
+        "matched": 1440,
+        "mismatch": null
+      },
+      {
+        "expected": 288,
+        "frame": 1,
+        "last_consecutive": 288,
+        "last_count": 288,
+        "matched": 288,
+        "mismatch": null
+      },
+      {
+        "expected": 96,
+        "frame": 2,
+        "last_consecutive": 96,
+        "last_count": 96,
+        "matched": 96,
+        "mismatch": null
+      },
+      {
+        "expected": 48,
+        "frame": 3,
+        "last_consecutive": 48,
+        "last_count": 48,
+        "matched": 48,
+        "mismatch": null
+      },
+      {
+        "expected": 24,
+        "frame": 4,
+        "last_consecutive": 24,
+        "last_count": 24,
+        "matched": 24,
+        "mismatch": null
+      },
+      {
+        "expected": 6,
+        "frame": 5,
+        "last_consecutive": 6,
+        "last_count": 6,
+        "matched": 6,
+        "mismatch": null
+      }
+    ],
+    "max_abs_ohlc_difference": 0.0,
+    "status": "PASS"
+  },
+  "price_kind": "TRADE_OHLC_NOT_QUOTE",
+  "production_qualified": false,
+  "provider_reference_parity": {
+    "15m": {
+      "archive_sha256": "eb05070a1ea95c6f302053ed113d61088732275c444eddaba6a65baa607ea2db",
+      "expected_rows": 96,
+      "incomplete_buckets": 0,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "rows": 96,
+      "status": "PASS",
+      "timestamp_unit": "milliseconds"
+    },
+    "1h": {
+      "archive_sha256": "2ec7867e1dc5454505b39898a15a06bad23142114ea917f87ef013b58867969a",
+      "expected_rows": 24,
+      "incomplete_buckets": 0,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "rows": 24,
+      "status": "PASS",
+      "timestamp_unit": "milliseconds"
+    },
+    "30m": {
+      "archive_sha256": "b9f205cbb1b582b6cec4194e4b515194f1e7dbfba34689aa777db390f50892b6",
+      "expected_rows": 48,
+      "incomplete_buckets": 0,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "rows": 48,
+      "status": "PASS",
+      "timestamp_unit": "milliseconds"
+    },
+    "4h": {
+      "archive_sha256": "04e4ac196c22e5421304bcc9068d4744172b52c5f2a2939e8e659c9f8f9948d6",
+      "expected_rows": 6,
+      "incomplete_buckets": 0,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "rows": 6,
+      "status": "PASS",
+      "timestamp_unit": "milliseconds"
+    },
+    "5m": {
+      "archive_sha256": "4d98aa7b6af0d8a6ee8ba89be8aad529a2bf7d93b109214cd1de810db0e10d85",
+      "expected_rows": 288,
+      "incomplete_buckets": 0,
+      "mismatch_count": 0,
+      "mismatches": [],
+      "rows": 288,
+      "status": "PASS",
+      "timestamp_unit": "milliseconds"
+    }
+  },
+  "schema": "TBBINANCEVERTICAL01",
+  "source": "official_binance_public_data",
+  "source_1m": {
+    "duplicates_or_reorder": 0,
+    "first_open_us": 1704067200000000,
+    "header_present": false,
+    "interval_minutes": 1,
+    "last_close_us": 1704153599999000,
+    "missing_intervals": 0,
+    "missing_periods": [],
+    "price_kind": "TRADE_OHLC_NOT_QUOTE",
+    "rows": 1440,
+    "timestamp_resolution_us": 1000,
+    "timestamp_unit": "milliseconds"
+  },
+  "source_authenticated": false,
+  "source_complete": true,
+  "status": "REAL_DATA_INGESTION_NATIVE_PARITY_PASS",
+  "symbol": "BTCUSDT",
+  "training_qualified": false,
+  "warmup_policy": {
+    "frames_ready_for_ma200": [
+      0,
+      1
+    ],
+    "ma200_requires_completed_bars": 200,
+    "note": "No higher-frame warmup or gaps are fabricated."
+  }
+}
