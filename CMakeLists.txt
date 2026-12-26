@@ -690,6 +690,8 @@ if(TARGET tb_calendar_observation)
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/corpus18_test.py")
         add_test(NAME dse18_training_contracts COMMAND "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/train18_test.py")
+        add_test(NAME dse18_driver_contracts COMMAND "${Python3_EXECUTABLE}"
+          "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/run_train18_test.py")
       else()
         message(STATUS "DSE18 corpus contracts unavailable: Python NumPy missing")
       endif()

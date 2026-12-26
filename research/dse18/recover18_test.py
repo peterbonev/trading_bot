@@ -5,7 +5,8 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from recover18 import sha256, verify_archives, verify_manifest
+import recover18
+from recover18 import sha256, verify, verify_archives, verify_manifest
 
 
 def main():
@@ -23,6 +24,25 @@ def main():
         rows = verify_archives(root)
         assert len(rows) == 3 and all(row["status"] == "missing" for row in rows)
         assert sha256(root / "a.bin") == ha
+
+        # DSE.7 may be satisfied by file contents, never partially.
+        corpus = root / "dse7"
+        corpus.mkdir()
+        names = [f"c{i}.npz" for i in range(10)]
+        pinned = root / "pinned.sha256"
+        pinned.write_text("".join(f"{hashlib.sha256(n.encode()).hexdigest()}  {n}\n" for n in names), encoding="utf-8")
+        original, recover18.DSE7_CORPUS_MANIFEST = recover18.DSE7_CORPUS_MANIFEST, pinned
+        try:
+            status = lambda: {Path(r["path"]).name: r["status"] for r in verify(root, root)["archives"]}[recover18.DSE7_ARCHIVE]
+            for n in names[:-1]:
+                (corpus / n).write_bytes(n.encode())
+            assert status() == "missing"
+            (corpus / names[-1]).write_bytes(names[-1].encode())
+            assert status() == "ok_by_content"
+            (root / recover18.DSE7_ARCHIVE).write_bytes(b"wrong")
+            assert status() == "mismatch"
+        finally:
+            recover18.DSE7_CORPUS_MANIFEST = original
     print("M00 recovery verifier PASS: manifest ok/missing/mismatch and missing archives fail closed")
 
 

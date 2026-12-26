@@ -9,6 +9,10 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+DSE7_ARCHIVE = "DSE7_training_corpus.zip"
+# Per-file hashes of the ten DSE.7 corpus files. A rebuilt corpus cannot
+# reproduce the original ZIP container, so identical contents are accepted.
+DSE7_CORPUS_MANIFEST = Path(__file__).resolve().parent / "dse7_corpus.sha256"
 REQUIRED_ARCHIVES = {
     "DSE16_symmetric_experts_trained.zip": "6f0a62aeea6cc3e3f255db629f7ad430807d52b1aaa3adfb31d0c89d91bd2898",
     "DSE7_training_corpus.zip": "11a00317b8d7979e1de596185bff8f029d86be233370a311bee03722c893e6f9",
@@ -59,11 +63,25 @@ def verify_archives(directory):
     return rows
 
 
-def verify(artifact_dir, dse17_dir=None):
+def verify_dse7_contents(directory):
+    """True only if every pinned corpus file is present and identical."""
+    if not Path(directory).is_dir():
+        return False
+    report = verify_manifest(directory, DSE7_CORPUS_MANIFEST)
+    return report["total"] == 10 and report["counts"]["ok"] == 10
+
+
+def verify(artifact_dir, dse17_dir=None, dse7_dir=None):
     dse17_dir = Path(dse17_dir) if dse17_dir else ROOT / "research" / "dse17"
     archives = verify_archives(artifact_dir)
+    dse7_dir = Path(dse7_dir) if dse7_dir else Path(artifact_dir) / "dse7"
+    for row in archives:
+        # A present but different ZIP stays a mismatch.
+        if Path(row["path"]).name == DSE7_ARCHIVE and row["status"] == "missing" and verify_dse7_contents(dse7_dir):
+            row["status"] = "ok_by_content"
+            row["content_dir"] = str(dse7_dir)
     manifest = verify_manifest(dse17_dir)
-    complete = all(row["status"] == "ok" for row in archives) and manifest["counts"]["ok"] == manifest["total"]
+    complete = all(row["status"] in ("ok", "ok_by_content") for row in archives) and manifest["counts"]["ok"] == manifest["total"]
     return {"complete": complete, "archives": archives, "dse17_manifest": manifest}
 
 
@@ -71,8 +89,9 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--artifact-dir", type=Path, default=ROOT / "recovered")
     parser.add_argument("--dse17-dir", type=Path, default=ROOT / "research" / "dse17")
+    parser.add_argument("--dse7-dir", type=Path, help="rebuilt DSE.7 corpus files (default: <artifact-dir>/dse7)")
     args = parser.parse_args()
-    report = verify(args.artifact_dir, args.dse17_dir)
+    report = verify(args.artifact_dir, args.dse17_dir, args.dse7_dir)
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["complete"] else 1
 

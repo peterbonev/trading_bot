@@ -93,3 +93,11 @@ python3 research/dse18/recover18.py --artifact-dir <authorized-artifact-director
 ```
 
 A zero exit is required before reproducing DSE.17 and running actual DSE.18 multi-seed training. If the artifacts remain unavailable, retain the DSE gates as `HOLD` and continue independent M02/M03 native feature, strategy-ontology, and HF-X/HyperROOT work without claiming DSE closure.
+
+## 2026-12-26 addendum: recovery and baseline training
+
+- Predecessor inputs recovered: DSE.16 and DSE.8 ZIPs match their pinned hashes; DSE.17 manifest 56/56; the ten DSE.7 corpus files were rebuilt byte-identical with `rebuild_dse7.py` (standard zlib 1.3.1). `recover18.py` now accepts those ten files (`ok_by_content`) when the original DSE.7 ZIP is absent and exits 0.
+- `run_train18.py` ran the ten banks with three seeds. The recovered corpora have no causal calendar packets, so the evidence block was UNKNOWN with an empty mask: this is a 2681-input BASELINE only.
+- Holdout seeds 18131-18136 have now been read and are retired. Use fresh seeds for any successor.
+- DSE.18.3 is NOT CLOSED. Joint safety and economic gates: FAIL. Synthetic data only. Production HOLD. No weights committed or activated.
+- Next: provide causal evidence joined to training origins (a new versioned corpus with calendar packets).
