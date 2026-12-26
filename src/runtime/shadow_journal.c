@@ -653,8 +653,9 @@ static int append_raw(tb_shadow_journal *j,
   }
   if (!write_all(j->fd, raw, TB_SHADOW_JOURNAL_RECORD_BYTES)) {
     j->blocked = 1;
-    (void)ftruncate(j->fd, (off_t)current);
-    (void)fsync(j->fd);
+    if (ftruncate(j->fd, (off_t)current) == 0) {
+      (void)fsync(j->fd);
+    }
     return 0;
   }
   if (fsync(j->fd) != 0) {

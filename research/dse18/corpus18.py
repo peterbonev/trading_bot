@@ -147,7 +147,7 @@ def model_input(base2580, rows):
     base = np.asarray(base2580, dtype=np.float32)
     if base.ndim != 2 or base.shape[0] != len(rows) or base.shape[1] != DSE17_INPUT or not np.isfinite(base).all():
         raise ValueError("base2580 must be finite [N,2580]")
-    out = np.empty((len(rows), DSE18_INPUT), dtype=np.float32)
+    out = np.zeros((len(rows), DSE18_INPUT), dtype=np.float32)
     out[:, :DSE17_INPUT] = base
     for i, row in enumerate(rows):
         at = DSE17_INPUT

@@ -60,6 +60,8 @@ def main():
     # Versioned model input keeps frozen DSE.17 features as prefix and appends bounded evidence + masks.
     base = np.random.default_rng(18002).normal(size=(len(rows), 2580)).astype(np.float32)
     model_x = model_input(base, rows)
+    state_block = model_x[:, 2580 + 48:2580 + 48 + 5]
+    assert np.all((state_block == 0) | (state_block == 1)) and np.all(state_block.sum(axis=1) == 1)
     assert model_x.dtype == np.float32 and model_x.shape == (len(rows), DSE18_INPUT) and DSE18_INPUT == 2681
     assert np.isfinite(model_x).all() and np.array_equal(model_x[:, :2580], base)
     assert np.array_equal(model_x[:, 2580:2628], first["evidence"])
