@@ -157,12 +157,12 @@ def split_labels(origin, end):
     return split
 
 
-def build(binary, inputs, timezone, out_dir):
+def build(binary, inputs, timezone, out_dir, version=VERSION):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     data = {name: read_bars(path, timezone) for name, path in inputs.items()}
     end = max(max(bars) for bars in data.values())
-    manifest = {"version": VERSION, "research_only": True, "history_minutes": HIST, "future_minutes": FUT,
+    manifest = {"version": version, "research_only": True, "history_minutes": HIST, "future_minutes": FUT,
                 "origin_stride_minutes": STRIDE, "assumed_cost_bps": ASSUMED_COST_BPS,
                 "source_timezone": timezone, "splits": {"0": "train", "1": "validation", "2": "test", "-1": "embargo"},
                 "absent": ["bid/ask spread", "volume", "predictor", "reliability", "11-family class labels",
@@ -171,7 +171,7 @@ def build(binary, inputs, timezone, out_dir):
     for name, bars in data.items():
         arrays, counts = build_instrument(binary, name, bars)
         arrays["split"] = split_labels(arrays["origin"], end)
-        path = out_dir / f"{VERSION}_{name}.npz"
+        path = out_dir / f"{version}_{name}.npz"
         np.savez_compressed(path, **arrays)
         counts["samples"] = len(arrays["origin"])
         counts["samples_by_split"] = {str(k): int((arrays["split"] == k).sum()) for k in (0, 1, 2, -1)}
@@ -191,9 +191,10 @@ def main():
     parser.add_argument("--xauusd", required=True)
     parser.add_argument("--timezone", required=True, help="IANA zone of the CSV timestamps")
     parser.add_argument("--out", required=True)
+    parser.add_argument("--version", default=VERSION, help="corpus version label")
     args = parser.parse_args()
     inputs = {"EURUSD": args.eurusd, "XAUUSD": args.xauusd}
-    print(json.dumps(build(args.extractor, inputs, args.timezone, args.out), indent=1))
+    print(json.dumps(build(args.extractor, inputs, args.timezone, args.out, args.version), indent=1))
 
 
 if __name__ == "__main__":

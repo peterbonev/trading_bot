@@ -125,3 +125,20 @@ Open limitations:
 - No bid/ask, volume, predictor, reliability, 11-family labels or holiday
   calendar. Round-trip cost is assumed (4 bps).
 - Research data only. It does not close DSE.18.3 or lift the production hold.
+
+## 2026-12-27: DSE18-R2, one year of EUR/USD
+
+Same builder and rules as R1 (`--version DSE18-R2`). EUR/USD now covers
+2025-12-22 to 2026-12-19; XAU/USD is unchanged from R1. EUR/USD has 2903
+missing open-session minutes, mostly 25 December and 1 January, which reset the
+history as designed.
+
+| EURUSD split | Samples | PERSISTENT samples | PERSISTENT episodes |
+|---|---|---|---|
+| train | 52894 | 225 | 3 (all February 2026) |
+| validation | 2714 | 0 | 0 |
+| test | 2714 | 120 | 1 (December 2026) |
+
+Four episodes in one year are too few to train and select the
+persistent-collapse path. The current thresholds rarely fire on real EUR/USD.
+Thresholds were not changed, and the XAU/USD H4 limitation above still applies.
