@@ -692,6 +692,11 @@ if(TARGET tb_calendar_observation)
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/train18_test.py")
         add_test(NAME dse18_driver_contracts COMMAND "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/run_train18_test.py")
+        add_executable(corpus18_extract research/dse18/corpus18_extract.c)
+        target_link_libraries(corpus18_extract PRIVATE tb_dse18_evidence)
+        target_compile_options(corpus18_extract PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        add_test(NAME dse18_real_corpus_contracts COMMAND "${Python3_EXECUTABLE}"
+          "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/build_corpus18r_test.py" $<TARGET_FILE:corpus18_extract>)
       else()
         message(STATUS "DSE18 corpus contracts unavailable: Python NumPy missing")
       endif()

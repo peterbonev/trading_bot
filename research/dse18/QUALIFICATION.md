@@ -101,3 +101,27 @@ A zero exit is required before reproducing DSE.17 and running actual DSE.18 mult
 - Holdout seeds 18131-18136 have now been read and are retired. Use fresh seeds for any successor.
 - DSE.18.3 is NOT CLOSED. Joint safety and economic gates: FAIL. Synthetic data only. Production HOLD. No weights committed or activated.
 - Next: provide causal evidence joined to training origins (a new versioned corpus with calendar packets).
+
+## 2026-12-27: DSE18-R1 real-data research corpus
+
+Built with `build_corpus18r.py` from Twelve Data 1-minute EUR/USD and XAU/USD
+candles, 2026-09-20 to 2026-12-19 (vendor timestamps are Australia/Sydney).
+Market data and corpus files are not stored in Git. No missing open-session
+minutes. Closed-market quotes were dropped using the declared New York sessions.
+
+| Instrument | Samples | Train / validation / test | Evidence ready | PERSISTENT |
+|---|---|---|---|---|
+| EURUSD | 15264 | 9836 / 2714 / 2714 | 9984 | 120, all in test |
+| XAUUSD | 11036 | 6936 / 2050 / 2050 | 0 | 0 |
+
+Open limitations:
+
+- XAU/USD never has a valid H4 frame. `ratios.c` needs 11 H4 candles with
+  unbroken wall-clock cadence, which the daily session break prevents. All
+  gold evidence states are UNKNOWN. This needs an owner decision on the native
+  rule; it was not changed here.
+- Train and validation contain no PERSISTENT samples, so this window cannot
+  train or select the persistent-collapse path.
+- No bid/ask, volume, predictor, reliability, 11-family labels or holiday
+  calendar. Round-trip cost is assumed (4 bps).
+- Research data only. It does not close DSE.18.3 or lift the production hold.
