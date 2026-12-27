@@ -143,3 +143,12 @@ history as designed.
 Four episodes in one year are too few to train and select the
 persistent-collapse path. The current thresholds rarely fire on real EUR/USD.
 Thresholds were not changed, and the XAU/USD H4 limitation above still applies.
+
+## 2026-12-27: 2025 history is not usable as it stands
+
+Sample weeks of Twelve Data EUR/USD from January, April, July and October 2025
+have missing minutes inside market hours (10 to 45 per two days), mostly around
+17:00 New York. Each missing minute resets the history by design. The whole of
+January 2025 produced 0 samples. The sampled weeks from 8 December 2025 onward
+have none missing. Downloading 2025 was stopped; gaps were not filled. The
+sampled rows are in `data/raw/extra/EURUSD_2025.csv.gz`.
