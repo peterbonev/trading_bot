@@ -125,7 +125,7 @@ def main():
     args = parser.parse_args()
     key = os.environ.get("TWELVE_DATA_API_KEY")
     if not key:
-        sys.exit("TWELVE_DATA_API_KEY is not set (add it as a repository secret)")
+        sys.exit("TWELVE_DATA_API_KEY is not set (set it in your environment)")
     want = json.loads(Path(args.request).read_text())
     start, end = (dt.date.fromisoformat(want[k]) for k in ("start", "end"))
     left = args.max_requests

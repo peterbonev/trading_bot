@@ -17,8 +17,12 @@ Rebuild:
 
 ## Downloading more history
 
-1. Add the repository secret `TWELVE_DATA_API_KEY`
-   (Settings, Secrets and variables, Actions).
-2. Push `fetch_request.json` in this folder, for example
-   `{"symbols": ["EUR/USD"], "start": "2020-04-08", "end": "2025-12-21"}`.
-   The "Fetch market history" workflow downloads and commits the files.
+This project does not use GitHub Actions. Run the downloader by hand on a
+computer with Python 3, with your own key in `TWELVE_DATA_API_KEY`:
+
+    python3 research/dse18/fetch_history.py --request request.json \
+      --out research/dse18/data/raw
+
+where `request.json` is, for example,
+`{"symbols": ["EUR/USD"], "start": "2020-04-08", "end": "2025-12-21"}`.
+It stops at the daily request limit; run it again the next day to continue.
