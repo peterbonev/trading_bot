@@ -7,6 +7,7 @@ recovered predecessor corpus and is not broker-qualification evidence.
 import argparse
 import csv
 import datetime as dt
+import gzip
 import hashlib
 import itertools
 import json
@@ -49,11 +50,17 @@ def sessions(kind, first, last):
     return [(a, b) for a, b in out if b > first and a < last]
 
 
-def read_bars(path, timezone):
-    """CSV rows 'candle open time,o,h,l,c' -> {completed UTC minute: ohlc}."""
+def read_text(path):
+    opener = gzip.open if str(path).endswith(".gz") else open
+    with opener(path, "rt", newline="") as handle:
+        return handle.read()
+
+
+def read_bars(paths, timezone):
+    """CSV rows 'candle open time,o,h,l,c' -> {completed UTC minute: ohlc}. Plain or .gz files."""
     zone, bars = ZoneInfo(timezone), {}
-    with open(path, newline="") as handle:
-        for row in csv.reader(handle):
+    for path in [paths] if isinstance(paths, (str, Path)) else paths:
+        for row in csv.reader(read_text(path).splitlines()):
             stamp = dt.datetime.fromisoformat(row[0]).replace(tzinfo=zone)
             t = minute(stamp) + 1
             values = tuple(float(x) for x in row[1:5])
@@ -177,7 +184,8 @@ def build(binary, inputs, timezone, out_dir, version=VERSION):
         counts["samples_by_split"] = {str(k): int((arrays["split"] == k).sum()) for k in (0, 1, 2, -1)}
         counts["samples_by_state"] = {str(k): int((arrays["state"] == k).sum()) for k in range(5)}
         counts["samples_evidence_ready"] = int(arrays["evidence_ready"].sum())
-        counts["input_sha256"] = hashlib.sha256(Path(inputs[name]).read_bytes()).hexdigest()
+        files = [inputs[name]] if isinstance(inputs[name], (str, Path)) else inputs[name]
+        counts["input_sha256"] = {Path(f).name: hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files}
         counts["file_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         manifest["instruments"][name] = counts
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
@@ -187,8 +195,8 @@ def build(binary, inputs, timezone, out_dir, version=VERSION):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--extractor", required=True, help="path to the corpus18_extract binary")
-    parser.add_argument("--eurusd", required=True)
-    parser.add_argument("--xauusd", required=True)
+    parser.add_argument("--eurusd", required=True, nargs="+")
+    parser.add_argument("--xauusd", required=True, nargs="+")
     parser.add_argument("--timezone", required=True, help="IANA zone of the CSV timestamps")
     parser.add_argument("--out", required=True)
     parser.add_argument("--version", default=VERSION, help="corpus version label")

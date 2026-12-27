@@ -106,7 +106,8 @@ A zero exit is required before reproducing DSE.17 and running actual DSE.18 mult
 
 Built with `build_corpus18r.py` from Twelve Data 1-minute EUR/USD and XAU/USD
 candles, 2026-09-20 to 2026-12-19 (vendor timestamps are Australia/Sydney).
-Market data and corpus files are not stored in Git. No missing open-session
+Market data and corpus files were first kept out of Git; the owner then asked
+for them to be committed, and they are in `data/` (private repository). No missing open-session
 minutes. Closed-market quotes were dropped using the declared New York sessions.
 
 | Instrument | Samples | Train / validation / test | Evidence ready | PERSISTENT |

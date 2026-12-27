@@ -1,0 +1,35 @@
+name: Fetch market history
+
+# Starts when the request file is pushed, or by hand once this file is on main.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - research/dse18/data/fetch_request.json
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-history
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download candles
+        env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+        run: python3 research/dse18/fetch_history.py --request research/dse18/data/fetch_request.json --out research/dse18/data/raw
+      - name: Commit downloaded files
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research/dse18/data/raw
+          git diff --cached --quiet && exit 0
+          git commit -m "Add downloaded market history"
+          git pull --rebase
+          git push
