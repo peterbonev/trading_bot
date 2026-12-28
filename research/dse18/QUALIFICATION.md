@@ -321,3 +321,9 @@ Test (`risk18_real.py`): frozen method, A fitted on EUR/USDT 2025 and scored
 on real 2023 and 2024; B refitted on real 2023 and scored on 2024. Pass: 95%
 range of the error cut above zero against both the simple model and the three
 existing measures combined. 2025 onwards is not used (seen via other feeds).
+
+Result: not run. 2023 and 2024 give 0 samples. The missing minutes are spread
+out (5094 gaps, 3937 of them a single minute, most frequent just after 17:00
+New York) and the native rules restart history at each one, so 50 contiguous
+H4 bars are never reached. Nothing was filled or scored; 2023-2024 remain
+unseen. Filling needs an owner decision.
