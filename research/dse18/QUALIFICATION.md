@@ -308,3 +308,16 @@ New against combined existing, error cut: 9.1% (6.2 to 12.0) on EURUSDT and
 
 The DSE.18 PERSISTENT state is not a volatility forecaster: 4.6% (EURUSDT) and
 9.6% (EURUSD) of flagged ready origins fell in the busiest tenth.
+
+## 2026-12-28: plan for a fresh test on real EUR/USD 2023-2024 (before scoring)
+
+Owner-supplied M1 candles 2023-2026 (`data/raw_m1_4y/`, UTC, provider not
+stated). No duplicates; 20784 flat in-session candles; missing minutes are
+mostly holidays and are not filled. At 15 and 60 minutes, returns correlate
+0.92-0.98 with EUR/USDT and with the Twelve Data set. Minute for minute they
+match EUR/USDT; the Twelve Data set appears stamped about one minute late.
+
+Test (`risk18_real.py`): frozen method, A fitted on EUR/USDT 2025 and scored
+on real 2023 and 2024; B refitted on real 2023 and scored on 2024. Pass: 95%
+range of the error cut above zero against both the simple model and the three
+existing measures combined. 2025 onwards is not used (seen via other feeds).
