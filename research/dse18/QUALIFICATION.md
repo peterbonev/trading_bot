@@ -388,3 +388,13 @@ frozen test. Not run; gap filling for 2022 awaits the owner's approval.
 
 Owner approved gap filling for 2022, 2026-12-28 (same rule as 2023-2024),
 before scoring.
+
+### Result, 2022 (run once): pass
+
+1495 minutes filled; 59871 origins scored over 239 days. R2 (rank, busiest
+tenth caught): candidate 0.683 (0.858, 56%), previous frozen 0.659 (0.845,
+53%), existing combined 0.598 (0.811, 52%). Error cut of the candidate: 21.1%
+(19.9 to 22.4) against existing combined, 7.0% (6.2 to 8.0) against the
+previous frozen model. Fit on EUR/USDT 2025, so this scores an earlier year
+with a later model; it tests transfer, not forward prediction. Research only:
+no order authority, no trading result, DSE.18.3 stays open. 2022 is now seen.
