@@ -285,3 +285,26 @@ corpus, data looked at before, not a fresh test) cut volatility error by
 
 This is a research forecast result only. It gives no order authority, shows no
 trading profit and does not close DSE.18.3.
+
+## 2026-12-28: volatility shadow log and comparison (`shadow18.py`)
+
+Hash-chained sidecar log, one record per 5-minute origin of recorded candles.
+It does not touch the native shadow journal and has no order authority. There
+are no real native decisions to attach to yet. Existing measures: native M02.9
+ATR(14) and EWMA(0.94) on M1, and the H1 ATR ratio, each fitted to the target
+on 2025. The ATR/EWMA settings are chosen here, not a locked project policy.
+
+| Measure | EURUSDT 2026: R2 / rank / top tenth | real EURUSD 2026 |
+|---|---|---|
+| native ATR M1 | 0.51 / 0.74 / 55% | 0.42 / 0.70 / 46% |
+| native EWMA M1 | 0.49 / 0.72 / 53% | 0.39 / 0.71 / 47% |
+| ATR H1 | 0.18 / 0.44 / 37% | -0.24 / 0.28 / 25% |
+| all existing combined | 0.56 / 0.75 / 56% | 0.47 / 0.72 / 48% |
+| simple (trailing vol, time) | 0.57 / 0.79 / 57% | 0.38 / 0.77 / 53% |
+| new, simple + ratios | 0.60 / 0.80 / 57% | 0.49 / 0.78 / 53% |
+
+New against combined existing, error cut: 9.1% (6.2 to 12.0) on EURUSDT and
+4.1% (1.5 to 6.8) on EURUSD. Both sets had been scored before this comparison.
+
+The DSE.18 PERSISTENT state is not a volatility forecaster: 4.6% (EURUSDT) and
+9.6% (EURUSD) of flagged ready origins fell in the busiest tenth.
