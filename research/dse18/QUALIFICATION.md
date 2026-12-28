@@ -211,3 +211,25 @@ The boundaries were chosen after seeing where the events fall, so results on
 this split are not an unbiased out-of-sample estimate. Two validation events
 are too few to support a model selection claim. EUR/USDT is a stand-in for
 EUR/USD. DSE.18.3 stays open.
+
+## 2026-12-28: full training not run on real data; descriptive veto check
+
+The ten-bank training needs spread, volume, predictor and reliability inputs
+and 11-family class labels. The candle corpora have none, so it was not run.
+The PERSISTENT state is also a model input, so it cannot serve as the label.
+
+`eval_veto18.py` compares the DSE.17 reference trade after CLEAR and
+PERSISTENT origins (ready samples, 4 bps assumed cost, net bps per trade):
+
+| Corpus / split | CLEAR | PERSISTENT | Events |
+|---|---|---|---|
+| R5 EURUSDT train | -4.15 | -3.77 | 7 |
+| R5 EURUSDT validation | -4.29 | -3.80 | 3 (one is a single sample) |
+| R5 EURUSDT test | -4.16 | -3.82 | 2 |
+| R2 EURUSD train | -4.16 | -5.47 | 1 |
+| R2 EURUSD test | -3.16 | -4.62 | 1 |
+
+The reference trade has about zero gross edge after CLEAR origins. EUR/USDT
+shows no sign that it is worse during PERSISTENT. The two real EUR/USD events
+were worse, which is too few to conclude anything. No significance test was
+run; samples overlap and events are few. DSE.18.3 stays open.
