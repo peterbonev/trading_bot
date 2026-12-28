@@ -61,7 +61,7 @@ def load(binary, path, name):
     returns = z["bar_return_bps"].astype(np.float64)
     index, origin = z["bar_index"][keep], z["origin"][keep]
     return {"ratios": x[at], "simple": simple_features(returns, index, origin), "y": targets(returns, index),
-            "split": z["split"][keep], "day": origin // 1440}
+            "split": z["split"][keep], "day": origin // 1440, "origin": origin}
 
 
 def candidates():

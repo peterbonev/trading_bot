@@ -251,3 +251,19 @@ native ratios. Figures are out-of-sample R2 and correlation on the log target.
 
 Ratios did not reliably improve on the simple forecast. Test and R2 EURUSD
 have now been looked at; a revised model needs data not yet seen.
+
+## 2026-12-28: method frozen before the fresh risk test (`risk18_walk.py`)
+
+Walk-forward on April-October 2025, each month forecast from earlier months.
+November-December 2025 not read. Error cut is against the best simple model.
+
+| Variant | Volatility, % (95% range) | Adverse move, % (95% range) |
+|---|---|---|
+| Ratios correct the simple forecast | 1.48 (-1.5 to 5.6) | 0.13 (-0.4 to 0.7) |
+| Same, scale ratios divided by recent volatility | 0.05 (-3.1 to 4.3) | -0.04 (-0.6 to 0.5) |
+
+Frozen: the unscaled correction. Dividing by recent volatility, proposed to
+fix the level error, did not help. Fresh test: fit on all of 2025, score
+January and March-November 2026 once. Pass only if the 95% range of the error
+cut against the frozen benchmark is above zero. February 2026 is excluded
+(same period as data already scored).
