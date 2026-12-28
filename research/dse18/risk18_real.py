@@ -9,13 +9,18 @@ Usage: python risk18_real.py --ratios-bin B --vol-bin B --binance <2025 npz> \\
     --y2023 <npz> --y2024 <npz>
 """
 import argparse
+import csv
+import datetime as dt
+import gzip
 import json
+import sys
 
 import numpy as np
 
 import risk18 as r
 import risk18_walk as w
 import shadow18 as s
+from build_corpus18r import FUT
 
 
 def score(train, test):
@@ -41,13 +46,28 @@ def score(train, test):
     return report
 
 
+def unfilled(data, path):
+    """Drop origins whose next-hour label contains a filled minute."""
+    with gzip.open(path, "rt") as source:
+        added = [int(dt.datetime.fromisoformat(row[0]).replace(tzinfo=dt.timezone.utc).timestamp()) // 60 + 1
+                 for row in csv.reader(source) if row[5] == "1"]
+    added = np.sort(np.array(added, np.int64))
+    keep = np.searchsorted(added, data["origin"] + FUT, "right") == np.searchsorted(added, data["origin"], "right")
+    print(f"{path}: {int(keep.sum())} of {len(keep)} origins have no filled minute in the label hour",
+          file=sys.stderr)
+    return {k: ({t: a[keep] for t, a in v.items()} if k == "y" else v[keep]) for k, v in data.items()}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     for flag in ("--ratios-bin", "--vol-bin", "--binance", "--y2023", "--y2024"):
         parser.add_argument(flag, required=True)
+    for flag in ("--filled2023", "--filled2024"):
+        parser.add_argument(flag, required=True, help="fill18 output the corpus was built from")
     args = parser.parse_args()
     binance = s.table(args, args.binance, "EURUSDT")
-    real = {year: s.table(args, path, "EURUSD") for year, path in ((2023, args.y2023), (2024, args.y2024))}
+    real = {year: unfilled(s.table(args, path, "EURUSD"), source)
+            for year, path, source in ((2023, args.y2023, args.filled2023), (2024, args.y2024, args.filled2024))}
     print(json.dumps({"A_frozen_on_binance_2025": {str(y): score(binance, d) for y, d in real.items()},
                       "B_refit_on_real_2023": {"2024": score(real[2023], real[2024])}}, indent=1))
 

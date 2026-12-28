@@ -327,3 +327,9 @@ out (5094 gaps, 3937 of them a single minute, most frequent just after 17:00
 New York) and the native rules restart history at each one, so 50 contiguous
 H4 bars are never reached. Nothing was filled or scored; 2023-2024 remain
 unseen. Filling needs an owner decision.
+
+Owner decision, 2026-12-28 (before scoring): fill in-session gaps of up to 10
+minutes with flat candles at the previous close, in a separate marked copy of
+2023-2024 (`fill18.py`, `data/filled_m1/`), for this research test only. No
+origin whose next-hour label holds a filled minute is scored or fitted. Native
+rules, pass mark and method are unchanged.
