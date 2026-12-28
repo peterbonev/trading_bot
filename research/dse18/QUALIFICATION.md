@@ -385,3 +385,6 @@ model.
 2022 EUR/USD M1 received 2026-12-28 (same owner source): 372879 candles, 1518
 missing in-session minutes, 0 samples unfilled. `risk18_fresh22.py` is the
 frozen test. Not run; gap filling for 2022 awaits the owner's approval.
+
+Owner approved gap filling for 2022, 2026-12-28 (same rule as 2023-2024),
+before scoring.
