@@ -173,21 +173,30 @@ def build_instrument(binary, name, bars):
     return out, counts
 
 
-def split_labels(origin, end):
+def split_labels(origin, end, starts=None):
     """0 train, 1 validation, 2 test, -1 embargo (label window crosses a boundary)."""
-    test = end - SPLIT_DAYS["test"] * 1440
-    validation = test - SPLIT_DAYS["validation"] * 1440
+    if starts:
+        validation, test = starts
+        if not validation < test <= end:
+            raise ValueError("need validation start < test start <= last candle")
+    else:
+        test = end - SPLIT_DAYS["test"] * 1440
+        validation = test - SPLIT_DAYS["validation"] * 1440
     split = np.where(origin >= test, 2, np.where(origin >= validation, 1, 0)).astype(np.int8)
     for edge in (validation, test):
         split[(origin < edge) & (origin + FUT >= edge)] = -1
     return split
 
 
-def build(binary, inputs, timezone, out_dir, version=VERSION):
+def build(binary, inputs, timezone, out_dir, version=VERSION, split_dates=None):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     data = {name: read_bars(path, timezone) for name, path in inputs.items()}
     end = max(max(bars) for bars in data.values())
+    starts = None
+    if split_dates:
+        starts = [int(dt.datetime.strptime(day, "%Y-%m-%d").replace(tzinfo=dt.timezone.utc).timestamp()) // 60
+                  for day in split_dates]
     manifest = {"version": version, "research_only": True, "history_minutes": HIST, "future_minutes": FUT,
                 "origin_stride_minutes": STRIDE, "assumed_cost_bps": ASSUMED_COST_BPS,
                 "source_timezone": timezone, "splits": {"0": "train", "1": "validation", "2": "test", "-1": "embargo"},
@@ -196,7 +205,7 @@ def build(binary, inputs, timezone, out_dir, version=VERSION):
                 "instruments": {}}
     for name, bars in data.items():
         arrays, counts = build_instrument(binary, name, bars)
-        arrays["split"] = split_labels(arrays["origin"], end)
+        arrays["split"] = split_labels(arrays["origin"], end, starts)
         path = out_dir / f"{version}_{name}.npz"
         np.savez_compressed(path, **arrays)
         counts["samples"] = len(arrays["origin"])
@@ -207,6 +216,8 @@ def build(binary, inputs, timezone, out_dir, version=VERSION):
         counts["input_sha256"] = {Path(f).name: hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in files}
         counts["file_sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
         manifest["instruments"][name] = counts
+    if split_dates:
+        manifest["split_start_utc"] = {"validation": split_dates[0], "test": split_dates[1]}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
     return manifest
 
@@ -220,12 +231,14 @@ def main():
     parser.add_argument("--timezone", required=True, help="IANA zone of the CSV timestamps")
     parser.add_argument("--out", required=True)
     parser.add_argument("--version", default=VERSION, help="corpus version label")
+    parser.add_argument("--split-starts", nargs=2, metavar=("VALIDATION", "TEST"),
+                        help="UTC dates (YYYY-MM-DD) where validation and test begin")
     args = parser.parse_args()
     inputs = {"EURUSD": args.eurusd, "XAUUSD": args.xauusd, "EURUSDT": args.eurusdt}
     inputs = {name: files for name, files in inputs.items() if files}
     if not inputs:
         parser.error("give at least one instrument input")
-    print(json.dumps(build(args.extractor, inputs, args.timezone, args.out, args.version), indent=1))
+    print(json.dumps(build(args.extractor, inputs, args.timezone, args.out, args.version, args.split_starts), indent=1))
 
 
 if __name__ == "__main__":

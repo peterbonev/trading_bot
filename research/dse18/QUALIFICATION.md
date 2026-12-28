@@ -196,3 +196,18 @@ clusters (plus one single sample): 6-7 Feb, 21 Mar, 25-28 Mar, 1-2 Apr,
 The unchanged split rule (last 14 days test, the 14 before validation) leaves
 validation with no PERSISTENT episode and test with one day (19 Dec). This
 corpus cannot select a model. The split rule has not been changed.
+
+## 2026-12-28: DSE18-R5-EURUSDT, calendar-block split (owner approved)
+
+Same data and samples as R4. Validation starts 2025-07-01, test 2025-11-01.
+
+| Split | Samples | PERSISTENT | Separate events |
+|---|---|---|---|
+| train | 32460 | 1024 | 7 |
+| validation | 23970 | 236 | 2, plus one single sample |
+| test | 11661 | 199 | 3 |
+
+The boundaries were chosen after seeing where the events fall, so results on
+this split are not an unbiased out-of-sample estimate. Two validation events
+are too few to support a model selection claim. EUR/USDT is a stand-in for
+EUR/USD. DSE.18.3 stays open.

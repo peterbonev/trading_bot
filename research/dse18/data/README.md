@@ -11,6 +11,9 @@ share it; the provider's terms limit redistribution.
   research/dse18/data/raw_binance/EURUSDT-1m-2025-0[123].zip --timezone UTC`. A stand-in, not EUR/USD.
 - `corpus_eurusdt_2025/`: DSE18-R4-EURUSDT, all of 2025, built with `--eurusdt
   research/dse18/data/raw_binance/EURUSDT-1m-2025-*.zip --timezone UTC`. Same stand-in.
+- `corpus_eurusdt_2025_blocks/`: DSE18-R5-EURUSDT, the R4 inputs with
+  `--split-starts 2025-07-01 2025-11-01` (train Jan-Jun, validation Jul-Oct,
+  test Nov-Dec).
 - `corpus/`: DSE18-R2 arrays and manifest (see `../QUALIFICATION.md`).
 
 Rebuild:

@@ -53,6 +53,20 @@ def main():
         if (split == earlier).any() and (split == later).any():
             assert out["origin"][split == earlier].max() + b.FUT < out["origin"][split == later].min()
 
+    # Explicit split start times: same order and embargo rule.
+    low, high = int(out["origin"][len(out["origin"]) // 3]), int(out["origin"][2 * len(out["origin"]) // 3])
+    split = b.split_labels(out["origin"], end, (low, high))
+    assert set(split.tolist()) == {-1, 0, 1, 2}
+    for label, first, limit in ((0, 0, low), (1, low, high), (2, high, end + 1)):
+        kept = out["origin"][split == label]
+        assert kept.min() >= first and kept.max() + (b.FUT if label < 2 else 0) < limit
+    try:
+        b.split_labels(out["origin"], end, (high, low))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("reversed split starts accepted")
+
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "bars.csv"
         path.write_text("2026-10-05 09:00:00,1,2,0.5,1.5\n")
