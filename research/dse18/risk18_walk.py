@@ -122,6 +122,9 @@ def main():
         fresh = r.load(args.extractor, args.fresh, "EURUSDT")
         if fresh["origin"].min() <= data["origin"].max():
             parser.error("fresh data must start after the 2025 corpus ends")
+        # February 2026 shares its period with data already scored: history only.
+        unseen = month_of(fresh["day"]) != 2
+        fresh = {k: ({t: a[unseen] for t, a in v.items()} if k == "y" else v[unseen]) for k, v in fresh.items()}
         print(json.dumps(fresh_test(data, fresh), indent=1))
         return
     keep = month_of(data["day"]) < END_MONTH
