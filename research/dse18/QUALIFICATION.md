@@ -350,3 +350,34 @@ EUR/USDT 2025 did not beat the existing measures on real 2024. Refitting on
 the previous year of the same feed did. In B the existing measures were also
 recalibrated on 2023. Results hold for gap-filled data and complete hours only.
 2023-2024 are now seen.
+
+## 2026-12-28: why the ratios missed on 2024, and a tighter version (development)
+
+All data below had been scored before. `ratio_diagnose.py`, `ratio_tighten.py`.
+
+Level: mean log volatility was 2.27 (EUR/USDT 2025) against 1.89 (EUR/USD
+2024); 1st percentiles 1.67 and 0.99. Trees cannot predict below the training
+range, so `simple_trees` fell to R2 0.46 on 2024. The ATR ratios and H4
+moving-average pairs shifted most between those sets.
+
+Groups, on the ridge base: the move-size fields (ATR, band width, bar range,
+velocity, acceleration, volatility change) alone gave as much as all 55 fields
+in three of four cases and nearly as much in the fourth. Removing them cost the
+most in all four.
+
+R2 (train to test):
+
+| Version | B25-R23 | B25-R24 | R23-R24 | B25-B26 |
+|---|---|---|---|---|
+| frozen, all ratios | 0.610 | 0.584 | 0.665 | 0.597 |
+| move-size ratios only | 0.617 | 0.591 | 0.664 | 0.601 |
+| log size ratios in linear base + trees | 0.652 | 0.647 | 0.690 | 0.625 |
+| existing combined | 0.567 | 0.591 | 0.561 | 0.557 |
+
+Candidate: `log_size_linear_plus_trees` (ridge on the simple features and the
+logs of ATR, band width, range and volatility change on six frames; trees on
+simple features plus the six move-size fields correct it). Picked from seven
+versions on seen data, so these figures are optimistic. It is frozen for one
+test on unseen data: fit on EUR/USDT 2025, pass if the 95% range of the error
+cut is above zero against both existing combined and the previously frozen
+model.
