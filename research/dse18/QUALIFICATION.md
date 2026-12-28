@@ -93,3 +93,308 @@ python3 research/dse18/recover18.py --artifact-dir <authorized-artifact-director
 ```
 
 A zero exit is required before reproducing DSE.17 and running actual DSE.18 multi-seed training. If the artifacts remain unavailable, retain the DSE gates as `HOLD` and continue independent M02/M03 native feature, strategy-ontology, and HF-X/HyperROOT work without claiming DSE closure.
+
+## 2026-12-26 addendum: recovery and baseline training
+
+- Predecessor inputs recovered: DSE.16 and DSE.8 ZIPs match their pinned hashes; DSE.17 manifest 56/56; the ten DSE.7 corpus files were rebuilt byte-identical with `rebuild_dse7.py` (standard zlib 1.3.1). `recover18.py` now accepts those ten files (`ok_by_content`) when the original DSE.7 ZIP is absent and exits 0.
+- `run_train18.py` ran the ten banks with three seeds. The recovered corpora have no causal calendar packets, so the evidence block was UNKNOWN with an empty mask: this is a 2681-input BASELINE only.
+- Holdout seeds 18131-18136 have now been read and are retired. Use fresh seeds for any successor.
+- DSE.18.3 is NOT CLOSED. Joint safety and economic gates: FAIL. Synthetic data only. Production HOLD. No weights committed or activated.
+- Next: provide causal evidence joined to training origins (a new versioned corpus with calendar packets).
+
+## 2026-12-27: DSE18-R1 real-data research corpus
+
+Built with `build_corpus18r.py` from Twelve Data 1-minute EUR/USD and XAU/USD
+candles, 2026-09-20 to 2026-12-19 (vendor timestamps are Australia/Sydney).
+Market data and corpus files were first kept out of Git; the owner then asked
+for them to be committed, and they are in `data/` (private repository). No missing open-session
+minutes. Closed-market quotes were dropped using the declared New York sessions.
+
+| Instrument | Samples | Train / validation / test | Evidence ready | PERSISTENT |
+|---|---|---|---|---|
+| EURUSD | 15264 | 9836 / 2714 / 2714 | 9984 | 120, all in test |
+| XAUUSD | 11036 | 6936 / 2050 / 2050 | 0 | 0 |
+
+Open limitations:
+
+- XAU/USD never has a valid H4 frame. `ratios.c` needs 11 H4 candles with
+  unbroken wall-clock cadence, which the daily session break prevents. All
+  gold evidence states are UNKNOWN. This needs an owner decision on the native
+  rule; it was not changed here.
+- Train and validation contain no PERSISTENT samples, so this window cannot
+  train or select the persistent-collapse path.
+- No bid/ask, volume, predictor, reliability, 11-family labels or holiday
+  calendar. Round-trip cost is assumed (4 bps).
+- Research data only. It does not close DSE.18.3 or lift the production hold.
+
+## 2026-12-27: DSE18-R2, one year of EUR/USD
+
+Same builder and rules as R1 (`--version DSE18-R2`). EUR/USD now covers
+2025-12-22 to 2026-12-19; XAU/USD is unchanged from R1. EUR/USD has 2903
+missing open-session minutes, mostly 25 December and 1 January, which reset the
+history as designed.
+
+| EURUSD split | Samples | PERSISTENT samples | PERSISTENT episodes |
+|---|---|---|---|
+| train | 52894 | 225 | 3 (all February 2026) |
+| validation | 2714 | 0 | 0 |
+| test | 2714 | 120 | 1 (December 2026) |
+
+Four episodes in one year are too few to train and select the
+persistent-collapse path. The current thresholds rarely fire on real EUR/USD.
+Thresholds were not changed, and the XAU/USD H4 limitation above still applies.
+
+## 2026-12-27: 2025 history is not usable as it stands
+
+Sample weeks of Twelve Data EUR/USD from January, April, July and October 2025
+have missing minutes inside market hours (10 to 45 per two days), mostly around
+17:00 New York. Each missing minute resets the history by design. The whole of
+January 2025 produced 0 samples. The sampled weeks from 8 December 2025 onward
+have none missing. Downloading 2025 was stopped; gaps were not filled. The
+sampled rows are in `data/raw/extra/EURUSD_2025.csv.gz`.
+
+## 2026-12-28: DSE18-R3-EURUSDT (Binance spot, stand-in)
+
+Binance 1-minute klines, January to March 2025, UTC. Kept separate from the
+EUR/USD corpora. FX market hours; weekend rows dropped. No missing minutes;
+24 minutes had no trades.
+
+| Split | Samples | Evidence ready | PERSISTENT samples | Episodes |
+|---|---|---|---|---|
+| train | 9583 | 5938 | 118 | 4 (February 6-7) |
+| validation | 2690 | 1677 | 0 | 0 |
+| test | 2679 | 1679 | 464 | 11 (March 21-28) |
+
+15 episodes in three months, against 4 in one year of EUR/USD. Not shown to be
+comparable: this is EUR against Tether, and its 0.0001 price step is about the
+size of a typical one-minute move, which may change the ratios. Compare an
+overlapping month with EUR/USD before using it for training. No bid/ask; volume
+is in the source files but not used.
+
+## 2026-12-28: EUR/USDT compared with EUR/USD, February 2026
+
+Both built from February 2026 only, same rules
+(`data/raw_binance/compare/`). 1138 common evidence-ready samples.
+
+- PERSISTENT samples: 232 EURUSDT, 217 EURUSD, 183 in both.
+- Same evidence state on 82.5% of samples.
+- Return correlation: 0.33 at 1 minute, 0.85 at 15, 0.89 at 60. Price gap
+  median 0 bps, 99th percentile 20.6 bps.
+- All PERSISTENT episodes of both fall on 26-27 February: one market event.
+
+So EUR/USDT agreed well on this one event. One event is not enough to
+establish equivalence. Episode counts in R2 and R3 are clustered and overstate
+the number of independent events.
+
+## 2026-12-28: DSE18-R4-EURUSDT, all of 2025
+
+12 Binance monthly zips, no missing minutes. 68103 samples, 42499
+evidence-ready, 1459 PERSISTENT. PERSISTENT dates fall in about 12 separate
+clusters (plus one single sample): 6-7 Feb, 21 Mar, 25-28 Mar, 1-2 Apr,
+30 Apr-1 May, 15-16 May, 18 Jun, 17-18 Jul, 16 Oct, 19 Nov, 21 Nov, 19 Dec.
+
+The unchanged split rule (last 14 days test, the 14 before validation) leaves
+validation with no PERSISTENT episode and test with one day (19 Dec). This
+corpus cannot select a model. The split rule has not been changed.
+
+## 2026-12-28: DSE18-R5-EURUSDT, calendar-block split (owner approved)
+
+Same data and samples as R4. Validation starts 2025-07-01, test 2025-11-01.
+
+| Split | Samples | PERSISTENT | Separate events |
+|---|---|---|---|
+| train | 32460 | 1024 | 7 |
+| validation | 23970 | 236 | 2, plus one single sample |
+| test | 11661 | 199 | 3 |
+
+The boundaries were chosen after seeing where the events fall, so results on
+this split are not an unbiased out-of-sample estimate. Two validation events
+are too few to support a model selection claim. EUR/USDT is a stand-in for
+EUR/USD. DSE.18.3 stays open.
+
+## 2026-12-28: full training not run on real data; descriptive veto check
+
+The ten-bank training needs spread, volume, predictor and reliability inputs
+and 11-family class labels. The candle corpora have none, so it was not run.
+The PERSISTENT state is also a model input, so it cannot serve as the label.
+
+`eval_veto18.py` compares the DSE.17 reference trade after CLEAR and
+PERSISTENT origins (ready samples, 4 bps assumed cost, net bps per trade):
+
+| Corpus / split | CLEAR | PERSISTENT | Events |
+|---|---|---|---|
+| R5 EURUSDT train | -4.15 | -3.77 | 7 |
+| R5 EURUSDT validation | -4.29 | -3.80 | 3 (one is a single sample) |
+| R5 EURUSDT test | -4.16 | -3.82 | 2 |
+| R2 EURUSD train | -4.16 | -5.47 | 1 |
+| R2 EURUSD test | -3.16 | -4.62 | 1 |
+
+The reference trade has about zero gross edge after CLEAR origins. EUR/USDT
+shows no sign that it is worse during PERSISTENT. The two real EUR/USD events
+were worse, which is too few to conclude anything. No significance test was
+run; samples overlap and events are few. DSE.18.3 stays open.
+
+## 2026-12-28: next-hour risk from deterministic ratios (`risk18.py`)
+
+Fit on R5 EURUSDT train, model picked on validation. "Simple" uses trailing
+volatility (5 to 960 minutes), time of day and weekday. "Both" adds the 6x55
+native ratios. Figures are out-of-sample R2 and correlation on the log target.
+
+| Target / set | Simple | Simple + ratios | Error cut by ratios, 95% range |
+|---|---|---|---|
+| Volatility, validation | 0.489 / 0.72 | 0.491 / 0.73 | -3.2% to 4.1% |
+| Volatility, test | 0.325 / 0.66 | 0.217 / 0.69 | -24.2% to -8.9% |
+| Volatility, real EURUSD (R2) | 0.270 / 0.72 | 0.062 / 0.72 | -31.6% to -25.6% |
+| Adverse move, validation | 0.029 / 0.20 | 0.035 / 0.20 | -0.1% to 1.3% |
+| Adverse move, test | 0.020 / 0.20 | 0.031 / 0.21 | 0.2% to 2.1% |
+| Adverse move, real EURUSD (R2) | 0.063 / 0.26 | 0.061 / 0.26 | -0.8% to 0.3% |
+
+Ratios did not reliably improve on the simple forecast. Test and R2 EURUSD
+have now been looked at; a revised model needs data not yet seen.
+
+## 2026-12-28: method frozen before the fresh risk test (`risk18_walk.py`)
+
+Walk-forward on April-October 2025, each month forecast from earlier months.
+November-December 2025 not read. Error cut is against the best simple model.
+
+| Variant | Volatility, % (95% range) | Adverse move, % (95% range) |
+|---|---|---|
+| Ratios correct the simple forecast | 1.48 (-1.5 to 5.6) | 0.13 (-0.4 to 0.7) |
+| Same, scale ratios divided by recent volatility | 0.05 (-3.1 to 4.3) | -0.04 (-0.6 to 0.5) |
+
+Frozen: the unscaled correction. Dividing by recent volatility, proposed to
+fix the level error, did not help. Fresh test: fit on all of 2025, score
+January and March-November 2026 once. Pass only if the 95% range of the error
+cut against the frozen benchmark is above zero. February 2026 is excluded
+(same period as data already scored).
+
+## 2026-12-28: fresh risk test on 2026, run once: both targets pass
+
+Fit on all of 2025, scored on EUR/USDT January and March-November 2026
+(56383 samples) with the frozen method.
+
+| Target | R2 simple | R2 with ratios | Error cut, % (95% range) |
+|---|---|---|---|
+| Volatility | 0.565 | 0.597 | 7.4 (2.3 to 14.4) |
+| Adverse move | 0.079 | 0.082 | 0.36 (0.02 to 0.70) |
+
+Descriptive, after the test: volatility error fell in 8 of 10 months (March
+-0.5%, November -15.1%). The same frozen model on real EUR/USD 2026 (R2
+corpus, data looked at before, not a fresh test) cut volatility error by
+17.6% (14.6 to 20.8) and adverse-move error by 1.5% (1.1 to 1.9).
+
+This is a research forecast result only. It gives no order authority, shows no
+trading profit and does not close DSE.18.3.
+
+## 2026-12-28: volatility shadow log and comparison (`shadow18.py`)
+
+Hash-chained sidecar log, one record per 5-minute origin of recorded candles.
+It does not touch the native shadow journal and has no order authority. There
+are no real native decisions to attach to yet. Existing measures: native M02.9
+ATR(14) and EWMA(0.94) on M1, and the H1 ATR ratio, each fitted to the target
+on 2025. The ATR/EWMA settings are chosen here, not a locked project policy.
+
+| Measure | EURUSDT 2026: R2 / rank / top tenth | real EURUSD 2026 |
+|---|---|---|
+| native ATR M1 | 0.51 / 0.74 / 55% | 0.42 / 0.70 / 46% |
+| native EWMA M1 | 0.49 / 0.72 / 53% | 0.39 / 0.71 / 47% |
+| ATR H1 | 0.18 / 0.44 / 37% | -0.24 / 0.28 / 25% |
+| all existing combined | 0.56 / 0.75 / 56% | 0.47 / 0.72 / 48% |
+| simple (trailing vol, time) | 0.57 / 0.79 / 57% | 0.38 / 0.77 / 53% |
+| new, simple + ratios | 0.60 / 0.80 / 57% | 0.49 / 0.78 / 53% |
+
+New against combined existing, error cut: 9.1% (6.2 to 12.0) on EURUSDT and
+4.1% (1.5 to 6.8) on EURUSD. Both sets had been scored before this comparison.
+
+The DSE.18 PERSISTENT state is not a volatility forecaster: 4.6% (EURUSDT) and
+9.6% (EURUSD) of flagged ready origins fell in the busiest tenth.
+
+## 2026-12-28: plan for a fresh test on real EUR/USD 2023-2024 (before scoring)
+
+Owner-supplied M1 candles 2023-2026 (`data/raw_m1_4y/`, UTC, provider not
+stated). No duplicates; 20784 flat in-session candles; missing minutes are
+mostly holidays and are not filled. At 15 and 60 minutes, returns correlate
+0.92-0.98 with EUR/USDT and with the Twelve Data set. Minute for minute they
+match EUR/USDT; the Twelve Data set appears stamped about one minute late.
+
+Test (`risk18_real.py`): frozen method, A fitted on EUR/USDT 2025 and scored
+on real 2023 and 2024; B refitted on real 2023 and scored on 2024. Pass: 95%
+range of the error cut above zero against both the simple model and the three
+existing measures combined. 2025 onwards is not used (seen via other feeds).
+
+Result: not run. 2023 and 2024 give 0 samples. The missing minutes are spread
+out (5094 gaps, 3937 of them a single minute, most frequent just after 17:00
+New York) and the native rules restart history at each one, so 50 contiguous
+H4 bars are never reached. Nothing was filled or scored; 2023-2024 remain
+unseen. Filling needs an owner decision.
+
+Owner decision, 2026-12-28 (before scoring): fill in-session gaps of up to 10
+minutes with flat candles at the previous close, in a separate marked copy of
+2023-2024 (`fill18.py`, `data/filled_m1/`), for this research test only. No
+origin whose next-hour label holds a filled minute is scored or fitted. Native
+rules, pass mark and method are unchanged.
+
+### Result (run once)
+
+2214 (2023) and 2110 (2024) minutes filled; 46554 and 58973 origins scored.
+Error cut of new forecast, % (95% range):
+
+| Case | vs simple | vs existing combined | R2 new / simple / existing | Pass |
+|---|---|---|---|---|
+| A, 2023 | 2.7 (1.2 to 4.2) | 10.0 (8.4 to 11.8) | 0.61 / 0.60 / 0.57 | yes |
+| A, 2024 | 22.5 (20.0 to 25.1) | -1.6 (-3.3 to -0.0) | 0.58 / 0.46 / 0.59 | no |
+| B, 2024 | 3.7 (2.0 to 5.5) | 23.6 (20.8 to 26.1) | 0.66 / 0.65 / 0.56 | yes |
+
+Ratios added to the simple model in all three cases. The model frozen on
+EUR/USDT 2025 did not beat the existing measures on real 2024. Refitting on
+the previous year of the same feed did. In B the existing measures were also
+recalibrated on 2023. Results hold for gap-filled data and complete hours only.
+2023-2024 are now seen.
+
+## 2026-12-28: why the ratios missed on 2024, and a tighter version (development)
+
+All data below had been scored before. `ratio_diagnose.py`, `ratio_tighten.py`.
+
+Level: mean log volatility was 2.27 (EUR/USDT 2025) against 1.89 (EUR/USD
+2024); 1st percentiles 1.67 and 0.99. Trees cannot predict below the training
+range, so `simple_trees` fell to R2 0.46 on 2024. The ATR ratios and H4
+moving-average pairs shifted most between those sets.
+
+Groups, on the ridge base: the move-size fields (ATR, band width, bar range,
+velocity, acceleration, volatility change) alone gave as much as all 55 fields
+in three of four cases and nearly as much in the fourth. Removing them cost the
+most in all four.
+
+R2 (train to test):
+
+| Version | B25-R23 | B25-R24 | R23-R24 | B25-B26 |
+|---|---|---|---|---|
+| frozen, all ratios | 0.610 | 0.584 | 0.665 | 0.597 |
+| move-size ratios only | 0.617 | 0.591 | 0.664 | 0.601 |
+| log size ratios in linear base + trees | 0.652 | 0.647 | 0.690 | 0.625 |
+| existing combined | 0.567 | 0.591 | 0.561 | 0.557 |
+
+Candidate: `log_size_linear_plus_trees` (ridge on the simple features and the
+logs of ATR, band width, range and volatility change on six frames; trees on
+simple features plus the six move-size fields correct it). Picked from seven
+versions on seen data, so these figures are optimistic. It is frozen for one
+test on unseen data: fit on EUR/USDT 2025, pass if the 95% range of the error
+cut is above zero against both existing combined and the previously frozen
+model.
+
+2022 EUR/USD M1 received 2026-12-28 (same owner source): 372879 candles, 1518
+missing in-session minutes, 0 samples unfilled. `risk18_fresh22.py` is the
+frozen test. Not run; gap filling for 2022 awaits the owner's approval.
+
+Owner approved gap filling for 2022, 2026-12-28 (same rule as 2023-2024),
+before scoring.
+
+### Result, 2022 (run once): pass
+
+1495 minutes filled; 59871 origins scored over 239 days. R2 (rank, busiest
+tenth caught): candidate 0.683 (0.858, 56%), previous frozen 0.659 (0.845,
+53%), existing combined 0.598 (0.811, 52%). Error cut of the candidate: 21.1%
+(19.9 to 22.4) against existing combined, 7.0% (6.2 to 8.0) against the
+previous frozen model. Fit on EUR/USDT 2025, so this scores an earlier year
+with a later model; it tests transfer, not forward prediction. Research only:
+no order authority, no trading result, DSE.18.3 stays open. 2022 is now seen.

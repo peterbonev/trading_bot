@@ -1,0 +1,74 @@
+{
+ "version": "DSE18-R2",
+ "research_only": true,
+ "history_minutes": 960,
+ "future_minutes": 60,
+ "origin_stride_minutes": 5,
+ "assumed_cost_bps": 4.0,
+ "source_timezone": "Australia/Sydney",
+ "splits": {
+  "0": "train",
+  "1": "validation",
+  "2": "test",
+  "-1": "embargo"
+ },
+ "absent": [
+  "bid/ask spread",
+  "volume",
+  "predictor",
+  "reliability",
+  "11-family class labels",
+  "holiday calendar"
+ ],
+ "instruments": {
+  "EURUSD": {
+   "bars_in_session": 371497,
+   "bars_dropped_closed_market": 89645,
+   "bars_missing_in_open_sessions": 2903,
+   "samples": 58322,
+   "samples_by_split": {
+    "0": 52894,
+    "1": 2714,
+    "2": 2714,
+    "-1": 0
+   },
+   "samples_by_state": {
+    "0": 35139,
+    "1": 22832,
+    "2": 6,
+    "3": 345,
+    "4": 0
+   },
+   "samples_evidence_ready": 37524,
+   "input_sha256": {
+    "EURUSD_2025.csv.gz": "0b730c4d27018e833af934b8056d0d199a54d6438b39fcc18624bff9624cc258",
+    "EURUSD_2026.csv.gz": "4b5fe4179568b61a5978bbea8c572ed6c6f55a0382898d4dbdac1586478d8c88"
+   },
+   "file_sha256": "08f09fe743f3895cebc5696f1f7bc50b59550059148d6b5241116b4871a8930f"
+  },
+  "XAUUSD": {
+   "bars_in_session": 89700,
+   "bars_dropped_closed_market": 41279,
+   "bars_missing_in_open_sessions": 0,
+   "samples": 11036,
+   "samples_by_split": {
+    "0": 6936,
+    "1": 2050,
+    "2": 2050,
+    "-1": 0
+   },
+   "samples_by_state": {
+    "0": 11036,
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0
+   },
+   "samples_evidence_ready": 0,
+   "input_sha256": {
+    "XAUUSD_2026.csv.gz": "72b3215723b1bdeef11d4007665a110ebd3741f2e8176d14c7a661464cde255e"
+   },
+   "file_sha256": "b9e04e5e720532fcef38601011a6f1e5b45448f1d5eafa33fe73d07230fd629a"
+  }
+ }
+}

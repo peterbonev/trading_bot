@@ -1,0 +1,59 @@
+{
+ "version": "DSE18-R6-EURUSDT",
+ "research_only": true,
+ "history_minutes": 960,
+ "future_minutes": 60,
+ "origin_stride_minutes": 5,
+ "assumed_cost_bps": 4.0,
+ "source_timezone": "UTC",
+ "splits": {
+  "0": "train",
+  "1": "validation",
+  "2": "test",
+  "-1": "embargo"
+ },
+ "absent": [
+  "bid/ask spread",
+  "volume",
+  "predictor",
+  "reliability",
+  "11-family class labels",
+  "holiday calendar"
+ ],
+ "instruments": {
+  "EURUSDT": {
+   "bars_in_session": 342720,
+   "bars_dropped_closed_market": 138240,
+   "bars_missing_in_open_sessions": 0,
+   "samples": 61811,
+   "samples_by_split": {
+    "0": 56382,
+    "1": 2702,
+    "2": 2703,
+    "-1": 24
+   },
+   "samples_by_state": {
+    "0": 39350,
+    "1": 20931,
+    "2": 11,
+    "3": 1510,
+    "4": 9
+   },
+   "samples_evidence_ready": 36777,
+   "input_sha256": {
+    "EURUSDT-1m-2026-01.zip": "d55213d5304e93f39caada929817389d7f911b351b193531ce32ba21d37a182e",
+    "EURUSDT-1m-2026-03.zip": "318db31cbca8dc0230da0306689cc7e563c28e9479a63ac746e18a5fa5661982",
+    "EURUSDT-1m-2026-04.zip": "e9be9ba070440967da7046f83383aa257692c32c218f41d7c66b7dfcd70f8588",
+    "EURUSDT-1m-2026-05.zip": "78ed80f4180724d394cc392b2837fe8b02e7d7274f4d8ed554391e70a8035d17",
+    "EURUSDT-1m-2026-06.zip": "56c6ef60e457ff3852900f4c7b53929ef553c00ff5a70f8e03fa6ffbd1e6199b",
+    "EURUSDT-1m-2026-07.zip": "925aee499d113825a14d0cd7a6c721f65cd6b3b0f7d62ab59d8b8673fb03980b",
+    "EURUSDT-1m-2026-08.zip": "13dc9b0811ed86d722857746d50358b5edca6a9d06675e35e3bef09b59f7153e",
+    "EURUSDT-1m-2026-09.zip": "168836d872a7aeca3811e2601e0ea584a13b49ec6404f4a0ec036f5b91853dd8",
+    "EURUSDT-1m-2026-10.zip": "94f49d68cb1cff562ac3a03af6d68e645f32774792cd06773c2c60352447f141",
+    "EURUSDT-1m-2026-11.zip": "7c483bb25ad9d9c2c28a379b9a0f003b0de130f89d38144747343da99dd56778",
+    "EURUSDT-1m-2026-02.zip": "7e536d3c17fbf19849a4611ba2000f99c674667de0441b568b6d91612a88b2f6"
+   },
+   "file_sha256": "2e6720b0c9ee90486badb3fa17dd764477bf34923905e23c9f33bb646fe75bcf"
+  }
+ }
+}

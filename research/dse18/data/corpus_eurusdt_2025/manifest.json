@@ -1,0 +1,60 @@
+{
+ "version": "DSE18-R4-EURUSDT",
+ "research_only": true,
+ "history_minutes": 960,
+ "future_minutes": 60,
+ "origin_stride_minutes": 5,
+ "assumed_cost_bps": 4.0,
+ "source_timezone": "UTC",
+ "splits": {
+  "0": "train",
+  "1": "validation",
+  "2": "test",
+  "-1": "embargo"
+ },
+ "absent": [
+  "bid/ask spread",
+  "volume",
+  "predictor",
+  "reliability",
+  "11-family class labels",
+  "holiday calendar"
+ ],
+ "instruments": {
+  "EURUSDT": {
+   "bars_in_session": 375840,
+   "bars_dropped_closed_market": 149760,
+   "bars_missing_in_open_sessions": 0,
+   "samples": 68103,
+   "samples_by_split": {
+    "0": 62674,
+    "1": 2702,
+    "2": 2703,
+    "-1": 24
+   },
+   "samples_by_state": {
+    "0": 42711,
+    "1": 23901,
+    "2": 19,
+    "3": 1459,
+    "4": 13
+   },
+   "samples_evidence_ready": 42499,
+   "input_sha256": {
+    "EURUSDT-1m-2025-01.zip": "d6815d7db4758f57d8734fc573a265ec0702ed957fa0c4fe3422fa096811a991",
+    "EURUSDT-1m-2025-02.zip": "0c46efbb9cf7b45694324f94e89cd3f912d5fda4c4db6fcefebde7ca96aedad1",
+    "EURUSDT-1m-2025-03.zip": "31769c71ee4278f57a7e6289c7df2b75e7ba610a81d7bf1965f3bf7c256cbc9d",
+    "EURUSDT-1m-2025-04.zip": "b8c59ae7d97da568a56847b610058798b4ab63412ab264e4422a752b2bbe93b5",
+    "EURUSDT-1m-2025-05.zip": "2c2657ed8707d128a857c06ed4fe09c4f3b03c6e314eb245015d7d565d07d5d3",
+    "EURUSDT-1m-2025-06.zip": "b974dd32c9278edde3d72d6a997f97ae1bc0f510dfd32f2eaa26972f7683ef0f",
+    "EURUSDT-1m-2025-07.zip": "d792d38776874a22481fd564af8c6d076e9b90dd140e339af4424511693f649a",
+    "EURUSDT-1m-2025-08.zip": "c81fb318ba31b21985c71ea46394f7c995ec2770da30bea9a22bb994d4ecd4f0",
+    "EURUSDT-1m-2025-09.zip": "99a61420ef60504e7f71e41856a7a603269b9bef3b129fabc6f45e15640bcf2d",
+    "EURUSDT-1m-2025-10.zip": "e5f17e726ceb92203c8e5054a23483c760dc26934a4620d673cb1faa41ab7c42",
+    "EURUSDT-1m-2025-11.zip": "c1804a0c1811709d7e52a2c83d492263cb7ac2715b5be1673a700b75bbac47d6",
+    "EURUSDT-1m-2025-12.zip": "8711fc3e47132d7799d97754aa782f4d33c2b69de935723b74d5aac2241725e1"
+   },
+   "file_sha256": "1f7f3540379e4a85bd664e969be6236458f5c3fffa156c14db2d4623d3a5fc1f"
+  }
+ }
+}
