@@ -12,6 +12,7 @@ import hashlib
 import itertools
 import json
 import subprocess
+import zipfile
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -21,7 +22,9 @@ VERSION = "DSE18-R1"
 HIST, FUT, STRIDE = 960, 60, 5
 ASSUMED_COST_BPS = 4.0  # DSE.17 formula 2.5 + 1.5 * spread, with spread fixed at 1
 ACTIONS = np.array(list(itertools.product([1, -1], [5, 15, 30, 60], [.25, .5, .75, 1.], [.5, 1., 1.5, 2.])))
-INSTRUMENTS = {"EURUSD": {"calendar_id": 1801, "kind": "fx"}, "XAUUSD": {"calendar_id": 1802, "kind": "gold"}}
+INSTRUMENTS = {"EURUSD": {"calendar_id": 1801, "kind": "fx"}, "XAUUSD": {"calendar_id": 1802, "kind": "gold"},
+               # Binance spot, a stand-in for EUR/USD: separate corpus, FX hours for comparability.
+               "EURUSDT": {"calendar_id": 1803, "kind": "fx"}}
 NEW_YORK = ZoneInfo("America/New_York")
 SPLIT_DAYS = {"validation": 14, "test": 14}
 RECORD = np.dtype([("origin", "<u8"), ("feature_mask", "<u8"), ("state", "<u4"), ("ready", "<u4"),
@@ -56,13 +59,29 @@ def read_text(path):
         return handle.read()
 
 
+def binance_rows(path):
+    """Binance kline zip -> (candle open time UTC, o, h, l, c). Times are ms before 2025, us after."""
+    with zipfile.ZipFile(path) as archive:
+        name, = [n for n in archive.namelist() if n.endswith(".csv")]
+        for row in csv.reader(archive.read(name).decode().splitlines()):
+            if not row[0].isdigit():
+                continue
+            seconds = int(row[0]) // (1_000_000 if len(row[0]) >= 16 else 1000)
+            yield [dt.datetime.fromtimestamp(seconds, dt.timezone.utc).isoformat()] + row[1:5]
+
+
 def read_bars(paths, timezone):
-    """CSV rows 'candle open time,o,h,l,c' -> {completed UTC minute: ohlc}. Plain or .gz files."""
+    """Candle files -> {completed UTC minute: ohlc}.
+
+    CSV rows 'candle open time,o,h,l,c' (plain or .gz) in `timezone`, or Binance
+    kline .zip files, whose epoch times are already UTC.
+    """
     zone, bars = ZoneInfo(timezone), {}
     for path in [paths] if isinstance(paths, (str, Path)) else paths:
-        for row in csv.reader(read_text(path).splitlines()):
-            stamp = dt.datetime.fromisoformat(row[0]).replace(tzinfo=zone)
-            t = minute(stamp) + 1
+        rows = binance_rows(path) if str(path).endswith(".zip") else csv.reader(read_text(path).splitlines())
+        for row in rows:
+            stamp = dt.datetime.fromisoformat(row[0])
+            t = minute(stamp if stamp.tzinfo else stamp.replace(tzinfo=zone)) + 1
             values = tuple(float(x) for x in row[1:5])
             o, h, l, c = values
             if not (0 < l <= min(o, c) and h >= max(o, c)) or not np.isfinite(values).all():
@@ -194,14 +213,18 @@ def build(binary, inputs, timezone, out_dir, version=VERSION):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--eurusdt", nargs="+", help="Binance EURUSDT kline zips")
     parser.add_argument("--extractor", required=True, help="path to the corpus18_extract binary")
-    parser.add_argument("--eurusd", required=True, nargs="+")
-    parser.add_argument("--xauusd", required=True, nargs="+")
+    parser.add_argument("--eurusd", nargs="+")
+    parser.add_argument("--xauusd", nargs="+")
     parser.add_argument("--timezone", required=True, help="IANA zone of the CSV timestamps")
     parser.add_argument("--out", required=True)
     parser.add_argument("--version", default=VERSION, help="corpus version label")
     args = parser.parse_args()
-    inputs = {"EURUSD": args.eurusd, "XAUUSD": args.xauusd}
+    inputs = {"EURUSD": args.eurusd, "XAUUSD": args.xauusd, "EURUSDT": args.eurusdt}
+    inputs = {name: files for name, files in inputs.items() if files}
+    if not inputs:
+        parser.error("give at least one instrument input")
     print(json.dumps(build(args.extractor, inputs, args.timezone, args.out, args.version), indent=1))
 
 

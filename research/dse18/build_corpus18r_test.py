@@ -2,6 +2,7 @@
 import datetime as dt
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -57,6 +58,12 @@ def main():
         path.write_text("2026-10-05 09:00:00,1,2,0.5,1.5\n")
         stamp = b.minute(dt.datetime(2026, 10, 4, 22, tzinfo=dt.timezone.utc))
         assert list(b.read_bars(path, "Australia/Sydney")) == [stamp + 1]
+        # Binance zips: millisecond and microsecond epochs, always UTC.
+        for scale in (1000, 1_000_000):
+            zipped = Path(tmp) / f"k{scale}.zip"
+            with zipfile.ZipFile(zipped, "w") as archive:
+                archive.writestr("k.csv", f"{stamp * 60 * scale},1,2,0.5,1.5,9,0,0,1,0,0,0\n")
+            assert b.read_bars(zipped, "Australia/Sydney") == {stamp + 1: (1.0, 2.0, 0.5, 1.5)}
     print("PASS build_corpus18r")
 
 

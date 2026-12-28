@@ -152,3 +152,21 @@ have missing minutes inside market hours (10 to 45 per two days), mostly around
 January 2025 produced 0 samples. The sampled weeks from 8 December 2025 onward
 have none missing. Downloading 2025 was stopped; gaps were not filled. The
 sampled rows are in `data/raw/extra/EURUSD_2025.csv.gz`.
+
+## 2026-12-28: DSE18-R3-EURUSDT (Binance spot, stand-in)
+
+Binance 1-minute klines, January to March 2025, UTC. Kept separate from the
+EUR/USD corpora. FX market hours; weekend rows dropped. No missing minutes;
+24 minutes had no trades.
+
+| Split | Samples | Evidence ready | PERSISTENT samples | Episodes |
+|---|---|---|---|---|
+| train | 9583 | 5938 | 118 | 4 (February 6-7) |
+| validation | 2690 | 1677 | 0 | 0 |
+| test | 2679 | 1679 | 464 | 11 (March 21-28) |
+
+15 episodes in three months, against 4 in one year of EUR/USD. Not shown to be
+comparable: this is EUR against Tether, and its 0.0001 price step is about the
+size of a typical one-minute move, which may change the ratios. Compare an
+overlapping month with EUR/USD before using it for training. No bid/ask; volume
+is in the source files but not used.

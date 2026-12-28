@@ -6,6 +6,9 @@ share it; the provider's terms limit redistribution.
 - `raw/SYMBOL_YEAR.csv.gz`: candle open time (Australia/Sydney), open, high,
   low, close. Closed-market rows are included; the builder drops them.
 - `raw/extra/`: other downloaded rows that are not part of the R2 corpus.
+- `raw_binance/`: Binance EURUSDT monthly kline zips (UTC), used as downloaded.
+- `corpus_eurusdt/`: DSE18-R3-EURUSDT, built with `--eurusdt
+  research/dse18/data/raw_binance/*.zip --timezone UTC`. A stand-in, not EUR/USD.
 - `corpus/`: DSE18-R2 arrays and manifest (see `../QUALIFICATION.md`).
 
 Rebuild:
