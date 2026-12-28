@@ -267,3 +267,21 @@ fix the level error, did not help. Fresh test: fit on all of 2025, score
 January and March-November 2026 once. Pass only if the 95% range of the error
 cut against the frozen benchmark is above zero. February 2026 is excluded
 (same period as data already scored).
+
+## 2026-12-28: fresh risk test on 2026, run once: both targets pass
+
+Fit on all of 2025, scored on EUR/USDT January and March-November 2026
+(56383 samples) with the frozen method.
+
+| Target | R2 simple | R2 with ratios | Error cut, % (95% range) |
+|---|---|---|---|
+| Volatility | 0.565 | 0.597 | 7.4 (2.3 to 14.4) |
+| Adverse move | 0.079 | 0.082 | 0.36 (0.02 to 0.70) |
+
+Descriptive, after the test: volatility error fell in 8 of 10 months (March
+-0.5%, November -15.1%). The same frozen model on real EUR/USD 2026 (R2
+corpus, data looked at before, not a fresh test) cut volatility error by
+17.6% (14.6 to 20.8) and adverse-move error by 1.5% (1.1 to 1.9).
+
+This is a research forecast result only. It gives no order authority, shows no
+trading profit and does not close DSE.18.3.
