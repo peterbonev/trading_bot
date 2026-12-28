@@ -1175,3 +1175,62 @@ if(BUILD_TESTING)
   endif()
   add_test(NAME nn3i_research_evidence COMMAND test_nn3i_evidence)
 endif()
+
+
+
+# OANDA REST history candidate. This is data-only; it does not add order authority.
+option(TB_BUILD_BROKER_DEV "Build development-only broker ingestion candidates" ON)
+if(TB_BUILD_BROKER_DEV)
+  add_library(tb_broker STATIC
+    src/broker/bar.c
+    src/broker/broker.c
+    src/broker/gap_fill.c
+    src/broker/http_chunk.c
+    src/broker/oanda_candles.c
+    src/broker/oanda_config.c
+    src/broker/oanda_json.c)
+  target_link_libraries(tb_broker PUBLIC trading_bot_core)
+  if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+    target_compile_options(tb_broker PRIVATE -Wall -Wextra -Wpedantic -Werror)
+  endif()
+
+  if(BUILD_TESTING)
+    foreach(t bar_test http_chunk_test oanda_config_test
+              oanda_candles_test gap_fill_test oanda_symbols_test)
+      add_executable(test_${t} tests/unit/${t}.c)
+      target_link_libraries(test_${t} PRIVATE tb_broker)
+      if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+        target_compile_options(test_${t} PRIVATE -UNDEBUG -Wall -Wextra -Wpedantic -Werror)
+      endif()
+    endforeach()
+    target_compile_definitions(test_oanda_candles_test PRIVATE
+      TB_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    target_compile_definitions(test_oanda_symbols_test PRIVATE
+      TB_FIXTURE_DIR="${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures")
+    target_compile_definitions(test_oanda_config_test PRIVATE _POSIX_C_SOURCE=200809L)
+    add_test(NAME bar COMMAND test_bar_test)
+    add_test(NAME http_chunk COMMAND test_http_chunk_test)
+    add_test(NAME oanda_config COMMAND test_oanda_config_test)
+    add_test(NAME oanda_candles COMMAND test_oanda_candles_test)
+    add_test(NAME gap_fill COMMAND test_gap_fill_test)
+    add_test(NAME oanda_symbols COMMAND test_oanda_symbols_test)
+  endif()
+
+  find_package(OpenSSL QUIET)
+  if(OPENSSL_FOUND)
+    add_library(tb_broker_transport STATIC src/broker/oanda_rest.c)
+    target_link_libraries(tb_broker_transport PUBLIC tb_broker OpenSSL::SSL OpenSSL::Crypto)
+    target_compile_definitions(tb_broker_transport PRIVATE TB_HAVE_OPENSSL=1 _POSIX_C_SOURCE=200809L)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(tb_broker_transport PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_executable(tb_oanda_history_demo tools/tb_oanda_history_demo.c)
+    target_link_libraries(tb_oanda_history_demo PRIVATE tb_broker_transport)
+    target_compile_definitions(tb_oanda_history_demo PRIVATE _POSIX_C_SOURCE=200809L)
+    if(CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+      target_compile_options(tb_oanda_history_demo PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+  else()
+    message(STATUS "OpenSSL not found: skipping OANDA REST transport and history demo")
+  endif()
+endif()
