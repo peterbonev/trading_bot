@@ -233,3 +233,21 @@ The reference trade has about zero gross edge after CLEAR origins. EUR/USDT
 shows no sign that it is worse during PERSISTENT. The two real EUR/USD events
 were worse, which is too few to conclude anything. No significance test was
 run; samples overlap and events are few. DSE.18.3 stays open.
+
+## 2026-12-28: next-hour risk from deterministic ratios (`risk18.py`)
+
+Fit on R5 EURUSDT train, model picked on validation. "Simple" uses trailing
+volatility (5 to 960 minutes), time of day and weekday. "Both" adds the 6x55
+native ratios. Figures are out-of-sample R2 and correlation on the log target.
+
+| Target / set | Simple | Simple + ratios | Error cut by ratios, 95% range |
+|---|---|---|---|
+| Volatility, validation | 0.489 / 0.72 | 0.491 / 0.73 | -3.2% to 4.1% |
+| Volatility, test | 0.325 / 0.66 | 0.217 / 0.69 | -24.2% to -8.9% |
+| Volatility, real EURUSD (R2) | 0.270 / 0.72 | 0.062 / 0.72 | -31.6% to -25.6% |
+| Adverse move, validation | 0.029 / 0.20 | 0.035 / 0.20 | -0.1% to 1.3% |
+| Adverse move, test | 0.020 / 0.20 | 0.031 / 0.21 | 0.2% to 2.1% |
+| Adverse move, real EURUSD (R2) | 0.063 / 0.26 | 0.061 / 0.26 | -0.8% to 0.3% |
+
+Ratios did not reliably improve on the simple forecast. Test and R2 EURUSD
+have now been looked at; a revised model needs data not yet seen.

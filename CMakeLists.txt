@@ -694,9 +694,18 @@ if(TARGET tb_calendar_observation)
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/run_train18_test.py")
         add_test(NAME dse18_history_fetch_contracts COMMAND "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/fetch_history_test.py")
+        execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import sklearn"
+          RESULT_VARIABLE tb_dse18_sklearn OUTPUT_QUIET ERROR_QUIET)
+        if(tb_dse18_sklearn EQUAL 0)
+          add_test(NAME dse18_risk_contracts COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/risk18_test.py" $<TARGET_FILE:ratios18_extract>)
+        endif()
         add_executable(corpus18_extract research/dse18/corpus18_extract.c)
         target_link_libraries(corpus18_extract PRIVATE tb_dse18_evidence)
         target_compile_options(corpus18_extract PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        add_executable(ratios18_extract research/dse18/ratios18_extract.c)
+        target_link_libraries(ratios18_extract PRIVATE tb_dse18_evidence)
+        target_compile_options(ratios18_extract PRIVATE -Wall -Wextra -Wpedantic -Werror)
         add_test(NAME dse18_real_corpus_contracts COMMAND "${Python3_EXECUTABLE}"
           "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/build_corpus18r_test.py" $<TARGET_FILE:corpus18_extract>)
       else()
