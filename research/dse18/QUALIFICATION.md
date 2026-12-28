@@ -170,3 +170,18 @@ comparable: this is EUR against Tether, and its 0.0001 price step is about the
 size of a typical one-minute move, which may change the ratios. Compare an
 overlapping month with EUR/USD before using it for training. No bid/ask; volume
 is in the source files but not used.
+
+## 2026-12-28: EUR/USDT compared with EUR/USD, February 2026
+
+Both built from February 2026 only, same rules
+(`data/raw_binance/compare/`). 1138 common evidence-ready samples.
+
+- PERSISTENT samples: 232 EURUSDT, 217 EURUSD, 183 in both.
+- Same evidence state on 82.5% of samples.
+- Return correlation: 0.33 at 1 minute, 0.85 at 15, 0.89 at 60. Price gap
+  median 0 bps, 99th percentile 20.6 bps.
+- All PERSISTENT episodes of both fall on 26-27 February: one market event.
+
+So EUR/USDT agreed well on this one event. One event is not enough to
+establish equivalence. Episode counts in R2 and R3 are clustered and overstate
+the number of independent events.
