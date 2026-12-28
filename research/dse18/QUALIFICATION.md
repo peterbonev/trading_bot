@@ -185,3 +185,14 @@ Both built from February 2026 only, same rules
 So EUR/USDT agreed well on this one event. One event is not enough to
 establish equivalence. Episode counts in R2 and R3 are clustered and overstate
 the number of independent events.
+
+## 2026-12-28: DSE18-R4-EURUSDT, all of 2025
+
+12 Binance monthly zips, no missing minutes. 68103 samples, 42499
+evidence-ready, 1459 PERSISTENT. PERSISTENT dates fall in about 12 separate
+clusters (plus one single sample): 6-7 Feb, 21 Mar, 25-28 Mar, 1-2 Apr,
+30 Apr-1 May, 15-16 May, 18 Jun, 17-18 Jul, 16 Oct, 19 Nov, 21 Nov, 19 Dec.
+
+The unchanged split rule (last 14 days test, the 14 before validation) leaves
+validation with no PERSISTENT episode and test with one day (19 Dec). This
+corpus cannot select a model. The split rule has not been changed.

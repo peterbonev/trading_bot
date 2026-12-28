@@ -8,7 +8,9 @@ share it; the provider's terms limit redistribution.
 - `raw/extra/`: other downloaded rows that are not part of the R2 corpus.
 - `raw_binance/`: Binance EURUSDT monthly kline zips (UTC), used as downloaded.
 - `corpus_eurusdt/`: DSE18-R3-EURUSDT, built with `--eurusdt
-  research/dse18/data/raw_binance/*.zip --timezone UTC`. A stand-in, not EUR/USD.
+  research/dse18/data/raw_binance/EURUSDT-1m-2025-0[123].zip --timezone UTC`. A stand-in, not EUR/USD.
+- `corpus_eurusdt_2025/`: DSE18-R4-EURUSDT, all of 2025, built with `--eurusdt
+  research/dse18/data/raw_binance/EURUSDT-1m-2025-*.zip --timezone UTC`. Same stand-in.
 - `corpus/`: DSE18-R2 arrays and manifest (see `../QUALIFICATION.md`).
 
 Rebuild:
