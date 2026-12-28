@@ -333,3 +333,20 @@ minutes with flat candles at the previous close, in a separate marked copy of
 2023-2024 (`fill18.py`, `data/filled_m1/`), for this research test only. No
 origin whose next-hour label holds a filled minute is scored or fitted. Native
 rules, pass mark and method are unchanged.
+
+### Result (run once)
+
+2214 (2023) and 2110 (2024) minutes filled; 46554 and 58973 origins scored.
+Error cut of new forecast, % (95% range):
+
+| Case | vs simple | vs existing combined | R2 new / simple / existing | Pass |
+|---|---|---|---|---|
+| A, 2023 | 2.7 (1.2 to 4.2) | 10.0 (8.4 to 11.8) | 0.61 / 0.60 / 0.57 | yes |
+| A, 2024 | 22.5 (20.0 to 25.1) | -1.6 (-3.3 to -0.0) | 0.58 / 0.46 / 0.59 | no |
+| B, 2024 | 3.7 (2.0 to 5.5) | 23.6 (20.8 to 26.1) | 0.66 / 0.65 / 0.56 | yes |
+
+Ratios added to the simple model in all three cases. The model frozen on
+EUR/USDT 2025 did not beat the existing measures on real 2024. Refitting on
+the previous year of the same feed did. In B the existing measures were also
+recalibrated on 2023. Results hold for gap-filled data and complete hours only.
+2023-2024 are now seen.
