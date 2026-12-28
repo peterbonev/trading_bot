@@ -2,7 +2,7 @@
 system already measures. Research only: reads candles, writes a log, decides
 nothing and has no order authority.
 
-  log     fit the frozen method on the 2025 corpus and append one hash-chained
+  log     fit the tighter method (tight18) on the 2025 corpus and append one hash-chained
           record per origin of another corpus. A record holds only what was
           known at its origin.
   compare check the chain, then score the logged values against what happened.
@@ -24,6 +24,7 @@ import numpy as np
 
 import risk18 as r
 import risk18_walk as w
+import tight18
 from build_corpus18r import FUT, INSTRUMENTS, STRIDE, sessions
 
 VOL_RECORD = np.dtype([("origin", "<u8"), ("atr_relative", "<f8"), ("ewma", "<f8")])
@@ -94,13 +95,16 @@ def make_log(args):
                 else np.concatenate([v, data[k][keep]])) for k, v in train.items()}
     fit = np.arange(len(both["day"])) < len(train["day"])
     forecast = w.forecasts(both, "volatility", fit, ~fit)
-    bps = {k: np.exp(forecast[k]) - r.FLOOR_BPS for k in (w.BENCHMARK["volatility"], w.CHOSEN)}
+    test = {k: ({t: a[keep] for t, a in v.items()} if k == "y" else v[keep]) for k, v in data.items()}
+    bps = {"forecast_bps": tight18.forecast(train, test), "previous_bps": forecast[w.CHOSEN],
+           "simple_bps": forecast[w.BENCHMARK["volatility"]]}
+    bps = {k: np.exp(v) - r.FLOOR_BPS for k, v in bps.items()}
     rows = np.flatnonzero(keep)
     write_log(args.out, ({"instrument": args.instrument, "origin_minute": int(data["origin"][i]),
                           "origin_utc": dt.datetime.fromtimestamp(int(data["origin"][i]) * 60, dt.timezone.utc)
                           .strftime("%Y-%m-%dT%H:%MZ"),
-                          "forecast_bps": round(float(bps[w.CHOSEN][n]), 4),
-                          "simple_bps": round(float(bps[w.BENCHMARK["volatility"]][n]), 4),
+                          "model": tight18.NAME,
+                          **{k: round(float(v[n]), 4) for k, v in bps.items()},
                           **{k: round(float(data[k][i]), 5) for k in EXISTING},
                           "dse18_state": STATES[int(data["state"][i])], "dse18_ready": int(data["ready"][i])}
                          for n, i in enumerate(rows)))
@@ -136,15 +140,16 @@ def compare(train, data, records):
 
     predictions = {k: calibrated([k]) for k in EXISTING}
     predictions["existing_combined"] = calibrated(list(EXISTING))
-    for name, key in (("simple", "simple_bps"), ("new_with_ratios", "forecast_bps")):
+    for name, key in (("simple", "simple_bps"), ("previous", "previous_bps"), ("tighter", "forecast_bps")):
         predictions[name] = np.log(column(key) + r.FLOOR_BPS)
     out = {"records": len(records), "days": int(len(np.unique(data["day"][at]))),
            "measures": {k: metrics(p, truth) for k, p in predictions.items()}}
     errors = {k: (p - truth) ** 2 for k, p in predictions.items()}
-    gain = errors["existing_combined"] - errors["new_with_ratios"]
-    base = errors["existing_combined"].mean()
-    low, high = r.day_bootstrap(gain, data["day"][at])
-    out["new_error_cut_vs_existing_pct"] = [round(float(100 * v / base), 2) for v in (gain.mean(), low, high)]
+    for other in ("existing_combined", "previous"):
+        gain, base = errors[other] - errors["tighter"], errors[other].mean()
+        low, high = r.day_bootstrap(gain, data["day"][at])
+        out["tighter_error_cut_pct_vs_" + other] = [round(float(100 * v / base), 2)
+                                                    for v in (gain.mean(), low, high)]
 
     ready = np.array([rec["dse18_ready"] == 1 for rec in records])
     persistent = np.array([rec["dse18_state"] == "PERSISTENT" for rec in records]) & ready

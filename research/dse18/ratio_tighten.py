@@ -12,16 +12,9 @@ import risk18 as r
 import risk18_walk as w
 import shadow18 as s
 from risk18_real import unfilled
+from tight18 import logs
 
 SIZE = g.columns(g.GROUPS["size_of_moves"])
-POSITIVE = g.columns([2, 3, 51, 54])  # ATR, band width, bar range, volatility change
-
-
-def logs(data):
-    """Positive size ratios on a log scale, so a linear model can follow them down."""
-    x = data["ratios"][:, POSITIVE].astype(np.float64)
-    x = np.log(np.where(x > 0, x, np.nan) + 1e-9)
-    return np.nan_to_num(x, nan=-12.0)
 
 
 def ridge(x_train, y, x_test, alpha=100.0):

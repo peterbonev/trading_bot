@@ -10,6 +10,7 @@ from pathlib import Path
 import numpy as np
 
 import shadow18 as s
+import tight18
 from build_corpus18r import sessions
 
 
@@ -49,6 +50,13 @@ def main():
     truth = rng.normal(size=1000)
     perfect = s.metrics(truth, truth)
     assert perfect == {"r2": 1.0, "rank_corr": 1.0, "busiest_tenth_caught": 1.0}
+    def rows(n):
+        return {"simple": rng.normal(size=(n, 10)), "ratios": np.abs(rng.normal(size=(n, 330))),
+                "y": {"volatility": rng.normal(size=n)}}
+    train, test = rows(3000), rows(50)
+    first = tight18.forecast(train, test)
+    test["y"]["volatility"] += 100
+    assert first.shape == (50,) and np.array_equal(first, tight18.forecast(train, test))
     print("PASS shadow18")
 
 

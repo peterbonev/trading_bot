@@ -398,3 +398,11 @@ tenth caught): candidate 0.683 (0.858, 56%), previous frozen 0.659 (0.845,
 previous frozen model. Fit on EUR/USDT 2025, so this scores an earlier year
 with a later model; it tests transfer, not forward prediction. Research only:
 no order authority, no trading result, DSE.18.3 stays open. 2022 is now seen.
+
+## 2026-12-28: shadow logger switched to the tighter version (owner approved)
+
+`tight18.py` holds the model; its 2022 predictions equal the tested ones
+exactly. Each record now names the model and also keeps the previous and simple
+forecasts. On 2026 (data seen before) error against existing combined is 15.4%
+lower on EUR/USDT and 10.3% lower on EUR/USD; against the previous version 6.9%
+and 6.4% lower. The logger still runs on recorded candles only.
