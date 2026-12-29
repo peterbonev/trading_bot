@@ -49,27 +49,28 @@ def add(data, path):
     # No history yet: fall back to the current 240-minute level; the last column says so.
     now = np.log(np.exp(data["simple"][:, 3]) - r.FLOOR_BPS / 10 + 1e-9) + np.log(np.sqrt(60))
     x[:, :-1] = np.where(np.isnan(x[:, :-1]), now[:, None], x[:, :-1])
-    return dict(data, usual=x)
+    return dict(data, new=x)
 
 
-def forecast(train, test):
-    """tight18.forecast with the usual-volatility columns added to both stages."""
+def forecast(train, test, key="new"):
+    """tight18.forecast with the columns under `key` added to both stages."""
     y = train["y"]["volatility"]
-    design = lambda d: np.column_stack([d["simple"], t.logs(d), d["usual"]])
+    design = lambda d: np.column_stack([d["simple"], t.logs(d), d[key]])
     x = design(train)
     mean, sd = x.mean(0), x.std(0) + 1e-12
     linear = w.Ridge(alpha=100.0).fit((x - mean) / sd, y)
     inner, outer = linear.predict((x - mean) / sd), linear.predict((design(test) - mean) / sd)
-    x = lambda d: np.column_stack([d["simple"], d["ratios"][:, t.columns(t.SIZE_FIELDS)], d["usual"]])
+    x = lambda d: np.column_stack([d["simple"], d["ratios"][:, t.columns(t.SIZE_FIELDS)], d[key]])
     return outer + w.trees(7).fit(x(train), y - inner).predict(x(test))
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def compare(adder, description):
+    """Run one added input group on the four pairs; adder(data, npz_path) sets data["new"]."""
+    parser = argparse.ArgumentParser(description=description)
     for flag in ("ratios-bin", "vol-bin", "b2025", "b2026", "y2023", "y2024", "filled2023", "filled2024"):
         parser.add_argument("--" + flag, required=True)
     a = parser.parse_args()
-    load = lambda path, name: add(s.table(a, path, name), path)
+    load = lambda path, name: adder(s.table(a, path, name), path)
     select = lambda d, keep: {k: ({n: v[keep] for n, v in x.items()} if k == "y" else x[keep]) for k, x in d.items()}
     d = {"b25": load(a.b2025, "EURUSDT"), "b26": load(a.b2026, "EURUSDT")}
     for key, path, filled in (("r23", a.y2023, a.filled2023), ("r24", a.y2024, a.filled2024)):
@@ -79,15 +80,19 @@ def main():
     for train, test in (("b25", "r23"), ("b25", "r24"), ("r23", "r24"), ("b25", "b26")):
         truth = d[test]["y"]["volatility"]
         base = (t.forecast(d[train], d[test]) - truth) ** 2
-        new = (forecast(d[train], d[test]) - truth) ** 2
+        new = (forecast(d[train], d[test], "new") - truth) ** 2
         low, high = r.day_bootstrap(base - new, d[test]["day"])
         report[f"{train}_to_{test}"] = {
             "samples": len(truth),
             "r2_current": round(float(1 - base.mean() / truth.var()), 4),
-            "r2_with_usual": round(float(1 - new.mean() / truth.var()), 4),
+            "r2_with_input": round(float(1 - new.mean() / truth.var()), 4),
             "error_cut_pct": [round(float(100 * v / base.mean()), 2) for v in (np.mean(base - new), low, high)]}
     report["keep"] = bool(all(v["error_cut_pct"][1] > 0 for v in report.values()))
     print(json.dumps(report, indent=1))
+
+
+def main():
+    compare(add, __doc__.splitlines()[0])
 
 
 if __name__ == "__main__":

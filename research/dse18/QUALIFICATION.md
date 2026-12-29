@@ -420,3 +420,15 @@ the current tighter model is above zero on all four pairs. All data already seen
 | Binance 2025 to Binance 2026 | 0.625 | 0.630 | 1.2 (-1.1 to 3.5) |
 
 Result: not kept under the rule. The shadow logger is unchanged.
+
+### Further input groups, same rule, each added alone (error cut %, 95% range)
+
+| Train to test | Range, jump, up/down variance | 1, 5, 22 day memory |
+|---|---|---|
+| Binance 2025 to real 2023 | -0.6 (-1.3 to 0.2) | 2.2 (1.8 to 2.7) |
+| Binance 2025 to real 2024 | 4.6 (3.7 to 5.4) | 3.5 (2.9 to 4.1) |
+| Real 2023 to real 2024 | -1.6 (-2.4 to -0.9) | -5.4 (-7.2 to -3.7) |
+| Binance 2025 to Binance 2026 | -0.3 (-0.9 to 0.4) | -2.0 (-3.6 to -0.6) |
+
+Result: neither kept. Volume inputs not tested: the meaning of the EUR/USD
+volume column is not known.
