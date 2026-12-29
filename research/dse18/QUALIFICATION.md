@@ -432,3 +432,21 @@ Result: not kept under the rule. The shadow logger is unchanged.
 
 Result: neither kept. Volume inputs not tested: the meaning of the EUR/USD
 volume column is not known.
+
+## 2026-12-30: network block A, run 1 (research only)
+
+Proposal frozen and pushed before training: `proposal_block_a18.json`. TRAIN is
+Binance 2025, PROBE real 2023, development check real 2024, final data not
+supplied. Run record: `runs/block_a_run1/` (trajectory, weights, result).
+
+113 inputs, 9409 parameters, 40 epochs. PROBE squared error against the tighter
+model: best at epoch 1 (13.8% lower), last epoch 5.8% lower.
+
+Result: **nothing selected.** Every epoch had at least five groups where the
+network was not better (hours 00, 08, 09, 10 among them), and the final ten
+epochs broke the 5% channel rule in hours 00, 03, 15, 16 and 23, which
+invalidates the run. The 2024 development check was therefore not scored.
+
+Not implemented from framework V8.4: corpus record commitments, independent
+replay validator, CAL, TEST and CERT. Y is defined here as the direction of
+PROBE error over the last five epochs, or oscillating.
