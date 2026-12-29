@@ -703,6 +703,12 @@ if(TARGET tb_calendar_observation)
             "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/usual18_test.py")
           add_test(NAME dse18_input_group_contracts COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/inputs18_test.py")
+          execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import pandas"
+            RESULT_VARIABLE tb_dse18_pandas OUTPUT_QUIET ERROR_QUIET)
+          if(tb_dse18_pandas EQUAL 0)
+            add_test(NAME dse18_block_a_contracts COMMAND "${Python3_EXECUTABLE}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/block_a18_test.py")
+          endif()
         endif()
         execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import sklearn"
           RESULT_VARIABLE tb_dse18_sklearn_rc OUTPUT_QUIET ERROR_QUIET)

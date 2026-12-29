@@ -1,0 +1,50 @@
+{
+ "data": {
+  "b2025": "1f7f3540379e4a85bd664e969be6236458f5c3fffa156c14db2d4623d3a5fc1f",
+  "filled2023": "e1691d1a42067e3afba278ede17b54696842aa9aaf06626945237f2cddb53e65",
+  "filled2024": "1f6cefad777485f8f2829cf853595e53e1e420f84f6aa4a958ad201e5fbba540",
+  "y2023": "4f0f53031fbae022275545a87860b8425d39b73bb245210647d63d88cf2c2db9",
+  "y2024": "7574eba15dc7d7a3b83dab89d09dde5b80030ee84eb7d962680f1b09becc87be"
+ },
+ "extractors": {
+  "ratios_bin": "b9e8bf3a279a19482915713eef41406a7735dba819ae3e869e6763ce47177c5a",
+  "vol_bin": "d73a1ae4bfcf7fff6ad234e2d53672577d4ccddbd40b6833c7cb7e10c48a1b8f"
+ },
+ "mode": "RESEARCH_ONLY",
+ "roles": {
+  "DEV_CHECK": "y2024",
+  "FINAL": "unused, not supplied",
+  "PROBE": "y2023",
+  "TRAIN": "b2025"
+ },
+ "settings": {
+  "base_folds": "calendar months of TRAIN",
+  "batch": 256,
+  "channel": 0.05,
+  "clip": 5.0,
+  "dropout": 0.1,
+  "epochs": 40,
+  "layers": [
+   64,
+   32
+  ],
+  "lr": 0.001,
+  "min_support": 30,
+  "outside_limit": 0.25,
+  "plateau": 10,
+  "seed": 20261230,
+  "weight_decay": 0.01,
+  "y_window": 5
+ },
+ "source": {
+  "block_a18.py": "bc2fabcdd0895d04b5616401dfc9a7a21fa1410cceff252c5886563961ee80e7",
+  "features_a18.py": "8d594094b643e6b3625c83155d2892a864380e0ffa9eab12186cafbeffeabcbb",
+  "inputs18.py": "31ea845153710555286d735863ddeb2e73b50acd12b55c686dd39e69b35b1f7c",
+  "risk18.py": "cdfc575e9509eeb60af2114b436df670176f9a65c8bd0d14d44ef13e3bd12649",
+  "risk18_real.py": "7bd80c28e79a1117a4f812c52f32d129311e275d529d950ae5037884447ec814",
+  "risk18_walk.py": "fdaa0f0dcad98516a5c744f3ca27a7ffbd34610c65c27af690996dc34b346e3a",
+  "shadow18.py": "134c7a1e54fb45da5bf57db015ab4cd380364602f9de3b4596f30a72b2230500",
+  "tight18.py": "f69480b9bb8e936ba2ce762cfbcad04aebb1f9d632966e10c8f8e5b7e208f7e8",
+  "usual18.py": "c06c8e630f7a676bc9b5c4092fab13b191bd37651393ee1d36d282846f5afc2d"
+ }
+}
