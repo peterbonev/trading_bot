@@ -450,3 +450,23 @@ invalidates the run. The 2024 development check was therefore not scored.
 Not implemented from framework V8.4: corpus record commitments, independent
 replay validator, CAL, TEST and CERT. Y is defined here as the direction of
 PROBE error over the last five epochs, or oscillating.
+
+## 2026-12-30: traded volume as a volatility accelerator (development, not kept)
+
+Requested by the owner. Ten scale-free ratios in `volume18.py`: volume against
+its usual level at the same clock time (1, 5, 15, 60, 240 min), short over long
+volume, the largest recent minute, and the change in surprise. Same keep rule.
+
+| Train to test | Error cut % (95% range) |
+|---|---|
+| Binance 2025 to real 2023 | -1.1 (-2.0 to -0.3) |
+| Binance 2025 to real 2024 | -2.6 (-3.2 to -2.0) |
+| Real 2023 to real 2024 | -0.9 (-1.9 to 0.2) |
+| Binance 2025 to Binance 2026 | -1.2 (-1.9 to -0.5) |
+
+Volume does go with volatility: on real EUR/USD, next-hour volatility after the
+busiest fifth of 15-minute volume (against usual) was 11.0 bps against 8.2 in
+the quietest fifth in 2023, and 9.0 against 6.4 in 2024. Actual over forecast is
+nearly flat across the fifths, so the current model already carries this.
+Only the 60-minute horizon was tested. Native ratio fields are unchanged; the
+native `vol_change` field measures volatility change, not volume.
