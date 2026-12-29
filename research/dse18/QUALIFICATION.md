@@ -470,3 +470,21 @@ the quietest fifth in 2023, and 9.0 against 6.4 in 2024. Actual over forecast is
 nearly flat across the fifths, so the current model already carries this.
 Only the 60-minute horizon was tested. Native ratio fields are unchanged; the
 native `vol_change` field measures volatility change, not volume.
+
+## 2026-12-30: all six timeframes as forecast horizons (development)
+
+`horizons18.py`, same recipes refit per horizon, same four pairs and keep rule.
+Pairs in order: B25 to R23, B25 to R24, R23 to R24, B25 to B26.
+
+| Horizon (min) | R² of current recipe | Error cut from volume, % | Volume kept |
+|---|---|---|---|
+| 1 | 0.03, -0.03, 0.23, 0.08 | 2.6, 3.1, 0.0, 0.1 | no |
+| 5 | 0.54, 0.55, 0.57, 0.28 | 1.0, 1.1, 0.6, 0.0 | no |
+| 15 | 0.65, 0.66, 0.69, 0.51 | -0.5, -2.0, 1.1, 0.1 | no |
+| 30 | 0.67, 0.67, 0.71, 0.60 | -0.5, -2.3, 1.1, -0.6 | no |
+| 60 | 0.65, 0.65, 0.69, 0.63 | -1.1, -2.6, -0.9, -1.2 | no |
+| 240 | 0.50, 0.50, 0.54, 0.57 | 0.7, 0.4, -3.2, -1.0 | no |
+
+At 5 minutes volume helps on three pairs with ranges above zero; the fourth is
+0.04 (-0.09 to 0.17). Only the 60-minute model is the tested tighter model; the
+other horizons are refits seen here for the first time on already used data.
