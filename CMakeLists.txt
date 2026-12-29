@@ -699,6 +699,8 @@ if(TARGET tb_calendar_observation)
         if(tb_dse18_sklearn EQUAL 0)
           add_test(NAME dse18_risk_contracts COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/risk18_test.py" $<TARGET_FILE:ratios18_extract>)
+          add_test(NAME dse18_usual_hour_contracts COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/usual18_test.py")
         endif()
         execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import sklearn"
           RESULT_VARIABLE tb_dse18_sklearn_rc OUTPUT_QUIET ERROR_QUIET)

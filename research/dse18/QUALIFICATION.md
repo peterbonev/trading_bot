@@ -406,3 +406,17 @@ exactly. Each record now names the model and also keeps the previous and simple
 forecasts. On 2026 (data seen before) error against existing combined is 15.4%
 lower on EUR/USDT and 10.3% lower on EUR/USD; against the previous version 6.9%
 and 6.4% lower. The logger still runs on recorded candles only.
+
+## 2026-12-30: implementation plan step 1, usual volatility at this hour (development)
+
+Rule fixed before the run: keep only if the 95% range of the error cut against
+the current tighter model is above zero on all four pairs. All data already seen.
+
+| Train to test | R² current | R² with input | Error cut % (95% range) |
+|---|---|---|---|
+| Binance 2025 to real 2023 | 0.652 | 0.716 | 18.4 (15.9 to 20.9) |
+| Binance 2025 to real 2024 | 0.647 | 0.695 | 13.7 (10.3 to 16.6) |
+| Real 2023 to real 2024 | 0.690 | 0.725 | 11.5 (7.7 to 15.0) |
+| Binance 2025 to Binance 2026 | 0.625 | 0.630 | 1.2 (-1.1 to 3.5) |
+
+Result: not kept under the rule. The shadow logger is unchanged.
