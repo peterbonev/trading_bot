@@ -31,10 +31,11 @@ GATES = ("any", "middle_fourth", "called_high")
 YEARS = ("r22", "r23", "r24", "b26")
 
 
-def bracket(ohlc, at, side, target_bps, max_bars):
-    """(gross bps, bars held): equal target and stop from the entry close."""
+def bracket(ohlc, at, side, target_bps, max_bars, stop_bps=None):
+    """(gross bps, bars held): target and stop (equal unless given) from the entry close."""
     entry = ohlc[at, 3]
-    stop, target = entry * (1 - side * target_bps * 1e-4), entry * (1 + side * target_bps * 1e-4)
+    stop = entry * (1 - side * (target_bps if stop_bps is None else stop_bps) * 1e-4)
+    target = entry * (1 + side * target_bps * 1e-4)
     last = min(at + max_bars, len(ohlc) - 1)
     for i in range(at + 1, last + 1):
         open_, high, low, close = ohlc[i]
@@ -51,13 +52,13 @@ def bracket(ohlc, at, side, target_bps, max_bars):
     raise ValueError("no bars after entry")
 
 
-def scalp(rows, side, allowed, target_bps):
+def scalp(rows, side, allowed, target_bps, max_bars=60, stop_bps=None):
     out, free = [], -1
     for k in np.flatnonzero((side != 0) & allowed):
         i = rows["at"][k]
-        if i < free or i + 60 >= len(rows["ohlc"]):
+        if i < free or i + max_bars >= len(rows["ohlc"]):
             continue
-        gross, held = bracket(rows["ohlc"], i, side[k], target_bps, 60)
+        gross, held = bracket(rows["ohlc"], i, side[k], target_bps, max_bars, stop_bps)
         out.append((gross, rows["day"][k]))
         free = i + held
     return np.array(out).reshape(-1, 2)
@@ -70,8 +71,9 @@ def summary(q):
             "win": round(float((q[:, 0] > 0).mean()), 3)}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def prepare(description):
+    """Parse the data flags; {year: (rows, entry sides, gates, trend)} for the test years."""
+    parser = argparse.ArgumentParser(description=description)
     for flag in ("ratios-bin", "vol-bin", "b2025", "b2026", "y2022", "y2023", "y2024",
                  "filled2022", "filled2023", "filled2024"):
         parser.add_argument("--" + flag, required=True)
@@ -92,7 +94,7 @@ def main():
     fit = raw["b25"][0]
     edges = {venue: np.quantile(t.forecast(fit, raw[source][0]), [.2, .4, .6, .8])
              for venue, source in (("real", "r23"), ("binance", "b25"))}
-    results = {}
+    out = {}
     for key in YEARS:
         data, bars = raw[key]
         at = np.searchsorted(bars["bar_t"], data["origin"])
@@ -105,12 +107,18 @@ def main():
         entries = {"rsi_dip": np.where(sig[5]["rsi_extreme"] == -trend, trend, 0),
                    "band_dip": np.where(sig[5]["band_break"] == -trend, trend, 0),
                    "breakout": np.where(sig[5]["range_break"] == trend, trend, 0)}
-        rows = {"at": at, "day": data["day"], "ohlc": bars["bar_ohlc"]}
+        out[key] = {"at": at, "day": data["day"], "ohlc": bars["bar_ohlc"]}, entries, gates, trend
+    return out
+
+
+def main():
+    results = {}
+    for key, (rows, entries, gates, trend) in prepare(__doc__.splitlines()[0]).items():
         for entry, target, gate in itertools.product(ENTRIES, TARGETS, GATES):
             results.setdefault(("scalp", entry, target, gate), {})[key] = scalp(rows, entries[entry], gates[gate], target)
         for gate in GATES:
             results.setdefault(("trend", "with_trend", 0, gate), {})[key] = c.run(
-                bars["bar_ohlc"][:, 3], at, trend, gates[gate], data["day"], 1440)
+                rows["ohlc"][:, 3], rows["at"], trend, gates[gate], rows["day"], 1440)
     print(json.dumps([{"leg": k[0], "entry": k[1], "target": k[2], "gate": k[3],
                        "years": {y: summary(q) for y, q in v.items()}} for k, v in results.items()]))
 

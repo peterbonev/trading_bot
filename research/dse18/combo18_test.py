@@ -8,6 +8,7 @@ def test_bracket_checks_the_stop_first():
     assert np.allclose(m.bracket(ohlc, 0, 1, 10, 60), (-10, 1))
     assert np.allclose(m.bracket(ohlc, 1, 1, 10, 60), (10, 1))
     assert np.allclose(m.bracket(ohlc, 0, -1, 10, 60), (-10, 1))
+    assert np.allclose(m.bracket(ohlc, 0, 1, 10, 60, stop_bps=30), (10, 1))  # wider stop survives the dip
 
 
 if __name__ == "__main__":

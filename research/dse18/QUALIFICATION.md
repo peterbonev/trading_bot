@@ -577,3 +577,12 @@ trend leg; three volatility gates. 30 variants fixed before the run, all on
 - Day-long trend leg: 3.0, -0.8, -3.0, -1.6 bps at any volatility; no edge.
 
 No profitable combination was found.
+
+## 2026-12-30: chasing 10 to 15 bps per trade (development, shadow only)
+
+Owner clarification: 10-15 bps is the profit to aim for, not the cost; this
+replaces the reading in the previous reply. `targets18.py`: the combo18 entries
+and gates, targets 10 and 15 bps, stop 0.5, 1 or 2 times the target, 240 bars:
+54 variants. Positive in all four years: 2 gross, 0 after 1 bps, 0 after 4 bps.
+Break-even win rate for target T, stop S, cost C is (S+C)/(T+S); observed win
+rates were at or below it.
