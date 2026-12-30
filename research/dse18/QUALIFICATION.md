@@ -502,3 +502,23 @@ where it is used. Added after the first run: against the same chances from the
 simple forecast (past volatility and time), Brier error is only 0.7 to 4.8%
 lower, and three of twelve ranges include zero. Most of the information is in
 past volatility and time of day. No order authority; no trading result.
+
+## 2026-12-30: owner's volatility rule tried on past data (shadow only)
+
+Rule as stated by the owner: trade in the middle and fourth volatility fifths,
+based on technicals, take profit at the highest, never enter at the lowest.
+Assumed in `trade18.py`: direction = DSE.17 reference (last 120 minutes), stop
+0.5 ATR, 60 minutes at most, one trade at a time, take profit when the 60-minute
+forecast reaches the top fifth while ahead, 4 bps cost. Fifth edges from 2023
+(for 2024) and from Binance 2025 (for 2026).
+
+| Per trade, bps | Real 2024 | Binance 2026 |
+|---|---|---|
+| Every entry, stop/1 ATR target: trades, gross, net | 9364, -0.04, -4.04 | 7877, -0.12, -4.12 |
+| Middle and fourth only, same exits | 3612, -0.15, -4.15 | 3031, 0.09, -3.91 |
+| Owner's rule | 3013, -0.05, -4.05 | 2576, 0.27, -3.73 |
+| Rule minus every entry, gross (95% range) | -0.01 (-0.19 to 0.17) | 0.38 (0.13 to 0.65) |
+
+Gross results are about zero in every variant: the direction signal has no edge,
+and choosing the volatility level does not give it one. The lower total loss
+comes from trading less. No profitable rule was found.
