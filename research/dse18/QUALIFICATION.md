@@ -522,3 +522,13 @@ forecast reaches the top fifth while ahead, 4 bps cost. Fifth edges from 2023
 Gross results are about zero in every variant: the direction signal has no edge,
 and choosing the volatility level does not give it one. The lower total loss
 comes from trading less. No profitable rule was found.
+
+## 2026-12-30: screen of several strategy types with volatility gates (development)
+
+`screen18.py`: 7 signals, 5 timeframes, 3 holding times, with and without the
+middle/fourth gate, 210 configurations. Selected on real 2023 by a rule declared
+before the run, then scored on 2022, 2024 and Binance 2026.
+
+13 configurations were selected, about what chance alone would give. Together,
+gross bps per trade: 2023 2.43, 2022 -0.54, 2024 0.10, 2026 -0.13. The 2023
+result did not carry over. No profitable strategy was found.
