@@ -586,3 +586,10 @@ and gates, targets 10 and 15 bps, stop 0.5, 1 or 2 times the target, 240 bars:
 54 variants. Positive in all four years: 2 gross, 0 after 1 bps, 0 after 4 bps.
 Break-even win rate for target T, stop S, cost C is (S+C)/(T+S); observed win
 rates were at or below it.
+
+## 2026-12-30: target set by volatility regime (development, shadow only)
+
+Owner rule: chase 20+ bps in high-volatility hours, 10-15 bps in mid. `regime18.py`,
+36 variants fixed before the run. **None was positive in all four years even
+before cost.** Average gross over variants, bps per trade, 2022, 2023, 2024,
+2026: mid -0.09, 0.60, 0.25, -0.72; high 0.46, 0.52, -0.97, -0.25.
