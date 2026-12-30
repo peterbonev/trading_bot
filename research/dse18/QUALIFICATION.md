@@ -561,3 +561,19 @@ Binance 2025 (`highvol18.py`):
 
 A network proposal must add these hours as a checked group and report both
 numbers against the current model. Block A run 1 predates this requirement.
+
+## 2026-12-30: trend and scalping combined (development, shadow only)
+
+`combo18.py`, requested by the owner: H1 and H4 trend sets the side; M5 entries
+(RSI dip, band dip, breakout) with 5, 10 or 15 bps target and stop; a day-long
+trend leg; three volatility gates. 30 variants fixed before the run, all on
+2022, 2023, 2024 (real) and 2026 (Binance).
+
+- One variant of 30 was positive gross in all four years: band dip with trend,
+  5 bps, any volatility: 0.30, 0.19, 0.17, 0.07 bps per trade.
+- No scalp variant with 100 or more trades made more than 2.3 bps gross in any
+  year, below a 10 to 15 bps cost and mostly below 1 bps.
+- Breakouts with the trend were mostly negative gross.
+- Day-long trend leg: 3.0, -0.8, -3.0, -1.6 bps at any volatility; no edge.
+
+No profitable combination was found.
