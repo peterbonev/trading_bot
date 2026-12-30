@@ -488,3 +488,17 @@ Pairs in order: B25 to R23, B25 to R24, R23 to R24, B25 to B26.
 At 5 minutes volume helps on three pairs with ranges above zero; the fourth is
 0.04 (-0.09 to 0.17). Only the 60-minute model is the tested tighter model; the
 other horizons are refits seen here for the first time on already used data.
+
+## 2026-12-30: order oracle, 30 and 60 minutes (development, shadow only)
+
+`oracle18.py`: forecast (fit on Binance 2025, no volume) and the chance of a
+move of at least 5, 10 or 20 bps from the close, either direction. Chances are
+calibrated on real 2023 and checked on real 2024 and Binance 2026.
+
+Declared rule (Brier error below the constant 2023 rate on both checks): met at
+30 and 60 minutes. On 2024 the stated and observed rates agree closely; on
+Binance 2026 the stated chances are mostly too high, so calibrate on the venue
+where it is used. Added after the first run: against the same chances from the
+simple forecast (past volatility and time), Brier error is only 0.7 to 4.8%
+lower, and three of twelve ranges include zero. Most of the information is in
+past volatility and time of day. No order authority; no trading result.
