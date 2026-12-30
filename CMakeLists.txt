@@ -720,6 +720,8 @@ if(TARGET tb_calendar_observation)
               "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/screen18_test.py")
             add_test(NAME dse18_threshold_contracts COMMAND "${Python3_EXECUTABLE}"
               "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/thresholds18_test.py")
+            add_test(NAME dse18_high_volatility_contracts COMMAND "${Python3_EXECUTABLE}"
+              "${CMAKE_CURRENT_SOURCE_DIR}/research/dse18/highvol18_test.py")
           endif()
         endif()
         execute_process(COMMAND "${Python3_EXECUTABLE}" -c "import sklearn"

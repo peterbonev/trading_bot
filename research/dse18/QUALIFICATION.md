@@ -546,3 +546,18 @@ is no better than chance. The nearest, H4 close near the lower band (bb_low <=
 0.239) with M1 pivot1 <= -1.45, long, 60 bars, made 0.69, 1.06 and 0.76 bps
 gross in 2022, 2023 and 2024: below the 1 bps rule and below assumed costs.
 Real EUR/USD 2025 has not been used for any direction test.
+
+## 2026-12-30: owner requirement, predict high volatility
+
+Read as: identify hours with volatility at least 1.5 times the average (mean
+hourly volatility of the previous 20 days). Current 60-minute model, fit on
+Binance 2025 (`highvol18.py`):
+
+| Tested on | High hours | Right when it says high | High hours caught | Move over 10 bps: all / when called |
+|---|---|---|---|---|
+| Real 2023 | 15% | 77% | 46% | 41% / 85% |
+| Real 2024 | 16% | 73% | 59% | 27% / 69% |
+| Binance 2026 | 8% | 65% | 42% | 24% / 75% |
+
+A network proposal must add these hours as a checked group and report both
+numbers against the current model. Block A run 1 predates this requirement.
