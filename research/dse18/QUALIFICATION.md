@@ -532,3 +532,17 @@ before the run, then scored on 2022, 2024 and Binance 2026.
 13 configurations were selected, about what chance alone would give. Together,
 gross bps per trade: 2023 2.43, 2022 -0.54, 2024 0.10, 2026 -0.13. The 2023
 result did not carry over. No profitable strategy was found.
+
+## 2026-12-30: threshold rules on the native ratios (development, none confirmed)
+
+`thresholds18.py`, requested by the owner. 1106 threshold conditions on the 330
+ratios, singly and in pairs, with and without the volatility gate, 60 and 240
+bars. Rules declared before the run: discovery on real 2022 and 2023,
+confirmation on real 2024, Binance 2026 only for confirmed rules.
+
+49 rules passed discovery, 20 distinct ones were kept, **0 confirmed**. The same
+search on time-shifted returns kept 2 to 20 and confirmed 0 or 1, so the result
+is no better than chance. The nearest, H4 close near the lower band (bb_low <=
+0.239) with M1 pivot1 <= -1.45, long, 60 bars, made 0.69, 1.06 and 0.76 bps
+gross in 2022, 2023 and 2024: below the 1 bps rule and below assumed costs.
+Real EUR/USD 2025 has not been used for any direction test.
