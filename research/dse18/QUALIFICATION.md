@@ -593,3 +593,40 @@ Owner rule: chase 20+ bps in high-volatility hours, 10-15 bps in mid. `regime18.
 36 variants fixed before the run. **None was positive in all four years even
 before cost.** Average gross over variants, bps per trade, 2022, 2023, 2024,
 2026: mid -0.09, 0.60, 0.25, -0.72; high 0.46, 0.52, -0.97, -0.25.
+
+## 2026-12-31: scheduled news (development, shadow only)
+
+Source: high-impact EUR and USD releases, see `data/news/README.md`. Release
+minutes are 8 to 15 times a normal 1-minute range in 2022-2024, so the times
+line up.
+
+**Direction.** The release minute moved with the sign of actual minus forecast
+81%, 82% and 87% of the time (2022, 2023, 2024), 8.5 to 11.4 bps on average,
+with little after it (next 60 minutes 2.7, -0.3, 1.3 bps).
+
+**Entering after the release** (`news18.py`, 48 variants fixed before the run):
+8 were positive gross in all of 2022-2024, none above 1 bps in all three. One
+passed discovery on 2022-2023 and was negative on 2024. No edge found.
+
+**Volatility** (`newsvol18.py`, release schedule only, never the actual):
+
+| fit, test | R2 before | R2 with schedule | error cut % (95%) |
+|---|---|---|---|
+| Binance 2025, real 2023 | 0.652 | 0.716 | 18.4 (13.6, 23.4) |
+| Binance 2025, real 2024 | 0.647 | 0.708 | 17.2 (13.0, 21.9) |
+| real 2023, real 2024 | 0.690 | 0.778 | 28.4 (23.5, 33.6) |
+| Binance 2025, Binance Jan 2026 | 0.508 | 0.520 | 2.5 (-7.6, 16.2) |
+
+The keep rule is applied to the first three (the calendar ends in January 2026,
+so the fourth pair could not be a full year). High hours (1.5 x average) caught:
+46% to 56% (2023), 59% to 70% (2024), with right-when-called 77% to 81% and 73%
+to 78%; January 2026 slightly worse (50% to 47%). Kept as a candidate input;
+the shadow logger is unchanged.
+
+**Orders on both sides before a release** (`straddle18.py`, 18 variants): with
+fills at the order level and a 10 bps stop, all 9 were positive in 2022, 2023,
+2024 and in real 2025 (run afterwards, unfilled file), up to about 4 bps per
+trade before cost. With the fill moved half-way to the trigger minute's extreme,
+none of the 9 stayed positive in all four years; with the fill at the extreme,
+all were clearly negative. **The result depends entirely on execution and
+1-minute bars cannot settle it.** It needs bid/ask ticks or a demo-account log.
