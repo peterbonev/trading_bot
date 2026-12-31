@@ -13,6 +13,8 @@ def main():
     net, slip = k.one(t, bid, ask, 200, 5, 20, 0.0)
     assert net == 20 and abs(slip - 3.1) < 1e-6  # filled at the ask after the gap
     assert k.one(t, bid, ask, 200, 50, 20, 0.0) is None
+    keep = (t < 50) | (t >= 150)  # nothing recorded in the minute before the orders
+    assert k.one(t[keep], bid[keep], ask[keep], 200, 5, 20, 0.0) is None
     print("ticks18_test: ok")
 
 

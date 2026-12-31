@@ -6,7 +6,10 @@ ask (buy) or bid (sell) of the first tick at or after touch + latency; the loss
 stop (10 bps from the fill) the same way; the target is a limit at its level.
 Results are after the recorded spread, before commission. 60 minutes at most.
 
-Usage: python ticks18.py --news CSV --ticks CSV --utc-offset-hours 2
+A release is used only if a tick exists in the minute before the orders go in,
+so files that hold just the minutes around releases (fetch_ticks.py) work.
+
+Usage: python ticks18.py --news CSV --ticks CSV [CSV ...] [--utc-offset-hours 2]
 """
 import argparse
 import itertools
@@ -25,7 +28,7 @@ def one(t, bid, ask, when, offset, target, latency):
     """(net bps, slippage bps) or None. t in seconds, sorted."""
     start = np.searchsorted(t, when - LEAD)
     end = np.searchsorted(t, when - LEAD + HOLD + LEAD)
-    if start == 0 or end - start < 100:
+    if start == 0 or end - start < 100 or t[start - 1] < when - 2 * LEAD:
         return None
     reference = (bid[start - 1] + ask[start - 1]) / 2
     bp = reference * 1e-4
@@ -55,16 +58,19 @@ def one(t, bid, ask, when, offset, target, latency):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--news", required=True)
-    parser.add_argument("--ticks", required=True)
-    parser.add_argument("--utc-offset-hours", type=float, required=True)
+    parser.add_argument("--ticks", required=True, nargs="+")
+    parser.add_argument("--utc-offset-hours", type=float, default=0.0)
+    parser.add_argument("--currencies", nargs="+", default=["EUR", "USD"])
     a = parser.parse_args()
-    f = pd.read_csv(a.ticks)
+    f = pd.concat([pd.read_csv(path) for path in a.ticks]).sort_values("DateTime", kind="stable")
     stamp = pd.to_datetime(f["DateTime"], format="%Y%m%d %H:%M:%S.%f")
     t = stamp.values.astype("datetime64[ms]").astype(np.int64) / 1000 - 3600 * a.utc_offset_hours
     bid, ask = f["Bid"].to_numpy(float), f["Ask"].to_numpy(float)
-    events = releases(pd.read_csv(a.news, dtype=str, keep_default_na=False))
+    news = pd.read_csv(a.news, dtype=str, keep_default_na=False)
+    events = releases(news[news["Currency"].isin(a.currencies)])
     inside = [int(w.astype("datetime64[s]").astype(np.int64)) for w in sorted(events)]
-    inside = [w for w in inside if t[0] + LEAD < w < t[-1] - HOLD]
+    fresh = lambda w: t[max(np.searchsorted(t, w - LEAD) - 1, 0)] >= w - 2 * LEAD
+    inside = [w for w in inside if t[0] + LEAD < w < t[-1] - HOLD + 120 and fresh(w)]
     # Timestamp check: price range in the release minute against ten minutes before.
     def width(x):
         lo, hi = np.searchsorted(t, x), np.searchsorted(t, x + 60)
