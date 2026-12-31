@@ -630,3 +630,24 @@ trade before cost. With the fill moved half-way to the trigger minute's extreme,
 none of the 9 stayed positive in all four years; with the fill at the extreme,
 all were clearly negative. **The result depends entirely on execution and
 1-minute bars cannot settle it.** It needs bid/ask ticks or a demo-account log.
+
+## 2026-12-31: release orders on bid/ask ticks (development, shadow only)
+
+`ticks18.py` replays the two-sided orders on one month of EUR/USD bid/ask ticks
+(2023-11-15 to 2023-12-15, UTC+2), 27 releases. Source:
+github.com/TsePinDF/EURUSD-Spread-Analysis, file in `assets/`; third party,
+broker and licence not stated, not stored here. The release minute range is
+16.6 bps against 2.4 bps ten minutes earlier, so the times line up.
+
+Median spread 0.19 bps 60 s before and 0.64 bps 1 s after. Net of spread, before
+commission, over 27 variants (3 offsets, 3 targets, 3 delays):
+
+| delay after the level is touched | positive variants of 9 | entry slippage bps |
+|---|---|---|
+| none | 7 | 0.8 to 1.8 |
+| 0.3 s | 2 (one of them 0.01) | 2.4 to 4.4 |
+| 1 s | 0 | 3.4 to 5.0 |
+
+With any realistic delay the paper profit of `straddle18.py` mostly disappears.
+27 events are too few to prove it either way, but they point the same way as the
+1-minute stress test. Not a candidate strategy.
