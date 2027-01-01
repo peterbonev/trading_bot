@@ -1,0 +1,7 @@
+.git
+build*
+data
+research/dse18/data
+**/*.npz
+**/*.zip
+**/*.gz
