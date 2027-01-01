@@ -1,0 +1,19 @@
+# /etc/systemd/system/paper-bot.service, after `sudo deploy/paper/install.sh`
+[Unit]
+Description=Paper trading bot (simulated orders only)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/local/bin/paper_bot --model /etc/paper-bot/volatility_v1.txt --data /var/lib/paper-bot --config /etc/paper-bot/paper.conf
+DynamicUser=yes
+StateDirectory=paper-bot
+Restart=on-failure
+RestartSec=60
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+# docker compose -f deploy/paper/compose.yaml up -d --build
+services:
+  paper-bot:
+    build:
+      context: ../..
+      dockerfile: deploy/paper/Dockerfile
+    restart: unless-stopped
+    volumes:
+      - paper-data:/data
+      - ./paper.conf:/etc/paper-bot/paper.conf:ro
+    logging:
+      options: {max-size: "10m", max-file: "5"}
+volumes:
+  paper-data:
