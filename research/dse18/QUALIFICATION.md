@@ -651,3 +651,22 @@ commission, over 27 variants (3 offsets, 3 targets, 3 delays):
 With any realistic delay the paper profit of `straddle18.py` mostly disappears.
 27 events are too few to prove it either way, but they point the same way as the
 1-minute stress test. Not a candidate strategy.
+
+## 2027-01-02: all inputs together (`strategy18.py`, development, shadow only)
+
+Protocol committed before the run (see the file's docstring): ratios,
+volatility forecast, returns, time, release schedule and surprise, and on
+Binance the order-flow volumes; ridge and trees; 36 variants per track.
+
+| track | test periods | passes | passes with shifted targets |
+|---|---|---|---|
+| real EUR/USD | 2023, 2024 | 0 of 36 | 0 |
+| Binance with order flow | Sep-Dec 2025, 2026 | 0 of 36 | 0 |
+
+Closest: ridge at 240 minutes on real EUR/USD was above 1 bps gross in both
+years in several variants (for example 2.2 and 3.4 bps in the top 1 percent,
+78 and 84 trades), with day-t of net below 1. Four variants cleared 1 bps gross
+in both years against two with shifted targets, so this is not distinguishable
+from luck. No variant cleared that on Binance. Real EUR/USD 2025 was not read.
+
+**No profitable strategy.**
