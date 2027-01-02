@@ -89,17 +89,20 @@ static int replay(const char *bars_path,const char *signals_path,const tbp_confi
  rewind(f);
  static tbp_state s;
  if(!first.t||!tbp_state_init(&s,first.t-1,last)){fclose(f);if(out)fclose(out);say("no bars");return 1;}
+ s.max_fill=(uint64_t)c->max_gap_fill;
  unsigned long origins=0,high=0;int status=0;
  while(fscanf(f,"%"SCNu64",%lf,%lf,%lf,%lf",&b.t,&b.o,&b.h,&b.l,&b.c)==5){
   tbp_signal x;
-  tbp_on_bar(e,c,b,b.t==last);
+  int closing=!tbp_in_session(&s,b.t+10);
+  if(e->open&&s.last_t&&b.t-s.last_t>1440)tbp_flatten(e,c,s.last_t,s.last_close,"weekend");
+  tbp_on_bar(e,c,b,closing||b.t==last);
   int got=tbp_state_push(&s,&model,&calendar,b,&x);
   if(got<0){say("rejected bar %"PRIu64,b.t);status=1;break;}
   if(!got)continue;
   origins++;high+=x.high;
   if(out)fprintf(out,"%"PRIu64",%.12f,%d,%d,%d,%d\n",x.origin,x.forecast,x.fifth,x.high,x.trend,x.band);
   double half=c->replay_spread_bps*0.5e-4,bid=x.close*(1-half),ask=x.close*(1+half);
-  if(b.t+(uint64_t)c->hold_minutes<=last&&!tbp_entry_block(e,c,&calendar,&x,x.origin,bid,ask))tbp_enter(e,c,&x,x.origin,bid,ask);
+  if(!closing&&b.t+(uint64_t)c->hold_minutes<=last&&!tbp_entry_block(e,c,&calendar,&x,x.origin,bid,ask))tbp_enter(e,c,&x,x.origin,bid,ask);
  }
  fclose(f);if(out)fclose(out);tbp_state_free(&s);
  say("replay: %lu forecasts, %lu high, %u simulated trades, net %.1f bps (after %.1f spread and %.1f fee)",
@@ -110,8 +113,8 @@ static int replay(const char *bars_path,const char *signals_path,const tbp_confi
 /* Keeps a copy of the calendar so the last release before a restart is known. */
 static int refresh_calendar(const char *dir){
  char *body=get(CALENDAR);if(!body)return 0;
- int n=tbp_calendar_load_json(&calendar,body);
- if(n>=0){
+ int n=tbp_calendar_load_json(&calendar,body,(int64_t)(time(NULL)/60));
+ if(n>0){
   char path[600];snprintf(path,sizeof path,"%s/calendar_saved.csv",dir);
   char temp[610];snprintf(temp,sizeof temp,"%s.part",path);
   FILE *f=fopen(temp,"w");
@@ -124,7 +127,7 @@ static int refresh_calendar(const char *dir){
    if(!fclose(f))rename(temp,path);
   }
  }
- free(body);return n>=0;
+ free(body);return n>0;
 }
 
 static int live(const char *dir,const tbp_config *c){
@@ -135,15 +138,24 @@ static int live(const char *dir,const tbp_config *c){
  if(lock<0||flock(lock,LOCK_EX|LOCK_NB)){say("another bot is using %s",dir);return 1;}
  snprintf(path,sizeof path,"%s/journal.jsonl",dir);
  static tbp_engine e;
- if(!tbp_engine_open(&e,path)){say("journal %s is damaged; fix or move it first",path);return 1;}
+ char flag[610];snprintf(flag,sizeof flag,"%s/damage_reported",dir);
+ if(!tbp_engine_open(&e,path)){
+  say("journal %s is damaged or unwritable; fix or move it first",path);
+  if(access(flag,F_OK)){notify("PAPER BOT stopped: its journal is damaged or unwritable");int f=open(flag,O_CREAT|O_WRONLY,0600);if(f>=0)close(f);}
+  return 1;
+ }
+ remove(flag);
  snprintf(path,sizeof path,"%s/calendar_saved.csv",dir);tbp_calendar_load_csv(&calendar,path);
 
  uint64_t now=(uint64_t)time(NULL)/60,from=now-WARMUP_DAYS*1440u;
  static tbp_state s;
- if(!tbp_state_init(&s,from,now+730u*1440u)){say("cannot start");return 1;}
+ uint64_t horizon=now+730u*1440u;
+ if(!tbp_state_init(&s,from,horizon)){say("cannot start");return 1;}
+ s.max_fill=(uint64_t)c->max_gap_fill;
  static tb_bar batch[1000];
  uint64_t next_ms=from*60000u;time_t calendar_at=0,calendar_try=0;int warm=0,stale=0;
- tbp_signal signal_now={0};uint64_t acted=0,alert_high=0;
+ tbp_signal signal_now={0};uint64_t acted=0,alert_high=0,filled_seen=0;
+ time_t started=time(NULL),packet_at=0;int warm_alert=0,quiet=0,calendar_alert=0;
  say("PAPER ONLY. Warming up on %d days of candles; %u simulated trades so far, %.1f bps",WARMUP_DAYS,e.closed,e.pnl_total);
  while(!stopping){
   time_t wall=time(NULL);now=(uint64_t)wall/60;
@@ -151,16 +163,20 @@ static int live(const char *dir,const tbp_config *c){
    calendar_try=wall;
    if(refresh_calendar(dir))calendar_at=wall;else say("calendar fetch failed");
   }
+  if(now+14*1440>horizon){notify("PAPER BOT: restarting to extend its market calendar");tbp_engine_close(&e);return 1;}
   char url[300];snprintf(url,sizeof url,KLINES,next_ms);
   char *body=get(url);
   int n=body?tbp_parse_klines(body,(uint64_t)wall*1000u,batch,1000):-1;
   free(body);
   int fresh=0;
   for(int i=0;i<n;i++){
-   if(e.open&&!warm&&batch[i].t>e.last_seen)tbp_on_bar(&e,c,batch[i],0); /* exits missed while off */
+   /* a weekend passed with a position open: close it at the last price before */
+   if(e.open&&s.last_t&&e.since<=s.last_t&&batch[i].t-s.last_t>1440)tbp_flatten(&e,c,s.last_t,s.last_close,"weekend");
+   /* minutes no quote covered: off, restarting or cut off */
+   if(e.open&&batch[i].t>e.last_seen+1&&tbp_in_session(&s,batch[i].t))tbp_on_bar(&e,c,batch[i],0);
    int got=tbp_state_push(&s,&model,&calendar,batch[i],&signal_now);
    if(got<0){notify("PAPER BOT: a candle was rejected; restarting is needed");tbp_engine_close(&e);return 1;}
-   if(got)fresh=1;
+   if(got){fresh=1;packet_at=wall;}
    next_ms=batch[i].t*60000u;
   }
   if(n==1000)continue; /* still catching up */
@@ -173,12 +189,23 @@ static int live(const char *dir,const tbp_config *c){
   int late=warm&&open_market&&now>s.last_t+3;
   if(late&&!stale)notify("PAPER BOT: market data is stale; no new entries");
   stale=late;
+  if(!warm&&!warm_alert&&wall-started>900){notify("PAPER BOT: no market data since start");warm_alert=1;}
+  if(warm&&s.filled!=filled_seen){say("carried %"PRIu64" missing minutes forward",s.filled-filled_seen);filled_seen=s.filled;}
+  if(warm&&!packet_at)packet_at=wall;
+  if(!open_market)packet_at=warm?wall:0;
+  int silent=warm&&open_market&&wall-packet_at>1800;
+  if(silent&&!quiet)notify("PAPER BOT: no forecasts for 30 minutes (gap in candles or history too short)");
+  quiet=silent;
+  int calendar_old=wall-(calendar_at?calendar_at:started)>CALENDAR_MAX_AGE;
+  if(calendar_old&&!calendar_alert)notify("PAPER BOT: release calendar unavailable for 24 hours; no new entries");
+  calendar_alert=calendar_old;
 
   double bid=0,ask=0;int quoted=0;
   char *quote=get(QUOTE);if(quote){quoted=tbp_parse_quote(quote,&bid,&ask);free(quote);}
   snprintf(path,sizeof path,"%s/KILL",dir);int killed=!access(path,F_OK);
-  /* flat before the weekend */
+  /* flat before the weekend, and never held while the market is shut */
   int closing=!tbp_in_session(&s,now+10);
+  if(warm&&!open_market&&e.open&&!tbp_in_session(&s,s.last_t+11)&&tbp_flatten(&e,c,now,s.last_close,killed?"kill":"market closed"))notify("PAPER close: market closed");
   if(warm&&quoted&&open_market&&tbp_on_quote(&e,c,now,bid,ask,killed||closing)){
    char text[200];snprintf(text,sizeof text,"PAPER close: today %.1f bps, total %.1f bps over %u trades",e.pnl_today,e.pnl_total,e.closed);
    notify(text);
@@ -193,13 +220,15 @@ static int live(const char *dir,const tbp_config *c){
     notify(text);alert_high=signal_now.origin;
    }
    const char *why=killed?"kill switch":closing?"weekend close":stale?"stale data":
-    !calendar_at||wall-calendar_at>CALENDAR_MAX_AGE?"calendar unknown":!quoted?"no quote":
+    !calendar_at||wall-calendar_at>CALENDAR_MAX_AGE?"calendar unknown":
+    s.last_fill&&signal_now.origin<s.last_fill+60?"recent gap in candles":!quoted?"no quote":
     tbp_entry_block(&e,c,&calendar,&signal_now,now,bid,ask);
    if(!why&&tbp_enter(&e,c,&signal_now,now,bid,ask)){
     char text[200];snprintf(text,sizeof text,"PAPER %s EUR/USDT at %.5f, stop %.5f, target %.5f",e.side>0?"buy":"sell",e.entry,e.stop,e.target);
     notify(text);
    }else if(signal_now.side)say("signal not taken: %s",why?why:"journal write failed");
   }
+  if(e.failed){notify("PAPER BOT stopped: cannot write its journal");tbp_engine_close(&e);return 1;}
   for(int i=0;i<5&&!stopping;i++)sleep(1);
  }
  say("stopped; %s",e.open?"a simulated position stays open in the journal":"no open position");

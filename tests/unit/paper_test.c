@@ -1,6 +1,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "paper.h"
 #include <assert.h>
+#include <fcntl.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -23,12 +24,15 @@ static void calendar(void){
  const char *json="[{\"title\":\"CPI y\\/y\",\"country\":\"USD\",\"date\":\"2027-01-13T08:30:00-05:00\",\"impact\":\"High\",\"forecast\":\"2%\"},"
   "{\"title\":\"Sales }\",\"country\":\"EUR\",\"date\":\"2027-01-13T10:00:00+01:00\",\"impact\":\"Low\"},"
   "{\"title\":\"GDP\",\"country\":\"JPY\",\"date\":\"2027-01-13T10:00:00+01:00\",\"impact\":\"High\"}]";
- assert(tbp_calendar_load_json(&cal,json)==1&&cal.n==1);
+ int64_t now=tbp_days_from_civil(2027,1,11)*1440;
+ assert(tbp_calendar_load_json(&cal,json,now)==3&&cal.n==1);
+ assert(tbp_calendar_load_json(&cal,json,now+30*1440)==0&&tbp_calendar_load_json(&cal,"[]",now)==0); /* stale or empty */
+ assert(tbp_calendar_load_json(&cal,"[{\"title\":\"CPI\",\"country\":\"USD\",\"impact\":\"High\",\"date\":\"2027-01-13T13:30:00Z\"}]",now)==-1);
  int64_t at=tbp_days_from_civil(2027,1,13)*1440+13*60+30;
  assert(cal.e[0].minute==at&&!strcmp(cal.e[0].title,"CPI y/y"));
- assert(tbp_calendar_load_json(&cal,json)==1&&cal.n==1); /* no duplicates */
- assert(tbp_calendar_load_json(&cal,"<html>busy</html>")==-1);
- assert(tbp_calendar_load_json(&cal,"[{\"title\":\"cut")==-1);
+ assert(tbp_calendar_load_json(&cal,json,now)==3&&cal.n==1); /* no duplicates */
+ assert(tbp_calendar_load_json(&cal,"<html>busy</html>",now)==-1);
+ assert(tbp_calendar_load_json(&cal,"[{\"title\":\"cut",now)==-1);
  double x[TBP_NEWS];
  tbp_calendar_news(&cal,at-59,x);assert(x[0]==1&&x[1]==0&&x[2]==1&&x[3]==1&&fabs(x[4]-log1p(59))<1e-12);
  tbp_calendar_news(&cal,at-60,x);assert(x[3]==0);
@@ -77,6 +81,26 @@ static void engine(void){
  assert(!tbp_engine_open(&e,path)); /* a damaged journal is refused */
  unlink(path);
 }
+static void failures(void){
+ char path[]="/tmp/tbp_fail_XXXXXX";int fd=mkstemp(path);assert(fd>=0);close(fd);
+ tbp_config c=tbp_default_config();tbp_engine e;assert(tbp_engine_open(&e,path));
+ tbp_signal s={.side=1,.fifth=2};
+ assert(tbp_enter(&e,&c,&s,1000,1.0,1.0001));
+ close(e.fd);e.fd=open("/dev/full",O_WRONLY); /* the disk fills up */
+ for(int i=0;i<50;i++)assert(!tbp_on_quote(&e,&c,1001,0.99,0.9901,0));
+ assert(e.failed&&e.open);tbp_engine_close(&e);
+ assert(tbp_engine_open(&e,path)&&e.open&&!e.failed); /* journal still readable */
+ assert(tbp_flatten(&e,&c,1002,1.0,"weekend")&&!e.open);tbp_engine_close(&e);unlink(path);
+}
+static void gaps(void){
+ static tbp_state a;uint64_t t=(uint64_t)tbp_days_from_civil(2027,1,4)*1440;
+ assert(tbp_state_init(&a,t-10,t+5000));a.max_fill=10;
+ tbp_signal x;tb_bar b={t+1,1,1,1,1};
+ assert(tbp_state_push(&a,&model,&cal,b,&x)==0);
+ b.t=t+5;assert(tbp_state_push(&a,&model,&cal,b,&x)==0&&a.filled==3&&a.total==5);
+ b.t=t+100;assert(tbp_state_push(&a,&model,&cal,b,&x)==0&&a.filled==3); /* too long to fill */
+ tbp_state_free(&a);
+}
 static void config(void){
  char path[]="/tmp/tbp_conf_XXXXXX";int fd=mkstemp(path);assert(fd>=0);close(fd);
  tbp_config c=tbp_default_config();
@@ -89,6 +113,6 @@ static void config(void){
 int main(int argc,char **argv){
  assert(argc==2&&tbp_model_load(&model,argv[1]));
  assert(!tbp_model_load(&model,"/dev/null"));
- sessions();calendar();feed();engine();config();
+ sessions();calendar();feed();engine();config();failures();gaps();
  puts("paper_test: ok");return 0;
 }

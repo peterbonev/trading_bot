@@ -35,8 +35,10 @@ void tbp_calendar_news(const tbp_calendar *c,int64_t origin,double out[TBP_NEWS]
 /* 1 when a release lies in [now-after, now+before] minutes. */
 int tbp_calendar_blackout(const tbp_calendar *c,int64_t now,int before,int after);
 int tbp_calendar_load_csv(tbp_calendar *c,const char *path);
-/* ForexFactory weekly JSON; high-impact EUR and USD only. Returns events read or -1. */
-int tbp_calendar_load_json(tbp_calendar *c,const char *text);
+/* ForexFactory weekly JSON; keeps high-impact EUR and USD. Returns how many rows
+ * of any currency are dated within 8 days of now, or -1 on an unreadable body or
+ * release date. Anything below 1 must be treated as "calendar unknown". */
+int tbp_calendar_load_json(tbp_calendar *c,const char *text,int64_t now);
 int64_t tbp_days_from_civil(int y,int m,int d);
 
 /* ---- public market data ---- */
@@ -50,6 +52,8 @@ typedef struct{
  tb_cal_observer observer;
  tb_open_interval *sessions;size_t n_sessions;
  double *returns;size_t n,total;double last_close;uint64_t last_t;
+ /* missing in-session minutes, at most max_fill in a row, are carried forward flat */
+ uint64_t max_fill,filled,last_fill;
  tbp_frame frame[3]; /* 5, 60 and 240 minutes */
 }tbp_state;
 typedef struct{
@@ -67,12 +71,12 @@ int tbp_state_push(tbp_state *s,const tbp_model *m,const tbp_calendar *c,tb_bar 
 /* ---- simulated orders ---- */
 typedef struct{
  double target_mid,target_high,max_spread_bps,max_daily_loss_bps,fee_bps,replay_spread_bps;
- int hold_minutes,blackout_before,blackout_after,max_trades_day;
+ int hold_minutes,blackout_before,blackout_after,max_trades_day,max_gap_fill;
 }tbp_config;
 typedef struct{
  int open,side,high;uint64_t since,last_seen;double entry,stop,target;
  int64_t day;int trades_today;double pnl_today,pnl_total;unsigned closed;
- FILE *journal; /* NULL in memory-only use */
+ int fd,journaled,failed; /* failed: a record could not be stored; stop the bot */
 }tbp_engine;
 tbp_config tbp_default_config(void);
 int tbp_config_load(tbp_config *c,const char *path);
@@ -82,6 +86,8 @@ void tbp_engine_close(tbp_engine *e);
 /* Returns NULL when an entry is allowed, else the reason. */
 const char *tbp_entry_block(const tbp_engine *e,const tbp_config *c,const tbp_calendar *cal,const tbp_signal *s,uint64_t now,double bid,double ask);
 int tbp_enter(tbp_engine *e,const tbp_config *c,const tbp_signal *s,uint64_t now,double bid,double ask);
+/* Closes at a known price, e.g. the last one before the market closed. */
+int tbp_flatten(tbp_engine *e,const tbp_config *c,uint64_t now,double price,const char *why);
 /* Quote-driven exit (live). Returns 1 when the position was closed. */
 int tbp_on_quote(tbp_engine *e,const tbp_config *c,uint64_t now,double bid,double ask,int force);
 /* Bar-driven exit (replay and catch-up after a restart): the stop is taken first. */

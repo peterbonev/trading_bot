@@ -7,7 +7,7 @@ that can send an order. It is not a production release under
 
 **No profitable strategy has been found.** The simulated rule is there to measure
 results on live quotes, not to make money. A replay of 100 days of 2026 candles
-gave 104 trades and -224 bps after an assumed 1 bps spread and 2 bps fee.
+gave 104 trades and -222 bps after an assumed 1 bps spread and 2 bps fee.
 
 ## What it does
 
@@ -21,7 +21,13 @@ gave 104 trades and -224 bps after an assumed 1 bps spread and 2 bps fee.
   in the middle or fourth fifth (target and stop 15 bps) or forecast high, 1.5
   times the 20-day average (30 bps). 240 minutes at most.
 - Fills: buy at the ask, sell at the bid. Quotes are read about every 5 seconds,
-  so a stop fills at the first quote seen beyond it.
+  so a stop fills at the first quote seen beyond it. Minutes with no quote
+  (outage, restart) are checked against their candles instead.
+- Missing candles: up to 10 minutes are carried forward flat and logged, with no
+  entry for an hour after. A longer gap stops forecasts until about 10 days of
+  history rebuild, and you get an alert. Set `max_gap_fill_minutes=0` to never
+  fill.
+- The bot exits with an error if it cannot store a trade record.
 - Blocks new entries: release window, wide spread, daily trade or loss limit,
   stale candles, calendar older than 24 hours, no quote, the last 10 minutes of
   the week, or a `KILL` file in the data folder (which also closes the position).

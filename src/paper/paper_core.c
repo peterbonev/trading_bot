@@ -118,7 +118,7 @@ static int field(const char *a,const char *z,const char *key,char *out,size_t n)
  size_t k=0;for(p++;p<z&&*p!='"';p++){if(*p=='\\'&&p+1<z)p++;if(k+1<n)out[k++]=*p;}
  out[k]=0;return p<z;
 }
-int tbp_calendar_load_json(tbp_calendar *c,const char *text){
+int tbp_calendar_load_json(tbp_calendar *c,const char *text,int64_t now){
  const char *p=text;while(*p==' '||*p=='\n'||*p=='\r'||*p=='\t')p++;
  if(*p!='[')return -1;
  int n=0;
@@ -127,15 +127,17 @@ int tbp_calendar_load_json(tbp_calendar *c,const char *text){
   for(;*z&&(quoted||*z!='}');z++){if(*z=='\\'&&z[1])z++;else if(*z=='"')quoted=!quoted;}
   if(!*z)return -1;
   char title[60],country[8],impact[16],date[40];
-  if(field(p,z,"title",title,sizeof title)&&field(p,z,"country",country,sizeof country)&&
-     field(p,z,"impact",impact,sizeof impact)&&field(p,z,"date",date,sizeof date)&&
-     usable(country)&&!strcmp(impact,"High")){
-   int y,mo,d,h,mi,s,oh,om;char sign;
-   if(sscanf(date,"%d-%d-%dT%d:%d:%d%c%d:%d",&y,&mo,&d,&h,&mi,&s,&sign,&oh,&om)==9&&(sign=='+'||sign=='-')){
-    int64_t local=tbp_days_from_civil(y,mo,d)*1440+h*60+mi,offset=oh*60+om;
-    tbp_calendar_add(c,sign=='+'?local-offset:local+offset,country,title);n++;
-   }
+  int named=field(p,z,"title",title,sizeof title)&&field(p,z,"country",country,sizeof country)&&
+    field(p,z,"impact",impact,sizeof impact);
+  int ours=named&&usable(country)&&!strcmp(impact,"High"),dated=0;
+  int y,mo,d,h,mi,s,oh,om;char sign;int64_t minute=0;
+  if(named&&field(p,z,"date",date,sizeof date)&&
+     sscanf(date,"%d-%d-%dT%d:%d:%d%c%d:%d",&y,&mo,&d,&h,&mi,&s,&sign,&oh,&om)==9&&(sign=='+'||sign=='-')){
+   int64_t local=tbp_days_from_civil(y,mo,d)*1440+h*60+mi,offset=oh*60+om;
+   minute=sign=='+'?local-offset:local+offset;dated=1;
   }
+  if(ours&&!dated)return -1;
+  if(dated&&minute>now-8*1440&&minute<now+8*1440){n++;if(ours)tbp_calendar_add(c,minute,country,title);}
   p=z+1;
  }
  return n;
@@ -149,8 +151,9 @@ int tbp_parse_klines(const char *p,uint64_t now_ms,tb_bar *out,int max){
  while(n<max&&(p=strchr(p,'['))){
   uint64_t open_ms,close_ms;double o,h,l,c;char volume[40];
   if(sscanf(p,"[%"SCNu64",\"%lf\",\"%lf\",\"%lf\",\"%lf\",\"%39[^\"]\",%"SCNu64,&open_ms,&o,&h,&l,&c,volume,&close_ms)!=7)return -1;
-  if(close_ms+2000<now_ms)out[n++]=(tb_bar){open_ms/60000+1,o,h,l,c};
   p++;
+  /* trust a candle only once the exchange has started a later one, or a minute on */
+  if(close_ms+2000<now_ms&&(strchr(p,'[')||close_ms+60000<now_ms))out[n++]=(tb_bar){open_ms/60000+1,o,h,l,c};
  }
  return n;
 }
@@ -228,7 +231,7 @@ static int band_break(const tbp_frame *f){
 static double trailing(const double *returns,size_t n,size_t w){
  double q=0;for(size_t i=n-w;i<n;i++)q+=returns[i]*returns[i];return q;
 }
-int tbp_state_push(tbp_state *s,const tbp_model *m,const tbp_calendar *c,tb_bar b,tbp_signal *out){
+static int push(tbp_state *s,const tbp_model *m,const tbp_calendar *c,tb_bar b,tbp_signal *out){
  if(s->last_t&&b.t<=s->last_t)return -1;
  if(!tbp_in_session(s,b.t))return 0;
  if(!tb_cal_observer_push(&s->observer,b,b.t))return -1;
@@ -265,4 +268,21 @@ int tbp_state_push(tbp_state *s,const tbp_model *m,const tbp_calendar *c,tb_bar 
  out->trend=h1==h4?h1:0;out->band=band_break(&s->frame[0]);
  out->side=out->trend&&out->band==-out->trend?out->trend:0;
  return 1;
+}
+
+int tbp_state_push(tbp_state *s,const tbp_model *m,const tbp_calendar *c,tb_bar b,tbp_signal *out){
+ if(s->last_t&&s->max_fill&&b.t>s->last_t+1&&b.t-s->last_t<7*1440&&tbp_in_session(s,b.t)){
+  uint64_t missing=0;
+  for(uint64_t t=s->last_t+1;t<b.t&&missing<=s->max_fill;t++)missing+=(uint64_t)tbp_in_session(s,t);
+  if(missing&&missing<=s->max_fill){
+   double p=s->last_close;
+   for(uint64_t t=s->last_t+1;t<b.t;t++){
+    tbp_signal unused;
+    if(!tbp_in_session(s,t))continue;
+    if(push(s,m,c,(tb_bar){t,p,p,p,p},&unused)<0)return -1;
+    s->filled++;s->last_fill=t;
+   }
+  }
+ }
+ return push(s,m,c,b,out);
 }

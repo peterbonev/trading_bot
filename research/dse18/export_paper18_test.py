@@ -27,8 +27,11 @@ def main(bot, ratios, vol):
                         "--vol-bin", vol, "--train", data("corpus_eurusdt_2025/*.npz"), "--out", model,
                         "--parity-corpus", data("corpus_eurusdt_2026/*.npz"), "--parity-dir", out], check=True)
         signals = os.path.join(out, "c.csv")
+        exact = os.path.join(out, "exact.conf")  # the research code carries no minute forward
+        with open(exact, "w") as conf:
+            conf.write("max_gap_fill_minutes=0\n")
         subprocess.run([bot, "--model", model, "--replay", os.path.join(out, "bars.csv"), "--news", news,
-                        "--signals", signals], check=True)
+                        "--signals", signals, "--config", exact], check=True)
         c, reference = np.loadtxt(signals, delimiter=","), np.loadtxt(os.path.join(out, "reference.csv"), delimiter=",")
     _, i, j = np.intersect1d(c[:, 0], reference[:, 0], return_indices=True)
     assert len(i) == len(reference) > 10000
